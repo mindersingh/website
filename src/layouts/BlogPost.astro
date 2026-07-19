@@ -1,0 +1,31 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+}
+
+const { title, description, pubDate, updatedDate } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <a href="/blog" class="back-link">← All posts</a>
+  <article class="prose">
+    <header class="post-header">
+      <h1>{title}</h1>
+      <p class="post-meta">
+        <FormattedDate date={pubDate} />
+        {
+          updatedDate && (
+            <span> · Updated <FormattedDate date={updatedDate} /></span>
+          )
+        }
+      </p>
+    </header>
+    <slot />
+  </article>
+</BaseLayout>

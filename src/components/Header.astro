@@ -1,0 +1,23 @@
+---
+import { SITE_TITLE, NAV_LINKS } from '../consts';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href);
+---
+
+<header class="site-header">
+  <a href="/" class="site-title">{SITE_TITLE}</a>
+  <nav class="site-nav">
+    {
+      NAV_LINKS.map((link) => (
+        <a
+          href={link.href}
+          class:list={['nav-link', { active: isActive(link.href) }]}
+        >
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
+</header>

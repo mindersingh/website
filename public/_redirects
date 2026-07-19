@@ -1,0 +1,6 @@
+# Cloudflare Pages redirect rules.
+# Format: <source> <destination> <status>
+#
+# 302 (temporary) rather than 301, because /work is a placeholder for now -
+# a 301 gets cached hard by browsers and is painful to undo later.
+/work  /  302

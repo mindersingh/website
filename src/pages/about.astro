@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SOCIAL_LINKS } from '../consts';
+
+const elsewhere = SOCIAL_LINKS.filter(
+  (link) => !link.href.startsWith('mailto:'),
+);
+---
+
+<BaseLayout title="About" description="A little about Minder Singh.">
+  <div class="page-title">
+    <h1>About</h1>
+  </div>
+
+  <div class="prose">
+    <p>
+      Hi — I'm Minder. This is the part where you tell people who you are, what
+      you care about, and what you spend your time on. A paragraph or two is
+      plenty.
+    </p>
+    <p>
+      Talk about your background, the kind of work you do, and what you're
+      interested in right now. Keep it human — this page is often the second
+      thing people read after your home page.
+    </p>
+
+    <h2>Elsewhere</h2>
+    <p>
+      The best way to reach me is by <a href="mailto:hello@mindersingh.com"
+        >email</a
+      >. You can also find me here:
+    </p>
+    <ul>
+      {
+        elsewhere.map((link) => (
+          <li>
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

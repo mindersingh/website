@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Edit this list to showcase your work. Leave `href` empty ('') for projects
+// without a link. Add or remove entries freely.
+const PROJECTS = [
+  {
+    title: 'Project One',
+    year: '2026',
+    description:
+      'A short description of what this project is, the problem it solves, and what you did. Replace this with the real thing.',
+    href: 'https://example.com',
+    tags: ['TypeScript', 'Design'],
+  },
+  {
+    title: 'Project Two',
+    year: '2025',
+    description:
+      'Another thing you built. One or two sentences is plenty — link out to a case study, repo, or live demo for the details.',
+    href: '',
+    tags: ['Open source'],
+  },
+  {
+    title: 'Project Three',
+    year: '2024',
+    description:
+      'Keep the most impressive work near the top. You can group these by year, type, or importance later.',
+    href: 'https://example.com',
+    tags: ['Side project'],
+  },
+];
+---
+
+<BaseLayout
+  title="Projects"
+  description="A selection of things Minder Singh has built."
+>
+  <div class="page-title">
+    <h1>Projects</h1>
+    <p>A selection of things I've built and worked on.</p>
+  </div>
+
+  <ul class="project-list">
+    {
+      PROJECTS.map((project) => (
+        <li class="project">
+          <div class="project-head">
+            <h3>
+              {project.href ? (
+                <a
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {project.title}
+                </a>
+              ) : (
+                project.title
+              )}
+            </h3>
+            <span class="project-year">{project.year}</span>
+          </div>
+          <p>{project.description}</p>
+          {project.tags && project.tags.length > 0 && (
+            <div class="project-tags">
+              {project.tags.map((tag) => (
+                <span class="tag">{tag}</span>
+              ))}
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

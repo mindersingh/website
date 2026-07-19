@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout title="Blog" description="Writing by Minder Singh.">
+  <div class="page-title">
+    <h1>Blog</h1>
+    <p>Notes, essays, and things I'm figuring out.</p>
+  </div>
+
+  <ul class="post-list">
+    {
+      posts.map((post) => (
+        <li>
+          <a class="post-link" href={`/blog/${post.id}/`}>
+            <span class="post-list-title">{post.data.title}</span>
+            <FormattedDate date={post.data.pubDate} />
+          </a>
+          <p class="post-list-desc">{post.data.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
