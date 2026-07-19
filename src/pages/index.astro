@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Minder Singh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
 <style is:inline>
   html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#050505; }
   canvas { position:fixed; top:0; left:0; display:block; }
   #nameplate {
     position: fixed;
-    top: 38.2%;                    /* vertical centre of the words sits 38.2% down */
+    top: 50%;                      /* vertically centred */
     left: 0;
     right: 0;
     transform: translateY(-50%);
@@ -21,20 +24,57 @@
     animation: np-fade-in 4s ease-out 0.3s forwards;
     /* font-size drives the SVG size; 1em = 16 glyph units. Multiples of 8px
        keep the pixel grid landing on whole pixels. */
-    font-size: 36px;
+    font-size: 43px;
   }
-  @media (min-width: 480px)  { #nameplate { font-size: 52px; } }
-  @media (min-width: 768px)  { #nameplate { font-size: 72px; } }
-  @media (min-width: 1100px) { #nameplate { font-size: 96px; } }
+  @media (min-width: 480px)  { #nameplate { font-size: 62px; } }
+  @media (min-width: 768px)  { #nameplate { font-size: 86px; } }
+  @media (min-width: 1100px) { #nameplate { font-size: 115px; } }
   @keyframes np-fade-in { to { opacity: 1; } }
   /* display:block stops the SVG sitting on a text baseline */
   #np-svg { width: 2.875em; height: 1em; overflow: visible; display: block; }
   /* stroke-width is in glyph units, chosen so it renders at 0.6px */
   /* fill is painted before the stroke, so the stroke always sits on top */
-  #np-svg path { fill: rgba(0, 0, 0, 0.5); paint-order: fill stroke; stroke: rgba(255, 255, 255, 0.4); stroke-width: 0.2667; stroke-linejoin: miter; }
-  @media (min-width: 480px)  { #np-svg path { stroke-width: 0.1846; } }
-  @media (min-width: 768px)  { #np-svg path { stroke-width: 0.1333; } }
-  @media (min-width: 1100px) { #np-svg path { stroke-width: 0.1; } }
+  #np-svg path { fill: rgba(0, 0, 0, 0.5); paint-order: fill stroke; stroke: #ffffff; stroke-width: 0.2233; stroke-linejoin: miter; }
+  @media (min-width: 480px)  { #np-svg path { stroke-width: 0.1548; } }
+  @media (min-width: 768px)  { #np-svg path { stroke-width: 0.1116; } }
+  @media (min-width: 1100px) { #np-svg path { stroke-width: 0.0835; } }
+  /* These sit OUTSIDE #nameplate on purpose: #nameplate has a transform,
+     which would make position:fixed resolve against it rather than the
+     viewport, breaking the percentages below. */
+  /* single right-justified line, tucked inside the frame */
+  #np-footer {
+    position: fixed;
+    bottom: 5%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    text-align: center;
+    white-space: nowrap;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-weight: 300;
+    font-size: clamp(8.45px, 1.04vw, 11.7px);
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    opacity: 0;
+    animation: np-fade-in 4s ease-out 0.3s forwards;
+  }
+  #np-email { color: #ffffff; text-decoration: none; }
+  #np-email:hover { text-decoration: underline; }
+  /* z-index 5 puts it behind the nameplate (10) and behind the grain (6),
+     so the print texture falls across the frame too. */
+  #np-frame {
+    position: fixed;
+    top: 2%;
+    left: 2%;
+    right: 2%;
+    bottom: 2%;
+    border: 0.5px solid #ffffff;
+    background: rgba(0, 0, 0, 0.2);
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    animation: np-fade-in 4s ease-out 0.3s forwards;
+  }
   /* static print grain over the artwork */
   #grain {
     position: fixed;
@@ -52,6 +92,8 @@
 <canvas id="c"></canvas>
 <div id="grain"></div>
 <div id="nameplate"><svg id="np-svg" viewBox="0 -6 46 16" role="img" aria-label="Minder Singh"></svg></div>
+<div id="np-frame"></div>
+<div id="np-footer"><a id="np-email" href="mailto:hello@mindersingh.com">hello@mindersingh.com</a> | &#169;2026 All Rights Reserved</div>
 <script is:inline>
 'use strict';
 
