@@ -6,5 +6,7 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   // Your production URL. Used for canonical links, sitemap, and RSS.
   site: 'https://mindersingh.com',
-  integrations: [sitemap()],
+  // The homepage is a static file (public/index.html), not an Astro route,
+  // so the sitemap integration can't see it — list it by hand.
+  integrations: [sitemap({ customPages: ['https://mindersingh.com/'] })],
 });
