@@ -15,6 +15,14 @@ const title = (country: string) => country.replace(/^(.*), (.*)$/, '$2 $1');
 // What a post's drawer shows of its country, and whose photo the leader's is.
 const placeOf = (l: { globe: string }) => places[l.globe as keyof typeof places];
 const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; license: string; licenseUrl: string; page: string }>)[l.id];
+// "5,172,836" reads "5.2M" and "1,438,069,596" reads "1.4B". Under a million the number stays whole.
+const people = (pop: string) => {
+  const n = Number(pop.replaceAll(',', ''));
+  if (n >= 999_950_000) return `${Number((n / 1e9).toFixed(1))}B`;
+  return n >= 1e6 ? `${Number((n / 1e6).toFixed(1))}M` : pop;
+};
+// Capitals as tall as Georgia's numbers: the letters go in <small>.
+const pieces = (line: string) => line.split(/([A-Za-z]+)/);
 ---
 
 <!doctype html>
@@ -97,7 +105,7 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
                   <span>{l.name}</span>{' '}
                   <span>{l.office}</span>{' '}
                   {l.terms.map((term) => (
-                    <span>{term.split(/([A-Za-z]+)/).map((part, n) => (n % 2 ? <small>{part}</small> : part))}{' '}</span>
+                    <span>{pieces(term).map((part, n) => (n % 2 ? <small>{part}</small> : part))}{' '}</span>
                   ))}
                 </span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron" /></svg>
@@ -107,12 +115,10 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
                 <div class="fate" data-photo={creditOf(l) ? l.id : undefined}><p>{l.fate}</p></div>
                 <svg class="across" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg>
                 <div class="place"><h3>{title(l.country)}</h3></div>
+                <p class="pop">{pieces(`Population: ${people(placeOf(l).pop)} people`).map((part, n) => (n % 2 ? <small>{part}</small> : part))}</p>
                 <p class="est">{placeOf(l).est}</p>
                 <div class="facts">
-                  <div>
-                    <div class="globe"></div>
-                    <p class="pop">Pop: {placeOf(l).pop}&nbsp;people</p>
-                  </div>
+                  <div class="globe"></div>
                   <div>
                     <h4>Facts:</h4>
                     <ul>{placeOf(l).facts.map((fact) => <li>{fact}</li>)}</ul>
@@ -135,8 +141,8 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
 
       <div class="sources">
         <p>
-          Population (Pop), under each country's map, is the United Nations estimate for July 1, 2023, from World Population
-          Prospects 2024. The UN works these out from censuses, surveys and records of births, deaths
+          Population, under each country's name, is the United Nations estimate for July 1, 2023, from World Population
+          Prospects 2024, rounded from one million up. The UN works these out from censuses, surveys and records of births, deaths
           and migration. China is the mainland only, and France leaves out its overseas regions.
         </p>
         <p>
@@ -1018,10 +1024,20 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
   .place :global(.flag.nepal) {
     box-shadow: none;
   }
-  .drawer .est {
-    margin: 0.25rem var(--side) 0 0;
+  /* like the dates under the leader's name */
+  .drawer .pop {
+    margin: 0.0625rem var(--side) 0 0;
+    font-size: 10.5px;
+    line-height: 1.25;
+    text-transform: uppercase;
   }
-  /* the globe with its population, and the facts beside it */
+  .pop small {
+    font-size: 8px;
+  }
+  .drawer .est {
+    margin: 0.5rem var(--side) 0 0;
+  }
+  /* the globe, and the facts beside it */
   .facts {
     display: grid;
     grid-template-columns: 37% minmax(0, 1fr);
@@ -1042,12 +1058,6 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
   .drawer :global(.photo.soon) {
     border-radius: 50%;
     background: #dcdcdc;
-  }
-  .drawer .pop {
-    margin-top: 0.625rem;
-    font-size: 0.6875rem;
-    text-align: center;
-    text-wrap: balance;
   }
   .drawer h4 {
     font-size: 0.75rem;
@@ -1105,8 +1115,7 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
       font-size: 0.875rem;
     }
     .fate,
-    .drawer ul,
-    .drawer .pop {
+    .drawer ul {
       font-size: 0.8125rem;
     }
     .drawer h4 {
