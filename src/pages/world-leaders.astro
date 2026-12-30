@@ -328,11 +328,10 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
         let moving = null; // the drawer on its way
         const stop = () => moving?.end();
         // Opens or closes a drawer, and brings along the page: an opening drawer comes up into view, as far as
-        // its arrow at the top of the screen, and a closed one leaves the whole post on screen again.
+        // its arrow at the top of the screen. A closing one folds up where it is: what is above it stays still, and
+        // the rest of the page pulls up under it, with no scrolling.
         // The page is laid out open for the whole way: the drawer is uncovered or covered, and the posts after it
-        // slide, while the page scrolls by the same clock. When a closing drawer is taken out of the page, it's already
-        // below the screen, so nothing the reader sees depends on the page getting shorter. A tap on the way turns
-        // the clock around.
+        // slide, by the same clock. A tap on the way turns the clock around.
         const slide = (figure, opening) => {
           if (moving?.figure === figure) return moving.turn(opening);
           stop();
@@ -342,7 +341,6 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           const root = document.documentElement;
           const bar = innerHeight - pager.offsetHeight;
           const from = scrollY;
-          const start = from + figure.getBoundingClientRect().top; // of the post, on the page
           root.style.overflowAnchor = 'none';
           if (opening) {
             kitOf(figure);
@@ -352,15 +350,17 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           } else figure.classList.add('closing');
           const grown = figure.offsetHeight - figure.closed;
           const arrow = details.getBoundingClientRect();
-          const whole = figure.querySelector('figcaption').getBoundingClientRect().top >= 0 && arrow.top + 44 <= bar;
-          const rest = Math.max(0, start - Math.max((bar - figure.closed) / 2, 12)); // with the whole post, closed, on screen
-          const shutAt = opening || whole ? from : rest;
+          // Only two things move the page for a closing drawer: its arrow is at or above the top of the screen, so the end of
+          // the story has to come back into view, or the page is about to get too short for where it stands.
+          const back = arrow.top < 19 ? from + arrow.top - 48 : from;
+          const shutAt = opening ? from : Math.max(0, Math.min(back, root.scrollHeight - grown - innerHeight));
           const openAt = opening ? from + Math.max(0, Math.min(arrow.bottom + 12 - bar, arrow.top - 20)) : from;
           const moves = [];
           let hands = false; // a finger or a wheel takes the page over
           const take = () => (hands = true);
           const signs = ['wheel', 'touchmove'];
           signs.forEach((type) => addEventListener(type, take, { passive: true }));
+          const done = () => signs.forEach((type) => removeEventListener(type, take));
           const scroll = (top) => {
             if (!hands && Math.abs(scrollY - top) > 0.5) scrollTo({ top, behavior: 'instant' });
           };
@@ -387,12 +387,13 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
               if (Math.abs(moved) > 0.5) scrollBy({ top: moved, behavior: 'instant' });
               update();
               root.style.overflowAnchor = '';
+              if (to === from) return done();
               // and once more a little later, should the browser have lost the last step of the scroll
               const check = () => moving || goal !== null || scroll(to);
               setTimeout(check, 60);
               setTimeout(() => {
                 check();
-                signs.forEach((type) => removeEventListener(type, take));
+                done();
               }, 250);
             },
           });
@@ -407,7 +408,10 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           const full = drawer.offsetHeight;
           run(drawer, { offset: 0, clipPath: `inset(-4px -20px ${full}px -20px)` }, { offset: 1, clipPath: 'inset(-4px -20px 0px -20px)' });
           run(drawer.querySelector('.shut'), { offset: 0, opacity: 0 }, { offset: 0.7, opacity: 0 }, { offset: 1, opacity: 1 });
-          for (let el = figure.nextElementSibling, n = 0; el && n < 3; el = el.nextElementSibling, n++) {
+          const after = [];
+          for (let el = figure.nextElementSibling; el && after.length < 3; el = el.nextElementSibling) after.push(el);
+          if (after.length < 3) after.push(document.querySelector('.site-footer'));
+          for (const el of after.filter(Boolean)) {
             run(el, { offset: 0, translate: `0 ${-grown}px` }, { offset: 1, translate: '0 0' });
           }
           const step = () => {
@@ -838,14 +842,14 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     margin-top: 0.75rem;
     color: #000;
   }
-  /* the arrow in the middle under them opens the drawer */
+  /* the arrow at the right under them opens the drawer */
   details {
     margin-top: 0.25rem;
     color: #000;
   }
   summary {
     display: grid;
-    place-items: center;
+    place-items: center end;
     height: 44px;
     list-style: none;
     cursor: pointer;
@@ -863,7 +867,6 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     outline-offset: -2px;
     border-radius: 6px;
   }
-  /* drawn like the page's other pen marks, and its right edge under the share icon's */
   /* drawn like the bottom bar's icons */
   summary svg,
   .shut svg {
@@ -875,7 +878,9 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  /* at the right, its tip under the edge of the photo */
   summary svg {
+    margin-right: -3.875px;
     transition: transform 0.45s cubic-bezier(0.4, 0, 0.1, 1);
   }
   figure.open:not(.closing) summary svg {
@@ -1062,11 +1067,11 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     text-decoration-thickness: 0.5px;
     text-underline-offset: 0.2em;
   }
-  /* in the middle, under the arrow that opened the drawer */
+  /* at the right edge, under the arrow that opened the drawer */
   .shut {
     display: block;
-    margin: 0.5rem auto 0;
-    padding: 10px;
+    margin: 0.5rem -4.875px 0 auto;
+    padding: 10px 0 10px 20px;
     border: 0;
     background: none;
     color: inherit;
