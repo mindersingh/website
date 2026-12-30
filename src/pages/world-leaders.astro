@@ -806,8 +806,10 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   .leaders figure {
     --bar: calc(3.25rem + env(safe-area-inset-bottom, 0px));
     /* what the words take: the country, the lines and the arrow, the name or its photo, whichever is taller, and the story */
-    --text: calc(var(--fixed) + max(var(--face), 2.75rem + var(--rows, 1) * 0.875rem) + 0.5rem + var(--story, 200) * 0.2px);
-    --face: 4.75rem;
+    --text: calc(var(--fixed) + max(var(--photo), 2.75rem + var(--lead) + var(--rows, 1) * 0.875rem + var(--story, 200) * var(--char)));
+    --char: 0.26px;
+    --photo: clamp(4rem, 19vw, 5.75rem);
+    --lead: 1.275rem;
     --fixed: 8.25rem;
     display: flex;
     flex-direction: column;
@@ -834,10 +836,10 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   /* under each drawing: the lettering as text, then the leader's photo and story */
   .about {
-    --photo: clamp(4rem, 19vw, 5.75rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.625rem 1rem;
+    grid-template-rows: auto 1fr;
+    column-gap: 1rem;
     margin-top: 1.25rem;
     color: #000;
   }
@@ -848,8 +850,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   summary {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr) var(--photo);
+    column-gap: 1rem;
     align-items: center;
     height: 44px;
     list-style: none;
@@ -879,9 +881,9 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  /* at the right, its tip under the edge of the photo */
+  /* centered under the photo */
   .arrow {
-    margin-right: -3.875px;
+    justify-self: center;
     transition: transform 0.45s cubic-bezier(0.4, 0, 0.1, 1);
   }
   figure.open:not(.closing) .arrow {
@@ -938,15 +940,19 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     margin: 0;
     font-weight: 400;
   }
+  .who,
   .fate {
-    grid-column: 1 / -1;
-    margin: 0;
+    grid-column: 1;
+  }
+  .fate {
+    margin: var(--lead) 0 0; /* twice the space, letters to letters, that is between the office and the dates */
     font-size: 0.6875rem;
     font-style: italic;
     line-height: 1.22;
   }
   /* the leader's photo at the right edge, level with the name. a plain disc until the picture is here */
   .photo {
+    grid-area: 1 / 2 / 3;
     width: var(--photo);
     height: var(--photo);
     border-radius: 50%;
@@ -1237,20 +1243,18 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   @media (min-width: 480px) {
     .leaders figure {
       --fixed: 8.875rem;
-      --face: 5.75rem;
     }
   }
   @media (max-width: 360px) {
     .leaders figure {
-      --face: 4rem;
+      --char: 0.4px;
       --fixed: 8.375rem;
-      --text: calc(var(--fixed) + max(var(--face), 2.75rem + var(--rows, 1) * 0.875rem) + 1.25rem + var(--story, 200) * 0.26px);
     }
   }
   /* smaller where the window is too short for the whole post */
   figure picture img {
-    width: min(100%, max(10rem, (100vh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
-    width: min(100%, max(10rem, (100svh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
+    width: min(100%, max(8rem, (100vh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
+    width: min(100%, max(8rem, (100svh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
     margin: 0 auto;
     background: #fff;
   }
