@@ -1285,7 +1285,7 @@ const inSentence = (country: string) => (the.test(title(country)) ? 'the ' : '')
     /* to the right margin, so the longest name keeps to one line */
     figcaption {
       width: auto;
-      margin: 0 0 0 max(0px, 5vw - 1rem);
+      margin: 0 max(0px, (100% - 90vw) / 2); /* the same edge as the words below, scroll bar or not */
     }
     figcaption {
       /* the longest names shrink a little, so each keeps to one line beside its icon */
@@ -1293,7 +1293,7 @@ const inSentence = (country: string) => (the.test(title(country)) ? 'the ' : '')
     }
     .share,
     .copied {
-      --edge: max(0px, 5vw - 1rem);
+      --edge: 0px;
     }
     .copied {
       right: var(--edge);
