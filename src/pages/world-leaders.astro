@@ -98,7 +98,6 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
                 />
               </picture>
             </a>
-            <svg class="rule" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg>
             <div class="about">
               <div class="who">
                 <p>{l.name}</p>
@@ -112,10 +111,10 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
             </div>
             <details data-place={l.globe} data-flag={l.flag}>
               <summary aria-label={`More about ${title(l.country)}`}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron" /></svg>
+                <svg class="across" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg>
+                <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron" /></svg>
               </summary>
               <div class="drawer">
-                <svg class="across" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg>
                 <div class="place"><h3>{title(l.country)}</h3></div>
                 <p class="pop">{pieces(`Population: ${people(placeOf(l).pop)}`).map((part, n) => (n % 2 ? <small>{part}</small> : part))}</p>
                 <p class="est">{placeOf(l).est}</p>
@@ -809,7 +808,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     /* what the words take: the country, the lines and the arrow, the name or its photo, whichever is taller, and the story */
     --text: calc(var(--fixed) + max(var(--face), 2.75rem + var(--rows, 1) * 0.875rem) + 0.5rem + var(--story, 200) * 0.2px);
     --face: 4.75rem;
-    --fixed: 9.125rem;
+    --fixed: 8.25rem;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -839,7 +838,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.625rem 1rem;
-    margin-top: 0.75rem;
+    margin-top: 1.25rem;
     color: #000;
   }
   /* the arrow at the right under them opens the drawer */
@@ -849,7 +848,9 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   summary {
     display: grid;
-    place-items: center end;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
     height: 44px;
     list-style: none;
     cursor: pointer;
@@ -868,7 +869,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     border-radius: 6px;
   }
   /* drawn like the bottom bar's icons */
-  summary svg,
+  .arrow,
   .shut svg {
     display: block;
     width: 24px;
@@ -879,11 +880,11 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     stroke-linejoin: round;
   }
   /* at the right, its tip under the edge of the photo */
-  summary svg {
+  .arrow {
     margin-right: -3.875px;
     transition: transform 0.45s cubic-bezier(0.4, 0, 0.1, 1);
   }
-  figure.open:not(.closing) summary svg {
+  figure.open:not(.closing) .arrow {
     transform: rotate(180deg);
   }
   .who > p {
@@ -920,27 +921,16 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     font-size: 0.75rem;
     line-height: 1.35;
   }
-  /* a pen line under the drawing, and a thinner one between the leader and the country */
-  .rule,
+  /* a thin pen line from the edge of the text to the arrow, there whether the drawer is open or not */
   .across {
     display: block;
     width: 100%;
     height: 10px;
-    margin-top: 0.375rem;
     overflow: visible;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-  }
-  .rule {
-    flex: none;
-    width: min(90vw, 520px);
-    margin: 0.75rem auto 0;
-    color: var(--text);
-  }
-  .across {
     stroke-width: 1.1;
+    stroke-linecap: round;
   }
   .drawer p,
   .drawer h3,
@@ -969,7 +959,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
-    margin-top: 0.875rem;
+    margin-top: 0.125rem;
   }
   /* as large as the leader's name */
   .place h3 {
@@ -1088,7 +1078,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    summary svg {
+    .arrow {
       transition: none;
     }
   }
@@ -1246,14 +1236,14 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   @media (min-width: 480px) {
     .leaders figure {
-      --fixed: 9.75rem;
+      --fixed: 8.875rem;
       --face: 5.75rem;
     }
   }
   @media (max-width: 360px) {
     .leaders figure {
       --face: 4rem;
-      --fixed: 9.25rem;
+      --fixed: 8.375rem;
       --text: calc(var(--fixed) + max(var(--face), 2.75rem + var(--rows, 1) * 0.875rem) + 1.25rem + var(--story, 200) * 0.26px);
     }
   }
@@ -1313,7 +1303,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
       background: #fff;
     }
     .leaders figure {
-      --fixed: 11.75rem;
+      --fixed: 10.875rem;
     }
   }
   @media (max-width: 600px) {
@@ -1352,7 +1342,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   @media (prefers-color-scheme: dark) and (min-width: 900px) {
     .leaders figure {
-      --fixed: 12.5rem;
+      --fixed: 11.625rem;
     }
   }
   @media (prefers-color-scheme: dark) and (max-width: 600px) {
