@@ -78,7 +78,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
       {
         leaders.map((l, i) => (
           <>
-          <figure id={l.id} style={`--rows: ${l.terms.length + (l.office.length > 36 ? 1.25 : 0) + (l.name.length > 24 ? 1.75 : 0)}; --story: ${l.fate.length}; --shape: ${(l.w / l.h).toFixed(3)}`}>
+          <figure id={l.id} style={`--rows: ${l.terms.length + (l.office.length > 32 ? 1.25 : 0) + (l.name.length > 21 ? 1.75 : 0)}; --story: ${l.fate.length}; --shape: ${(l.w / l.h).toFixed(3)}`}>
             <figcaption style={`--letters: ${title(l.country).length}`}>
               <a href={`#${l.id}`}>{title(l.country)}</a>
               <button type="button" class="share" aria-label={`Share ${title(l.country)}`} title="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#share" /></svg></button>
@@ -100,13 +100,13 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
             </a>
             <div class="about">
               <div class="who">
-                <p>{l.name}</p>
+                <p>{l.name.replace(/, (?=\d)/, ',\u00a0')}</p>
                 <p>{l.office}</p>
                 {l.terms.map((term) => (
                   <p>{pieces(term).map((part, n) => (n % 2 ? <small>{part}</small> : part))}</p>
                 ))}
               </div>
-              {creditOf(l) && <div class="face"><img class="photo" src={`/world-leaders/photos/${l.id}.webp`} width="288" height="288" alt={l.name.replace(/, \d.*/, '')} loading="lazy" decoding="sync" /></div>}
+              {creditOf(l) && <img class="photo" src={`/world-leaders/photos/${l.id}.webp`} width="288" height="288" alt={l.name.replace(/, \d.*/, '')} loading="lazy" decoding="sync" />}
               <p class="fate">{l.fate}</p>
             </div>
             <details data-place={l.globe} data-flag={l.flag}>
@@ -119,9 +119,9 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
                   <h3>{title(l.country)}</h3>
                   <p class="pop"><small>Population</small>: {people(placeOf(l).pop)}</p>
                   <p class="est">{placeOf(l).est}</p>
+                  <div class="globe"></div>
                 </div>
                 <div class="facts">
-                  <div class="globe"></div>
                   <div>
                     <h4>Facts:</h4>
                     <ul role="list">{placeOf(l).facts.map((fact) => <li>{fact}</li>)}</ul>
@@ -565,7 +565,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           const [map, banner] = all;
           details.querySelectorAll('.map, .flag').forEach((img) => img.remove()); // from a try that failed
           details.querySelector('.globe').append(map);
-          details.querySelector('.place').append(banner);
+          details.querySelector('.facts').append(banner);
           const kit = { all, done: false, unpack: () => all.forEach((img) => img.complete && img.decode().catch(() => {})) };
           kit.ready = Promise.all(all.map((img) => img.ready)).then(() => {
             kit.done = all.every((img) => img.naturalWidth);
@@ -808,11 +808,10 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   .leaders figure {
     --bar: calc(3.25rem + env(safe-area-inset-bottom, 0px));
     /* what the words take: the country, the lines and the arrow, the name or its photo, whichever is taller, and the story */
-    --text: calc(var(--fixed) + 3.5rem + var(--rows, 1) * 0.875rem + var(--story, 200) * var(--char));
-    --char: 0.2px;
+    --text: calc(var(--fixed) + 3.4rem + var(--rows, 1) * 0.875rem + var(--story, 200) * var(--char));
+    --char: 0.29px;
     --photo: clamp(4rem, 19vw, 5.75rem);
-    --lead: 0.875rem;
-    --rise: 1.25rem; /* from the drawing to the name, with room for the photo's top */
+    --lead: 0.47rem;
     --fixed: 8.25rem;
     display: flex;
     flex-direction: column;
@@ -838,11 +837,18 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     justify-content: flex-start;
   }
   /* under each drawing: the lettering as text, then the leader's photo and story */
-  .about {
+  /* one column for all the words and one for the pictures, from the name down to the last fact: the photo, the globe and
+     the flag share a right edge, and each starts level with the heading beside it */
+  .about,
+  .place,
+  .facts {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 1rem;
-    margin-top: var(--rise);
+    grid-template-columns: minmax(0, 1fr) 29.6%;
+    column-gap: 1.125rem;
+    align-items: start;
+  }
+  .about {
+    margin-top: 1.25rem;
     color: #000;
   }
   /* the arrow at the right under them opens the drawer */
@@ -942,30 +948,22 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     margin: 0;
     font-weight: 400;
   }
+  .who,
+  .fate,
+  .place > :global(*),
+  .facts > div {
+    grid-column: 1;
+  }
   .fate {
-    grid-column: 1 / -1;
     margin: var(--lead) 0 0;
     font-size: 0.6875rem;
     line-height: 1.22;
   }
   /* the leader's photo at the right edge, level with the name. a plain disc until the picture is here */
-  /* it takes no height of its own: where the lines beside it are fewer than it is tall, it rises above the name, so the
-     story can sit close under the dates */
-  .face {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    contain: size;
-    width: var(--photo);
-  }
-  .face::after {
-    content: '';
-    flex: 1 1 0;
-  }
   .photo {
     display: block;
-    flex: none;
-    margin-bottom: calc(5px - var(--lead));
+    grid-area: 1 / 2 / 3;
+    justify-self: end;
     width: var(--photo);
     height: var(--photo);
     border-radius: 50%;
@@ -974,10 +972,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   /* the country at the left, its flag at the right edge, centered on the capitals of the first line */
   .place {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto auto 1fr;
-    column-gap: 1rem;
     margin-top: 0.125rem;
   }
   /* as large as the leader's name */
@@ -985,15 +980,16 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     font-size: 1.25rem;
     line-height: 1.2;
   }
-  /* in its own proportions */
-  .place :global(.flag) {
-    grid-area: 1 / 2 / 4;
-    width: var(--photo); /* as wide as the photo above it */
+  /* in its own proportions, as wide as the photo */
+  .facts :global(.flag) {
+    grid-area: 1 / 2;
+    justify-self: end;
+    width: var(--photo);
     height: auto;
-    margin-top: 0.25rem;
+    margin-top: 0.1875rem;
     box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14);
   }
-  .place :global(.flag.nepal) {
+  .facts :global(.flag.nepal) {
     box-shadow: none;
   }
   /* like the dates under the leader's name */
@@ -1007,19 +1003,13 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     font-size: 8px;
   }
   .drawer .est {
-    grid-column: 1; /* never under the flag */
-    margin-top: 0.78rem;
+    margin-top: 0.4rem;
   }
-  /* the facts, and the globe at their right */
   .facts {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 29.6%;
-    gap: 1.125rem;
-    align-items: center;
     margin-top: 1.25rem;
   }
-  .globe {
-    order: 1;
+  .place > .globe {
+    grid-area: 1 / 2 / 4;
     aspect-ratio: 1;
   }
   .globe :global(img) {
@@ -1263,20 +1253,19 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   @media (min-width: 480px) {
     .leaders figure {
-      --fixed: 9.625rem;
-      --rise: 2rem;
+      --fixed: 8.875rem;
     }
   }
   @media (max-width: 360px) {
     .leaders figure {
-      --char: 0.32px;
+      --char: 0.45px;
       --fixed: 8.375rem;
     }
   }
   /* smaller where the window is too short for the whole post */
   figure picture img {
-    width: min(100%, max(9rem, (100vh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
-    width: min(100%, max(9rem, (100svh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
+    width: min(100%, max(8rem, (100vh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
+    width: min(100%, max(8rem, (100svh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
     margin: 0 auto;
     background: #fff;
   }
@@ -1368,7 +1357,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   @media (prefers-color-scheme: dark) and (min-width: 900px) {
     .leaders figure {
-      --fixed: 12.375rem;
+      --fixed: 11.625rem;
     }
   }
   @media (prefers-color-scheme: dark) and (max-width: 600px) {
