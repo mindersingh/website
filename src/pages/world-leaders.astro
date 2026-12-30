@@ -78,7 +78,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
       {
         leaders.map((l, i) => (
           <>
-          <figure id={l.id} style={`--rows: ${l.terms.length + (l.office.length > 32 ? 1.25 : 0) + (l.name.length > 21 ? 1.75 : 0)}; --story: ${l.fate.length}; --shape: ${(l.w / l.h).toFixed(3)}`}>
+          <figure id={l.id} style={`--rows: ${l.terms.length + (l.office.length > 36 ? 1.25 : 0) + (l.name.length > 24 ? 1.75 : 0)}; --story: ${l.fate.length}; --shape: ${(l.w / l.h).toFixed(3)}`}>
             <figcaption style={`--letters: ${title(l.country).length}`}>
               <a href={`#${l.id}`}>{title(l.country)}</a>
               <button type="button" class="share" aria-label={`Share ${title(l.country)}`} title="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#share" /></svg></button>
@@ -559,7 +559,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           const details = drawerOf(figure);
           const { place, flag } = details.dataset;
           const all = [
-            picture(mapOf(place), { className: 'map', width: 800, height: 800, alt: `Map: where ${name(figure)} is in the world` }),
+            picture(mapOf(place), { className: 'map', width: 480, height: 480, alt: `Map: where ${name(figure)} is in the world` }),
             picture(flagOf(place), { className: place === 'nepal' ? 'flag nepal' : 'flag', width: flag, height: 78 }),
           ];
           const [map, banner] = all;
@@ -809,7 +809,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     --bar: calc(3.25rem + env(safe-area-inset-bottom, 0px));
     /* what the words take: the country, the lines and the arrow, the name or its photo, whichever is taller, and the story */
     --text: calc(var(--fixed) + 3.4rem + var(--rows, 1) * 0.875rem + var(--story, 200) * var(--char));
-    --char: 0.29px;
+    --char: 0.255px;
     --photo: clamp(4rem, 19vw, 5.75rem);
     --lead: 0.47rem;
     --fixed: 8.25rem;
@@ -843,7 +843,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   .place,
   .facts {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 29.6%;
+    grid-template-columns: minmax(0, 1fr) var(--photo);
     column-gap: 1.125rem;
     align-items: start;
   }
@@ -1258,7 +1258,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   @media (max-width: 360px) {
     .leaders figure {
-      --char: 0.45px;
+      --char: 0.39px;
       --fixed: 8.375rem;
     }
   }
