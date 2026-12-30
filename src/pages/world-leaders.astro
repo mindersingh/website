@@ -105,8 +105,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
                 {l.terms.map((term) => (
                   <p>{pieces(term).map((part, n) => (n % 2 ? <small>{part}</small> : part))}</p>
                 ))}
+                {creditOf(l) && <img class="photo" src={`/world-leaders/photos/${l.id}.webp`} width="288" height="288" alt={l.name.replace(/, \d.*/, '')} loading="lazy" decoding="sync" />}
               </div>
-              {creditOf(l) && <img class="photo" src={`/world-leaders/photos/${l.id}.webp`} width="288" height="288" alt={l.name.replace(/, \d.*/, '')} loading="lazy" decoding="sync" />}
               <p class="fate">{l.fate}</p>
             </div>
             <details data-place={l.globe} data-flag={l.flag}>
@@ -116,7 +116,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
               </summary>
               <div class="drawer">
                 <div class="place">
-                  <h3>{title(l.country)}</h3>
+                  <div class="line"><h3>{title(l.country)}</h3></div>
                   <p class="pop"><small>Population</small>: {people(placeOf(l).pop)}</p>
                   <p class="est">{placeOf(l).est}</p>
                   <div class="globe"></div>
@@ -565,7 +565,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           const [map, banner] = all;
           details.querySelectorAll('.map, .flag').forEach((img) => img.remove()); // from a try that failed
           details.querySelector('.globe').append(map);
-          details.querySelector('.facts').append(banner);
+          details.querySelector('.line').append(banner);
           const kit = { all, done: false, unpack: () => all.forEach((img) => img.complete && img.decode().catch(() => {})) };
           kit.ready = Promise.all(all.map((img) => img.ready)).then(() => {
             kit.done = all.every((img) => img.naturalWidth);
@@ -808,8 +808,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   .leaders figure {
     --bar: calc(3.25rem + env(safe-area-inset-bottom, 0px));
     /* what the words take: the country, the lines and the arrow, the name or its photo, whichever is taller, and the story */
-    --text: calc(var(--fixed) + 3.4rem + var(--rows, 1) * 0.875rem + var(--story, 200) * var(--char));
-    --char: 0.255px;
+    --text: calc(var(--fixed) + 3.1rem + var(--rows, 1) * 0.875rem + var(--story, 200) * var(--char));
+    --char: 0.2px;
     --photo: clamp(4rem, 19vw, 5.75rem);
     --lead: 0.47rem;
     --fixed: 8.25rem;
@@ -837,16 +837,6 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     justify-content: flex-start;
   }
   /* under each drawing: the lettering as text, then the leader's photo and story */
-  /* one column for all the words and one for the pictures, from the name down to the last fact: the photo, the globe and
-     the flag share a right edge, and each starts level with the heading beside it */
-  .about,
-  .place,
-  .facts {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--photo);
-    column-gap: 1.125rem;
-    align-items: start;
-  }
   .about {
     margin-top: 1.25rem;
     color: #000;
@@ -948,48 +938,59 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     margin: 0;
     font-weight: 400;
   }
-  .who,
-  .fate,
-  .place > :global(*),
-  .facts > div {
-    grid-column: 1;
+  .who {
+    position: relative;
+    padding-right: calc(var(--photo) + 1.125rem);
   }
   .fate {
     margin: var(--lead) 0 0;
+    font-style: italic;
     font-size: 0.6875rem;
     line-height: 1.22;
   }
-  /* the leader's photo at the right edge, level with the name. a plain disc until the picture is here */
+  /* the leader's photo at the right edge, from the top of the name to the foot of the dates, however many lines they
+     take, up to the globe's size. a plain disc until the picture is here */
   .photo {
-    display: block;
-    grid-area: 1 / 2 / 3;
-    justify-self: end;
-    width: var(--photo);
-    height: var(--photo);
+    position: absolute;
+    top: 4px;
+    right: 0;
+    width: auto;
+    height: calc(100% - 6px);
+    max-height: var(--photo);
+    aspect-ratio: 1;
     border-radius: 50%;
     background: #dcdcdc;
     filter: grayscale(1);
   }
-  /* the country at the left, its flag at the right edge, centered on the capitals of the first line */
+  /* the population and the founding line, with the globe at their right */
   .place {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--photo);
     grid-template-rows: auto auto 1fr;
+    column-gap: 1.125rem;
     margin-top: 0.125rem;
+  }
+  /* the country, and its flag on the same line at the right edge, as tall as the letters */
+  .line {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
   }
   /* as large as the leader's name */
   .place h3 {
     font-size: 1.25rem;
     line-height: 1.2;
   }
-  /* in its own proportions, as wide as the photo */
-  .facts :global(.flag) {
-    grid-area: 1 / 2;
-    justify-self: end;
-    width: var(--photo);
-    height: auto;
-    margin-top: 0.1875rem;
+  .line :global(.flag) {
+    flex: none;
+    width: auto;
+    height: 15px;
+    margin-top: 4px;
     box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14);
   }
-  .facts :global(.flag.nepal) {
+  .line :global(.flag.nepal) {
     box-shadow: none;
   }
   /* like the dates under the leader's name */
@@ -1006,10 +1007,11 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     margin-top: 0.4rem;
   }
   .facts {
-    margin-top: 1.25rem;
+    margin-top: 1rem;
   }
   .place > .globe {
-    grid-area: 1 / 2 / 4;
+    grid-area: 2 / 2 / 4;
+    margin-top: 0.5rem;
     aspect-ratio: 1;
   }
   .globe :global(img) {
@@ -1032,6 +1034,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     list-style: none;
     font-size: 0.6875rem;
     line-height: 1.22;
+    font-style: italic;
   }
   .drawer li {
     position: relative;
@@ -1042,6 +1045,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     content: '•';
     position: absolute;
     left: -0.8em;
+    font-style: normal;
   }
   .drawer .credit {
     margin-top: 1.25rem;
@@ -1258,7 +1262,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   @media (max-width: 360px) {
     .leaders figure {
-      --char: 0.39px;
+      --char: 0.32px;
       --fixed: 8.375rem;
     }
   }
