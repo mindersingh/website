@@ -79,7 +79,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
         leaders.map((l, i) => (
           <>
           {i > 0 && <svg class="between" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg>}
-          <figure id={l.id} style={`--terms: ${l.terms.length}; --shape: ${(l.w / l.h).toFixed(3)}`}>
+          <figure id={l.id} style={`--rows: ${l.terms.length + (l.office.length > 42 ? 1.25 : 0)}; --story: ${l.fate.length}; --shape: ${(l.w / l.h).toFixed(3)}`}>
             <figcaption style={`--letters: ${title(l.country).length}`}>
               <a href={`#${l.id}`}>{title(l.country)}</a>
               <button type="button" class="share" aria-label={`Share ${title(l.country)}`} title="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#share" /></svg></button>
@@ -99,20 +99,24 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
                 />
               </picture>
             </a>
+            <div class="about">
+              <div class="who">
+                <p>{l.name}</p>
+                <p>{l.office}</p>
+                {l.terms.map((term) => (
+                  <p>{pieces(term).map((part, n) => (n % 2 ? <small>{part}</small> : part))}</p>
+                ))}
+              </div>
+              <div class="fate">
+                {creditOf(l) && <img class="photo" src={`/world-leaders/photos/${l.id}.webp`} width="288" height="288" alt={l.name.replace(/, \d.*/, '')} loading="lazy" decoding="sync" />}
+                <p>{l.fate}</p>
+              </div>
+            </div>
             <details data-place={l.globe} data-flag={l.flag}>
-              <summary>
-                <span class="who">
-                  <span>{l.name}</span>{' '}
-                  <span>{l.office}</span>{' '}
-                  {l.terms.map((term) => (
-                    <span>{pieces(term).map((part, n) => (n % 2 ? <small>{part}</small> : part))}{' '}</span>
-                  ))}
-                </span>
+              <summary aria-label={`More about ${title(l.country)}`}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron" /></svg>
               </summary>
-              <svg class="line" viewBox="0 0 10 300" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" transform="matrix(0 1 1 0 0 0)" /></svg>
               <div class="drawer">
-                <div class="fate" data-photo={creditOf(l) ? l.id : undefined}><p>{l.fate}</p></div>
                 <svg class="across" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg>
                 <div class="place"><h3>{title(l.country)}</h3></div>
                 <p class="pop">{pieces(`Population: ${people(placeOf(l).pop)} people`).map((part, n) => (n % 2 ? <small>{part}</small> : part))}</p>
@@ -124,14 +128,12 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
                     <ul>{placeOf(l).facts.map((fact) => <li>{fact}</li>)}</ul>
                   </div>
                 </div>
-                <div class="foot">
-                  {creditOf(l) && (
-                    <p class="credit">
-                      Photo: <a href={creditOf(l).page}>{creditOf(l).by}</a>{creditOf(l).license && ', '}{creditOf(l).licenseUrl ? <a href={creditOf(l).licenseUrl}>{creditOf(l).license}</a> : creditOf(l).license}, cropped, black and white
-                    </p>
-                  )}
-                  <button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron" /></svg></button>
-                </div>
+                {creditOf(l) && (
+                  <p class="credit">
+                    Photo: <a href={creditOf(l).page}>{creditOf(l).by}</a>{creditOf(l).license && ', '}{creditOf(l).licenseUrl ? <a href={creditOf(l).licenseUrl}>{creditOf(l).license}</a> : creditOf(l).license}, cropped, black and white
+                  </p>
+                )}
+                <button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cross" /></svg></button>
               </div>
             </details>
           </figure>
@@ -156,7 +158,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           Maps are drawn from Natural Earth data. Time in office adds up every term in the
           same post. It and the notes on what became of each leader are as of December 30, 2026.
           Founding dates and facts about each country come mostly from Wikipedia. Photos of the leaders
-          are from Wikimedia Commons, each credited in its leader's drawer, cropped to the head and
+          are from Wikimedia Commons, each credited under its country's facts, cropped to the head and
           shown in black and white.
         </p>
       </div>
@@ -190,7 +192,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
         </button>
       </div>
     </nav>
-    <svg class="shapes" aria-hidden="true"><path id="share" d="M12 15V3M8 7l4-4 4 4M7.5 10.5H5V21h14V10.5h-2.5" /><path id="chevron" d="M19 9l-7 7-7-7" /></svg>
+    <svg class="shapes" aria-hidden="true"><path id="share" d="M12 15V3M8 7l4-4 4 4M7.5 10.5H5V21h14V10.5h-2.5" /><path id="chevron" d="M19 9l-7 7-7-7" /><path id="cross" d="M6 6l12 12M18 6L6 18" /></svg>
     <span class="copied" role="status"></span>
     <footer class="site-footer">
       <p class="copyright">© {new Date().getFullYear()} {SITE_TITLE}</p>
@@ -217,24 +219,24 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
         // the rest quietly, nearest first in the order that shows. Only the next few are kept unpacked, since 206
         // open drawings would be too much for a phone.
         const art = (figure) => figure.querySelector('picture img');
+        const photoOf = (figure) => figure.querySelector('.photo');
         const load = (img) => (img.loading = 'eager');
+        const loadPhoto = (img) => (img.loading = 'eager');
         const loads = new Map();
+        const loaded = (img, start) =>
+          new Promise((done) => {
+            if (!img || img.naturalWidth) return done();
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+            start(img);
+          });
         const bring = (figure) => {
-          const img = art(figure);
-          if (!loads.has(img)) {
-            loads.set(
-              img,
-              new Promise((done) => {
-                if (img.naturalWidth) return done();
-                img.addEventListener('load', done, { once: true });
-                img.addEventListener('error', done, { once: true });
-                load(img);
-              }),
-            );
+          if (!loads.has(figure)) {
+            loads.set(figure, Promise.all([loaded(art(figure), load), loaded(photoOf(figure), loadPhoto)]));
           }
-          return loads.get(img);
+          return loads.get(figure);
         };
-        const unpack = (figure) => bring(figure).then(() => art(figure).decode()).catch(() => {});
+        const unpack = (figure) => bring(figure).then(() => Promise.all([art(figure).decode(), photoOf(figure)?.decode()])).catch(() => {});
         let warmed;
         const warm = (at) => {
           if (warmed === figures[at]) return;
@@ -246,7 +248,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
         const nearest = () => {
           const at = goal ?? now;
           for (let d = 0; d <= last * 3; d++) {
-            for (const i of [at + d, at - d / 3]) if (figures[i] && !loads.has(art(figures[i]))) return figures[i];
+            for (const i of [at + d, at - d / 3]) if (figures[i] && !loads.has(figures[i])) return figures[i];
           }
         };
         const fill = async () => {
@@ -300,7 +302,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           return scrollY + figure.getBoundingClientRect().top - Math.max(spare / 2, 12);
         };
 
-        // Each post has a drawer: the leader's story, then the country's map, population, founding and facts.
+        // Each post has a drawer about the country: its population, founding, map and facts.
         // It is a plain <details>, so it also opens by keyboard, for a screen reader and without this script.
         const drawerOf = (figure) => figure.querySelector('details');
         // While a drawer is open its post stays put under the line it started from, instead of centering again.
@@ -339,10 +341,9 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
             return { top: top + scrollY, height };
           });
         // Opens or closes a drawer, and brings along the page: an opening drawer comes up into view, as far as
-        // the leader's name at the top of the screen, and a closed one leaves the whole post on screen again.
+        // its arrow at the top of the screen, and a closed one leaves the whole post on screen again.
         // The page is laid out open for the whole way and never again until it's there: the posts slide, the drawer is
-        // uncovered, and the lower arrow runs down with the pen line behind it, all on one clock. A tap on the way
-        // turns that clock around.
+        // uncovered, and its pen line is drawn, all on one clock. A tap on the way turns that clock around.
         const slide = (figure, opening) => {
           if (moving?.figure === figure) return moving.turn(opening);
           stop();
@@ -419,18 +420,10 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           });
           const drawer = details.querySelector('.drawer');
           const across = drawer.querySelector('.across');
-          const line = details.querySelector('.line');
           const full = drawer.offsetHeight;
-          const length = line.getBoundingClientRect().height;
-          run(drawer, { offset: 0, clipPath: `inset(-60px -20px ${full}px -20px)` }, { offset: 1, clipPath: 'inset(-60px -20px 0px -20px)' });
-          run(line, { offset: 0, clipPath: 'inset(-2px -4px 100% -4px)' }, { offset: 1, clipPath: 'inset(-2px -4px 0% -4px)' });
-          run(
-            drawer.querySelector('.shut'),
-            { offset: 0, translate: `0 ${-length}px`, opacity: 0 },
-            { offset: 0.2, translate: `0 ${-length * 0.8}px`, opacity: 1 },
-            { offset: 1, translate: '0 0', opacity: 1 },
-          );
-          // the lying line is drawn too, from the moment the drawer's edge gets to it
+          run(drawer, { offset: 0, clipPath: `inset(-4px -20px ${full}px -20px)` }, { offset: 1, clipPath: 'inset(-4px -20px 0px -20px)' });
+          run(drawer.querySelector('.shut'), { offset: 0, opacity: 0 }, { offset: 0.7, opacity: 0 }, { offset: 1, opacity: 1 });
+          // the line is drawn from the moment the drawer's edge gets to it
           const reach = (across.getBoundingClientRect().bottom - drawer.getBoundingClientRect().top) / full;
           run(
             across,
@@ -553,9 +546,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           hush = setTimeout(() => (copied.textContent = ''), 2000);
         });
 
-        // Each drawer's map, flag and photo, loaded ahead of the tap and put in place while it is closed.
+        // Each drawer's map and flag, loaded ahead of the tap and put in place while it is closed.
         const mapOf = (place) => `/world-leaders/maps/${place}.webp`;
-        const photoOf = (id) => `/world-leaders/photos/${id}.webp`;
         const flagOf = (place) => `/world-leaders/flags/${place}.webp`;
         const kits = new Map();
         const picture = (src, props) => {
@@ -576,19 +568,13 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           if (kits.has(figure)) return kits.get(figure);
           const details = drawerOf(figure);
           const { place, flag } = details.dataset;
-          const bio = details.querySelector('.fate');
           const all = [
             picture(mapOf(place), { className: 'map', width: 800, height: 800, alt: `Map: where ${name(figure)} is in the world` }),
             picture(flagOf(place), { className: place === 'nepal' ? 'flag nepal' : 'flag', width: flag, height: 78 }),
           ];
-          if (bio.dataset.photo) {
-            const alt = details.querySelector('.who span').textContent.replace(/, \d.*/, '');
-            all.push(picture(photoOf(figure.id), { className: 'photo', width: 288, height: 288, alt }));
-          }
-          const [map, banner, photo] = all;
-          details.querySelectorAll('.map, .flag, .photo').forEach((img) => img.remove()); // from a try that failed
+          const [map, banner] = all;
+          details.querySelectorAll('.map, .flag').forEach((img) => img.remove()); // from a try that failed
           details.querySelector('.globe').append(map);
-          if (photo) bio.prepend(photo);
           details.querySelector('.place').append(banner);
           const kit = { all, done: false, unpack: () => all.forEach((img) => img.complete && img.decode().catch(() => {})) };
           kit.ready = Promise.all(all.map((img) => img.ready)).then(() => {
@@ -744,6 +730,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   .note,
   figcaption,
+  .about,
   details,
   .drawn,
   .sources,
@@ -833,7 +820,9 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   /* each post fills the screen above the bar, so an arrow or a shuffle lands on one whole post and no pen line */
   .leaders figure {
     --bar: calc(3.25rem + env(safe-area-inset-bottom, 0px));
-    --text: calc(8.5rem + var(--terms, 1) * 0.875rem); /* what the words take */
+    /* what the words take: the name and arrow, the lines under the name, and the photo or the story, whichever is taller */
+    --text: calc(var(--fixed) + var(--rows, 1) * 0.875rem + max(5.5rem, var(--story, 200) * 0.34px));
+    --fixed: 11.25rem;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -842,6 +831,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   /* one left edge for all the words: the pen line's on a phone, the title page's on a computer */
   figcaption,
+  .about,
   details,
   .sources,
   .end {
@@ -853,18 +843,20 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   .leaders figure.open {
     justify-content: flex-start;
   }
-  /* under each drawing: the lettering as text, with an arrow that opens the drawer. all of it takes the tap */
+  /* under each drawing: the lettering as text, then the leader's photo and story */
+  .about {
+    margin-top: 1.25rem;
+    color: #000;
+  }
+  /* the arrow in the middle under them opens the drawer */
   details {
-    position: relative;
-    margin-top: 0.5rem;
+    margin-top: 0.25rem;
     color: #000;
   }
   summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding: 0.75rem 0;
+    display: grid;
+    place-items: center;
+    height: 44px;
     list-style: none;
     cursor: pointer;
     touch-action: manipulation;
@@ -878,17 +870,15 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   summary:focus-visible {
     outline: 1.5px solid currentColor;
-    outline-offset: 4px;
-    border-radius: 4px;
+    outline-offset: -2px;
+    border-radius: 6px;
   }
   /* drawn like the page's other pen marks, and its right edge under the share icon's */
-  /* the bottom bar's arrow, turned: its point ends at the column's edge, level with the first three lines */
+  /* drawn like the bottom bar's icons */
   summary svg,
   .shut svg {
     display: block;
-    flex: none;
     width: 24px;
-    margin-right: -4px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2.25;
@@ -896,32 +886,12 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     stroke-linejoin: round;
   }
   summary svg {
-    align-self: flex-start;
-    margin-top: 1.03rem;
-  }
-  /* a pen line down the side of an open drawer, from one arrow to the other */
-  .line {
-    position: absolute;
-    top: calc(1.78rem + 26px);
-    right: -2px;
-    width: 20px; /* wider than its 10 units, so its waves show at this length */
-    height: calc(100% - 1.78rem - 63px);
-    overflow: visible;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-  }
-  summary svg {
     transition: transform 0.45s cubic-bezier(0.4, 0, 0.1, 1);
-  }
-  .shut svg {
-    transform: rotate(180deg);
   }
   figure.open:not(.closing) summary svg {
     transform: rotate(180deg);
   }
-  .who > span {
+  .who > p {
     display: block;
     margin: 1px 0 0;
     font-size: 0.75rem;
@@ -929,47 +899,38 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     text-wrap: wrap;
   }
   /* the leader's name: Georgia has no weight between regular and bold, so a hairline stroke thickens it a little */
-  .who > span:first-child {
+  .who > p:first-child {
     margin: 0;
     font-size: 1.25rem;
     line-height: 1.2;
     -webkit-text-stroke: 0.3px currentColor;
   }
   /* the office, a step up from the lines under it, and tucked in close to the name */
-  .who > span:nth-child(2) {
+  .who > p:nth-child(2) {
     margin: -0.1rem 0 0.25rem;
     font-size: 0.875rem;
   }
   /* the dates and time in office: capitals as tall as Georgia's numbers. in px, because Safari won't
      draw a size set in rem under 9px */
-  .who > span:nth-child(n + 3) {
+  .who > p:nth-child(n + 3) {
     font-size: 10.5px;
     text-transform: uppercase;
   }
   .who small {
     font-size: 8px;
   }
-  /* what became of them, then the country */
+  /* the country */
   .drawer {
-    --side: 2.375rem;
     display: flow-root;
     font-size: 0.75rem;
     line-height: 1.35;
   }
-  /* room at the right for the pen line */
-  .fate,
-  .across,
-  .place,
-  .est,
-  .facts {
-    margin-right: var(--side);
-  }
-  /* the same line, lying down, between the leader and the country */
+  /* the same line as between the posts, between the leader and the country */
   .across {
     display: block;
-    width: calc(100% - var(--side));
+    width: 100%;
     height: 10px;
-    margin-top: 1.125rem;
+    margin-top: 0.375rem;
     overflow: visible;
     fill: none;
     stroke: currentColor;
@@ -988,16 +949,21 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding-top: 0.5rem;
+    margin-top: 0.75rem;
     font-size: 0.6875rem;
     font-style: italic;
     line-height: 1.3;
   }
-  .fate :global(.photo) {
+  .fate p {
+    margin: 0;
+  }
+  /* a plain disc until the picture is here */
+  .photo {
     flex: none;
     width: var(--photo);
     height: var(--photo);
     border-radius: 50%;
+    background: #dcdcdc;
     filter: grayscale(1);
   }
   /* the country at the left, its flag at the right edge, centered on the capitals of the first line */
@@ -1026,7 +992,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   /* like the dates under the leader's name */
   .drawer .pop {
-    margin: 0.0625rem var(--side) 0 0;
+    margin-top: 0.0625rem;
     font-size: 10.5px;
     line-height: 1.25;
     text-transform: uppercase;
@@ -1035,7 +1001,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     font-size: 8px;
   }
   .drawer .est {
-    margin: 0.5rem var(--side) 0 0;
+    margin-top: 0.5rem;
   }
   /* the globe, and the facts beside it */
   .facts {
@@ -1054,8 +1020,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     height: auto;
   }
   /* a plain disc until the picture is here */
-  .drawer :global(.map.soon),
-  .drawer :global(.photo.soon) {
+  .drawer :global(.map.soon) {
     border-radius: 50%;
     background: #dcdcdc;
   }
@@ -1073,15 +1038,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   .drawer li {
     margin-top: 0.375rem;
   }
-  /* whose photo it is, and at the right, under the arrow that opened the drawer, one that closes it */
-  .foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    margin-top: 0.75rem;
-  }
-  .credit {
+  .drawer .credit {
+    margin-top: 1.25rem;
     font-size: 0.625rem;
     opacity: 0.65;
   }
@@ -1091,10 +1049,10 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     text-decoration-thickness: 0.5px;
     text-underline-offset: 0.2em;
   }
+  /* in the middle, under the arrow that opened the drawer */
   .shut {
-    flex: none;
-    align-self: flex-end;
-    margin: 0 -10px 0 auto;
+    display: block;
+    margin: 0.5rem auto 0;
     padding: 10px;
     border: 0;
     background: none;
@@ -1279,18 +1237,20 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   figure picture {
     display: block;
   }
+  @media (min-width: 480px) {
+    .leaders figure {
+      --fixed: 12rem;
+    }
+  }
   @media (max-width: 360px) {
     .leaders figure {
-      --text: calc(9.5rem + var(--terms, 1) * 0.875rem); /* a long office wraps */
-    }
-    .drawer {
-      --side: 2.125rem;
+      --text: calc(var(--fixed) + var(--rows, 1) * 0.875rem + max(4.5rem, var(--story, 200) * 0.44px));
     }
   }
   /* smaller where the window is too short for the whole post */
   figure picture img {
-    width: min(100%, max(12rem, (100vh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
-    width: min(100%, max(12rem, (100svh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
+    width: min(100%, max(10rem, (100vh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
+    width: min(100%, max(10rem, (100svh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
     margin: 0 auto;
     background: #fff;
   }
@@ -1329,6 +1289,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     .note,
     figcaption a,
     figcaption a:hover,
+    .about,
     details {
       color: #fff;
     }
@@ -1342,7 +1303,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
       background: #fff;
     }
     .leaders figure {
-      --text: calc(11rem + var(--terms, 1) * 0.875rem);
+      --fixed: 13.5rem;
     }
   }
   @media (max-width: 600px) {
@@ -1380,6 +1341,11 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   @media (prefers-color-scheme: dark) {
     figcaption {
       margin-bottom: 1.25rem;
+    }
+  }
+  @media (prefers-color-scheme: dark) and (min-width: 900px) {
+    .leaders figure {
+      --fixed: 14.75rem;
     }
   }
   @media (prefers-color-scheme: dark) and (max-width: 600px) {
