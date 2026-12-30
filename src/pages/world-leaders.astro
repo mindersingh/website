@@ -105,6 +105,7 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
               <svg class="line" viewBox="0 0 10 300" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" transform="matrix(0 1 1 0 0 0)" /></svg>
               <div class="drawer">
                 <div class="fate" data-photo={creditOf(l) ? l.id : undefined}><p>{l.fate}</p></div>
+                <svg class="across" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg>
                 <div class="place"><h3>{title(l.country)}</h3></div>
                 <p class="est">{placeOf(l).est}</p>
                 <div class="facts">
@@ -903,16 +904,30 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
   }
   /* what became of them, then the country */
   .drawer {
+    --side: 2.375rem;
     display: flow-root;
     font-size: 0.75rem;
     line-height: 1.35;
   }
   /* room at the right for the pen line */
   .fate,
+  .across,
   .place,
   .est,
   .facts {
-    margin-right: 1.75rem;
+    margin-right: var(--side);
+  }
+  /* the same line, lying down, between the leader and the country */
+  .across {
+    display: block;
+    width: calc(100% - var(--side));
+    height: 10px;
+    margin-top: 1.125rem;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
   }
   .drawer p,
   .drawer h3,
@@ -944,7 +959,7 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
-    margin-top: 1.5rem;
+    margin-top: 0.875rem;
   }
   /* as large as the leader's name */
   .place h3 {
@@ -963,7 +978,7 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
     box-shadow: none;
   }
   .drawer .est {
-    margin: 0.25rem 1.75rem 0 0;
+    margin: 0.25rem var(--side) 0 0;
   }
   /* the globe with its population, and the facts beside it */
   .facts {
@@ -1217,6 +1232,9 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
   @media (max-width: 360px) {
     .leaders figure {
       --text: calc(9.5rem + var(--terms, 1) * 0.875rem); /* a long office wraps */
+    }
+    .drawer {
+      --side: 2.125rem;
     }
   }
   /* smaller where the window is too short for the whole post */
