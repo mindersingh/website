@@ -318,81 +318,122 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
           const moved = here.getBoundingClientRect().top - before;
           if (moved) scrollBy({ top: moved, behavior: 'instant' });
         };
+        const leadersEl = document.querySelector('.leaders');
         let moving = null; // the drawer on its way
         const stop = () => moving?.end();
+        // The posts around one, which move along with its drawer, and where they are on the page.
+        const around = (figure) => {
+          const all = [...leadersEl.children];
+          const i = all.indexOf(figure);
+          return [...all.slice(Math.max(0, i - 4), i + 5), document.querySelector('.site-footer')];
+        };
+        const spots = (list) =>
+          list.map((el) => {
+            const { top, height } = el.getBoundingClientRect();
+            return { top: top + scrollY, height };
+          });
         // Opens or closes a drawer, and brings along the page: an opening drawer comes up into view, as far as
         // the leader's name at the top of the screen, and a closed one leaves the whole post on screen again.
+        // The page is laid out open for the whole way and never again until it's there: the posts slide, the drawer is
+        // uncovered, and the lower arrow runs down with the pen line behind it, all on one clock. A tap on the way
+        // turns that clock around.
         const slide = (figure, opening) => {
+          if (moving?.figure === figure) return moving.turn(opening);
           stop();
           clearTimeout(timer);
           goal = null;
           const details = drawerOf(figure);
-          const drawer = details.querySelector('.drawer');
           const root = document.documentElement;
           const bar = innerHeight - pager.offsetHeight;
+          const list = around(figure);
+          const from = scrollY;
+          let shut, open; // how the posts lie, and how far the page is scrolled, at either end
+          let shutAt = from;
+          let openAt = from;
+          root.style.overflowAnchor = 'none';
           if (opening) {
+            shut = spots(list);
             kitOf(figure);
             pin(figure);
             details.open = true;
-          } else figure.classList.add('closing');
-          const full = drawer.offsetHeight;
-          const from = scrollY;
-          let to = from;
-          if (opening) {
-            const bottom = drawer.getBoundingClientRect().bottom + 12;
-            const name = details.getBoundingClientRect().top - 20;
-            to = from + Math.max(0, Math.min(bottom - bar, name));
+            open = spots(list);
+            const { top, bottom } = details.getBoundingClientRect();
+            scrollTo({ top: from + Math.max(0, Math.min(bottom + 12 - bar, top - 20)), behavior: 'instant' });
+            openAt = scrollY;
           } else {
-            const top = figure.querySelector('figcaption').getBoundingClientRect().top;
-            const foot = details.querySelector('summary').getBoundingClientRect().bottom;
-            if (top < 0 || foot > bar) {
-              // measured closed, before anything is drawn
-              const padding = figure.style.paddingTop;
-              unpin(figure);
-              to = home(figure);
-              figure.style.paddingTop = padding;
-              figure.classList.add('open', 'closing');
-              details.open = true;
-              scrollTo({ top: from, behavior: 'instant' });
-            }
+            open = spots(list);
+            const whole =
+              figure.querySelector('figcaption').getBoundingClientRect().top >= 0 &&
+              details.querySelector('summary').getBoundingClientRect().bottom <= bar;
+            const padding = figure.style.paddingTop;
+            unpin(figure);
+            shut = spots(list);
+            shutAt = Math.max(0, Math.min(whole ? from : home(figure), root.scrollHeight - innerHeight));
+            figure.style.paddingTop = padding;
+            figure.classList.add('open', 'closing');
+            details.open = true;
+            if (scrollY !== from) scrollTo({ top: from, behavior: 'instant' });
           }
-          const time = glide() === 'instant' ? 0 : Math.min(420, 260 + full * 0.2);
-          let hands = false; // a finger or a wheel takes the page over
-          const take = () => (hands = true);
-          addEventListener('wheel', take, { passive: true });
-          addEventListener('touchmove', take, { passive: true });
-          root.style.overflowAnchor = 'none';
-          drawer.style.overflow = 'clip';
-          const place = (p) => {
-            drawer.style.height = `${full * (opening ? p : 1 - p)}px`;
-            if (!hands && to !== from) scrollTo({ top: from + (to - from) * p, behavior: 'instant' });
-          };
+          const moves = [];
           const me = (moving = {
+            figure,
+            opening,
+            turn(way) {
+              if (way === me.opening) return;
+              me.opening = way;
+              figure.classList.toggle('closing', !way);
+              moves.forEach((move) => move.reverse());
+            },
             end() {
               if (moving !== me) return;
               moving = null;
-              place(1);
-              if (!opening) unpin(figure);
-              drawer.style.height = drawer.style.overflow = root.style.overflowAnchor = '';
-              removeEventListener('wheel', take);
-              removeEventListener('touchmove', take);
+              if (!me.opening) {
+                const drift = scrollY - openAt; // a finger may have moved the page meanwhile
+                unpin(figure);
+                scrollTo({ top: shutAt + drift, behavior: 'instant' });
+              }
+              moves.forEach((move) => move.cancel());
               update();
+              root.style.overflowAnchor = '';
             },
           });
-          let began;
-          const step = (t) => {
-            if (moving !== me) return;
-            began ??= t;
-            const x = Math.min(1, (t - began) / time);
-            if (x >= 1) return me.end();
-            place(x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
-            requestAnimationFrame(step);
+          if (glide() === 'instant') return me.end();
+          const timing = { duration: opening ? 480 : 420, easing: 'cubic-bezier(0.4, 0, 0.1, 1)', fill: 'both' };
+          // frames run from closed to open
+          const run = (el, ...frames) => {
+            if (!opening) frames = frames.map((f) => ({ ...f, offset: 1 - f.offset })).reverse();
+            moves.push(el.animate(frames, timing));
           };
-          if (!time) return me.end();
-          place(0);
-          requestAnimationFrame(step);
+          const seen = (spot, at) => spot.top + spot.height > at && spot.top < at + innerHeight;
+          list.forEach((el, i) => {
+            const shift = shut[i].top - shutAt - (open[i].top - openAt);
+            if (el === figure || (shift && (seen(shut[i], shutAt) || seen(open[i], openAt)))) {
+              run(el, { offset: 0, translate: `0 ${shift}px` }, { offset: 1, translate: '0 0' });
+            }
+          });
+          const drawer = details.querySelector('.drawer');
+          const across = drawer.querySelector('.across');
+          const line = details.querySelector('.line');
+          const full = drawer.offsetHeight;
+          const length = line.getBoundingClientRect().height;
+          run(drawer, { offset: 0, clipPath: `inset(-60px -20px ${full}px -20px)` }, { offset: 1, clipPath: 'inset(-60px -20px 0px -20px)' });
+          run(line, { offset: 0, clipPath: 'inset(-2px -4px 100% -4px)' }, { offset: 1, clipPath: 'inset(-2px -4px 0% -4px)' });
+          run(
+            drawer.querySelector('.shut'),
+            { offset: 0, translate: `0 ${-length}px`, opacity: 0 },
+            { offset: 0.2, translate: `0 ${-length * 0.8}px`, opacity: 1 },
+            { offset: 1, translate: '0 0', opacity: 1 },
+          );
+          // the lying line is drawn too, from the moment the drawer's edge gets to it
+          const reach = (across.getBoundingClientRect().bottom - drawer.getBoundingClientRect().top) / full;
+          run(
+            across,
+            { offset: 0, clipPath: 'inset(-4px 100% -4px -2px)' },
+            { offset: reach, clipPath: 'inset(-4px 100% -4px -2px)' },
+            { offset: 1, clipPath: 'inset(-4px 0% -4px -2px)' },
+          );
+          moves[0].onfinish = () => me.end();
         };
-        const leadersEl = document.querySelector('.leaders');
         leadersEl.addEventListener('click', (e) => {
           const summary = e.target.closest('summary');
           const close = e.target.closest('.shut');
@@ -866,7 +907,7 @@ const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; 
     stroke-linecap: round;
   }
   summary svg {
-    transition: transform 0.3s ease;
+    transition: transform 0.45s cubic-bezier(0.4, 0, 0.1, 1);
   }
   .shut svg {
     transform: rotate(180deg);
