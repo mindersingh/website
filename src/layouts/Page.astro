@@ -1,5 +1,5 @@
 ---
-// Every page starts here. It brings the design system (src/styles/system.css, explained in DESIGN.md), the bar and menu at the
+// Every page starts here, but for the full-screen ones. It brings the design system (src/styles/system.css, explained in DESIGN.md), the bar and menu at the
 // top, and the copyright line at the foot. What goes inside: a <TitlePage>, then the page.
 import BaseHead from '../components/BaseHead.astro';
 import TopBar from '../components/TopBar.astro';
@@ -15,8 +15,10 @@ interface Props {
   bar?: string;
   /** A page of text: the title keeps to the top, and the bar shows from the start. */
   reading?: boolean;
+  /** A class for <main class={main}>, when the page's own styles need one. */
+  main?: string;
 }
-const { title, description, image, bar = title, reading = false } = Astro.props;
+const { title, description, image, bar = title, reading = false, main } = Astro.props;
 ---
 
 <!doctype html>
@@ -27,7 +29,7 @@ const { title, description, image, bar = title, reading = false } = Astro.props;
   </head>
   <body class:list={{ reading }}>
     <TopBar title={bar} rest={reading} />
-    <main>
+    <main class={main}>
       <slot />
     </main>
     <slot name="foot" />

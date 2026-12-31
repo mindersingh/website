@@ -1,8 +1,5 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Rights from '../components/Rights.astro';
-import TopBar from '../components/TopBar.astro';
-import '../styles/global.css';
+import Page from '../layouts/Page.astro';
 import leaders from '../data/world-leaders.json';
 import places from '../data/world-places.json';
 import photos from '../data/leader-photos.json';
@@ -26,142 +23,136 @@ const people = (pop: string) => {
 const pieces = (line: string) => line.split(/([A-Za-z]+)/);
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead
-      title="World Leaders 2019–2020"
-      description="World Leaders, hand-drawn caricatures by Minder Singh. One for every country, in alphabetical order."
-      image={{
-        url: 'https://www.mindersingh.com/world-leaders/share.jpg',
-        alt: 'A crowd of hand-drawn world leaders, with the title World Leaders 2019–2020',
-      }}
-    />
-  </head>
-  <body>
-    <TopBar title="World Leaders" />
-    <main lang="en" class="leaders">
-      <div class="intro" id="top">
-        <h1>World Leaders <span>2019–2020</span></h1>
-        <!-- the pen line, drawn once here and used again in every post -->
-        <svg class="rule" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true">
-          <path id="pen" vector-effect="non-scaling-stroke" d="M1.5 5.35C22 4.4 41 4.8 63 5.15C92 5.7 112 4.25 141 4.55C168 4.9 187 5.95 214 5.55C240 5.15 262 4.1 298.5 4.85" />
-        </svg>
-        <div class="note">
-          <p>
-            The portraits on this page were drawn by hand between June 2019 and June 2020, one for every country,
-            arranged in alphabetical order from Abkhazia to&nbsp;Zimbabwe.
-          </p>
-          <p>
-            The project began with a simple question: who is running the world? It was an effort to
-            learn who these people are and put faces to the names of those in&nbsp;power.
-          </p>
-          <p>
-            Names, ages, and titles reflect the date each portrait was drawn. Together, they offer a
-            record of the people leading the world’s countries during that&nbsp;year.
-          </p>
-          <p class="signed">
-            <b>— Minder Singh</b><br />
-            Brooklyn, New York<br />
-            December 29, 2026
-          </p>
-        </div>
-        <a class="down" href={`#${leaders[0].id}`} aria-label="Scroll down to the drawings">
-          <svg viewBox="0 0 48 76" aria-hidden="true">
-            <path d="M25.5 3.5C23.2 14 26.6 24.5 24.6 36.5C23.3 45 25 57 23.9 71" />
-            <path d="M6.5 51.5C12.8 56.6 18.6 63.4 23.6 72.3C28.4 63.2 34.6 55.4 42.3 49.2" />
-          </svg>
+<Page
+  title="World Leaders 2019–2020"
+  description="World Leaders, hand-drawn caricatures by Minder Singh. One for every country, in alphabetical order."
+  image={{
+    url: 'https://www.mindersingh.com/world-leaders/share.jpg',
+    alt: 'A crowd of hand-drawn world leaders, with the title World Leaders 2019–2020',
+  }}
+  main="leaders"
+>
+  <div class="intro" id="top">
+    <h1>World Leaders <span>2019–2020</span></h1>
+    <!-- the pen line, drawn once here and used again in every post --> 
+    <svg class="rule" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true">
+      <path id="pen" vector-effect="non-scaling-stroke" d="M1.5 5.35C22 4.4 41 4.8 63 5.15C92 5.7 112 4.25 141 4.55C168 4.9 187 5.95 214 5.55C240 5.15 262 4.1 298.5 4.85" />
+    </svg>
+    <div class="note">
+      <p>
+        The portraits on this page were drawn by hand between June 2019 and June 2020, one for every country,
+        arranged in alphabetical order from Abkhazia to&nbsp;Zimbabwe.
+      </p>
+      <p>
+        The project began with a simple question: who is running the world? It was an effort to
+        learn who these people are and put faces to the names of those in&nbsp;power.
+      </p>
+      <p>
+        Names, ages, and titles reflect the date each portrait was drawn. Together, they offer a
+        record of the people leading the world’s countries during that&nbsp;year.
+      </p>
+      <p class="signed">
+        <b>— Minder Singh</b><br />
+        Brooklyn, New York<br />
+        December 29, 2026
+      </p>
+    </div>
+    <a class="down" href={`#${leaders[0].id}`} aria-label="Scroll down to the drawings">
+      <svg viewBox="0 0 48 76" aria-hidden="true">
+        <path d="M25.5 3.5C23.2 14 26.6 24.5 24.6 36.5C23.3 45 25 57 23.9 71" />
+        <path d="M6.5 51.5C12.8 56.6 18.6 63.4 23.6 72.3C28.4 63.2 34.6 55.4 42.3 49.2" />
+      </svg>
+    </a>
+  </div>
+
+  {
+    leaders.map((l, i) => (
+      <>
+      <figure id={l.id} style={`--rows: ${l.terms.length + (l.office.length > 36 ? 1.25 : 0) + (l.name.length > 24 ? 1.75 : 0)}; --story: ${l.fate.length}; --shape: ${(l.w / l.h).toFixed(3)}`}>
+        <figcaption style={`--letters: ${title(l.country).length}`}>
+          <a href={`#${l.id}`}>{title(l.country)}</a>
+          <button type="button" class="share" aria-label={`Share ${title(l.country)}`} title="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#share" /></svg></button>
+          <p class="drawn">{l.drawn}</p>
+        </figcaption>
+        <a href={`/world-leaders/1280/${l.id}.webp`}>
+          <picture>
+            <img
+              src={`/world-leaders/720/${l.id}.webp`}
+              srcset={`/world-leaders/720/${l.id}.webp 720w, /world-leaders/1280/${l.id}.webp 1280w`}
+              sizes="(max-width: 600px) 100vw, 720px"
+              width={l.w}
+              height={l.h}
+              alt={l.alt}
+              loading={i < EAGER ? 'eager' : 'lazy'}
+              decoding="sync"
+            />
+          </picture>
         </a>
-      </div>
-
-      {
-        leaders.map((l, i) => (
-          <>
-          <figure id={l.id} style={`--rows: ${l.terms.length + (l.office.length > 36 ? 1.25 : 0) + (l.name.length > 24 ? 1.75 : 0)}; --story: ${l.fate.length}; --shape: ${(l.w / l.h).toFixed(3)}`}>
-            <figcaption style={`--letters: ${title(l.country).length}`}>
-              <a href={`#${l.id}`}>{title(l.country)}</a>
-              <button type="button" class="share" aria-label={`Share ${title(l.country)}`} title="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#share" /></svg></button>
-              <p class="drawn">{l.drawn}</p>
-            </figcaption>
-            <a href={`/world-leaders/1280/${l.id}.webp`}>
-              <picture>
-                <img
-                  src={`/world-leaders/720/${l.id}.webp`}
-                  srcset={`/world-leaders/720/${l.id}.webp 720w, /world-leaders/1280/${l.id}.webp 1280w`}
-                  sizes="(max-width: 600px) 100vw, 720px"
-                  width={l.w}
-                  height={l.h}
-                  alt={l.alt}
-                  loading={i < EAGER ? 'eager' : 'lazy'}
-                  decoding="sync"
-                />
-              </picture>
-            </a>
-            <div class="about">
-              <div class="who">
-                <p>{l.name.replace(/, (?=\d)/, ',\u00a0')}</p>
-                <p>{l.office}</p>
-                {l.terms.map((term) => (
-                  <p>{pieces(term).map((part, n) => (n % 2 ? <small>{part}</small> : part))}</p>
-                ))}
-                {creditOf(l) && <img class="photo" src={`/world-leaders/photos/${l.id}.webp`} width="288" height="288" alt={l.name.replace(/, \d.*/, '')} loading="lazy" decoding="sync" />}
-              </div>
-              <p class="fate">{l.fate}</p>
+        <div class="about">
+          <div class="who">
+            <p>{l.name.replace(/, (?=\d)/, ',\u00a0')}</p>
+            <p>{l.office}</p>
+            {l.terms.map((term) => (
+              <p>{pieces(term).map((part, n) => (n % 2 ? <small>{part}</small> : part))}</p>
+            ))}
+            {creditOf(l) && <img class="photo" src={`/world-leaders/photos/${l.id}.webp`} width="288" height="288" alt={l.name.replace(/, \d.*/, '')} loading="lazy" decoding="sync" />}
+          </div>
+          <p class="fate">{l.fate}</p>
+        </div>
+        <details data-place={l.globe} data-flag={l.flag}>
+          <summary aria-label={`More about ${title(l.country)}`}>
+            <svg class="across" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg>
+            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron" /></svg>
+          </summary>
+          <div class="drawer">
+            <div class="place">
+              <div class="line"><span class="mark" style={`width: ${((l.flag * 15) / 78).toFixed(1)}px`}></span><h3>{title(l.country)}</h3></div>
+              <p class="pop"><small>Population</small>: {people(placeOf(l).pop)}</p>
+              <p class="est">{placeOf(l).est}</p>
+              <div class="globe"></div>
             </div>
-            <details data-place={l.globe} data-flag={l.flag}>
-              <summary aria-label={`More about ${title(l.country)}`}>
-                <svg class="across" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg>
-                <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron" /></svg>
-              </summary>
-              <div class="drawer">
-                <div class="place">
-                  <div class="line"><span class="mark" style={`width: ${((l.flag * 15) / 78).toFixed(1)}px`}></span><h3>{title(l.country)}</h3></div>
-                  <p class="pop"><small>Population</small>: {people(placeOf(l).pop)}</p>
-                  <p class="est">{placeOf(l).est}</p>
-                  <div class="globe"></div>
-                </div>
-                <div class="facts">
-                  <div>
-                    <h4>Facts:</h4>
-                    <ul role="list">{placeOf(l).facts.map((fact) => <li>{fact}</li>)}</ul>
-                  </div>
-                </div>
-                {creditOf(l) && (
-                  <p class="credit">
-                    Photo: <a href={creditOf(l).page}>{creditOf(l).by}</a>{creditOf(l).license && ', '}{creditOf(l).licenseUrl ? <a href={creditOf(l).licenseUrl}>{creditOf(l).license}</a> : creditOf(l).license}, cropped, black and white
-                  </p>
-                )}
-                <button type="button" class="shut" aria-label="Close"><svg class="across" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg><svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><use href="#cross" /></svg></button>
+            <div class="facts">
+              <div>
+                <h4>Facts:</h4>
+                <ul role="list">{placeOf(l).facts.map((fact) => <li>{fact}</li>)}</ul>
               </div>
-            </details>
-          </figure>
-          </>
-        ))
-      }
+            </div>
+            {creditOf(l) && (
+              <p class="credit">
+                Photo: <a href={creditOf(l).page}>{creditOf(l).by}</a>{creditOf(l).license && ', '}{creditOf(l).licenseUrl ? <a href={creditOf(l).licenseUrl}>{creditOf(l).license}</a> : creditOf(l).license}, cropped, black and white
+              </p>
+            )}
+            <button type="button" class="shut" aria-label="Close"><svg class="across" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg><svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><use href="#cross" /></svg></button>
+          </div>
+        </details>
+      </figure>
+      </>
+    ))
+  }
 
-      <div class="sources">
-        <p>
-          Population, under each country's name, is the United Nations estimate for July 1, 2023, from World Population
-          Prospects 2024, rounded from one million up. The UN works these out from censuses, surveys and records of births, deaths
-          and migration. China is the mainland only, and France leaves out its overseas regions.
-        </p>
-        <p>
-          Ten places use their own latest count or a local estimate instead: Abkhazia (2022), Artsakh
-          (2015), Cook Islands (2021), Kosovo (2024), Niue (2022), Northern Cyprus (2023), Somaliland
-          (2024), South Ossetia (2022), Transnistria (2024) and Vatican City (2024). The UN also counts
-          Abkhazia and South Ossetia in Georgia, Northern Cyprus in Cyprus, Somaliland in Somalia and
-          Transnistria in Moldova.
-        </p>
-        <p>
-          Maps are drawn from Natural Earth data. Time in office adds up every term in the
-          same post. It and the notes on what became of each leader are as of December 30, 2026.
-          The descriptions and facts about each country come mostly from Wikipedia. Photos of the leaders
-          are from Wikimedia Commons, each credited under its country's facts, cropped to the head and
-          shown in black and white.
-        </p>
-      </div>
-      <p class="end"><a href="#top">Back to the top</a></p>
-    </main>
+  <div class="sources">
+    <p>
+      Population, under each country's name, is the United Nations estimate for July 1, 2023, from World Population
+      Prospects 2024, rounded from one million up. The UN works these out from censuses, surveys and records of births, deaths
+      and migration. China is the mainland only, and France leaves out its overseas regions.
+    </p>
+    <p>
+      Ten places use their own latest count or a local estimate instead: Abkhazia (2022), Artsakh
+      (2015), Cook Islands (2021), Kosovo (2024), Niue (2022), Northern Cyprus (2023), Somaliland
+      (2024), South Ossetia (2022), Transnistria (2024) and Vatican City (2024). The UN also counts
+      Abkhazia and South Ossetia in Georgia, Northern Cyprus in Cyprus, Somaliland in Somalia and
+      Transnistria in Moldova.
+    </p>
+    <p>
+      Maps are drawn from Natural Earth data. Time in office adds up every term in the
+      same post. It and the notes on what became of each leader are as of December 30, 2026.
+      The descriptions and facts about each country come mostly from Wikipedia. Photos of the leaders
+      are from Wikimedia Commons, each credited under its country's facts, cropped to the head and
+      shown in black and white.
+    </p>
+  </div>
+  <p class="end"><a href="#top">Back to the top</a></p>
+  <Fragment slot="foot">
     <nav class="pager" aria-label="Drawings" hidden>
       <div>
         <button type="button" data-step="-1" aria-label="Previous drawing">
@@ -192,7 +183,6 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     </nav>
     <svg class="shapes" aria-hidden="true"><path id="share" d="M12 15V3M8 7l4-4 4 4M7.5 10.5H5V21h14V10.5h-2.5" /><path id="chevron" d="M19 9l-7 7-7-7" /><path id="cross" d="M6 6l12 12M18 6L6 18" /></svg>
     <span class="copied" role="status"></span>
-    <Rights />
     <script is:inline>
       {
         const sorted = [...document.querySelectorAll('.leaders figure')];
@@ -608,148 +598,31 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
         else addEventListener('load', fillAll);
       }
     </script>
-  </body>
-</html>
+  </Fragment>
+</Page>
 
-<style>
-  :global(html) {
-    scroll-behavior: auto;
-    scroll-padding-bottom: 3.25rem; /* the bar */
-  }
-  .leaders {
-    max-width: calc(724px + 3rem);
-  }
-  .leaders {
-    width: 100%;
-    margin: 0 auto;
-    padding: 0 1.5rem 2rem;
-    flex: 1 0 auto;
-  }
-  /* the title page: one full screen, with nothing of the first drawing showing at the foot */
-  .intro {
-    position: relative;
-    min-height: 100vh;
-    min-height: 100svh;
-    /* phone browsers show a little more of the page as their bars fold away or let it through */
-    margin-bottom: 2rem;
-    margin-bottom: calc(100lvh - 100svh + 2rem);
-    display: grid;
-    /* title in row 2, its line in 3, words in 4, and the arrow in 6, in the middle of the space under the words */
-    grid-template-rows: minmax(1.25rem, 1.2fr) auto auto auto minmax(1.25rem, 1fr) auto minmax(1.25rem, 1fr);
-    justify-items: center;
-    text-align: left;
-  }
-  /* the letters start where the line and the words under them do */
-  .intro h1 {
-    --measure: min(100vw - 8rem, 520px);
-    grid-row: 2;
-    margin: 0;
-    font-family: Georgia, 'Gelasio', 'Times New Roman', serif;
-    width: min(100% - 5rem, 520px);
-    font-size: max(1.875rem, var(--measure) * 0.104); /* always a step above the country names */
-    font-weight: 400;
-    line-height: 0.7; /* the height of the capitals, so the space around them is true */
-    white-space: nowrap;
-    letter-spacing: 0;
-    font-kerning: auto; /* Georgia's own spacing */
-    color: var(--text);
-  }
+<style is:global>
+  /* what this page has beside the design system (src/styles/system.css) */
   /* the years, on a line of their own */
   .intro h1 span {
     display: block;
     font-size: 0.6em;
     margin: 0.5em 0 0 -0.05em; /* the 2 has more air at its left than the W above it */
   }
-  /* Georgia isn't on Android: Gelasio has the same widths, and loads only where Georgia is missing */
-  @font-face {
-    font-family: 'Gelasio';
-    src: url('/world-leaders/gelasio.woff2') format('woff2');
-    font-display: swap;
-    /* Georgia's own line metrics, so nothing sits higher or lower than it would in Georgia */
-    ascent-override: 91.7%;
-    descent-override: 21.9%;
-    line-gap-override: 0%;
-  }
-  @font-face {
-    font-family: 'Gelasio';
-    src: url('/world-leaders/gelasio-italic.woff2') format('woff2');
-    font-style: italic;
-    font-display: swap;
-    ascent-override: 91.7%;
-    descent-override: 21.9%;
-    line-gap-override: 0%;
-  }
-  /* a thin pen line as wide as the text */
-  .rule {
-    display: block;
-    grid-row: 3;
-    width: min(100% - 5rem, 520px);
-    height: 10px;
-    margin: 1.125rem 0 0.875rem;
-    overflow: visible;
-    fill: none;
-    stroke: var(--text);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-  }
-  .down {
-    grid-row: 6;
-    margin: -0.5rem 0;
-    padding: 0.5rem 1.5rem;
-  }
-  .down svg {
-    display: block;
-    width: 44px;
-    overflow: visible;
-    fill: none;
-    stroke: var(--text);
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .note {
-    grid-row: 4;
-    padding: 0 2.5rem;
-    max-width: 600px;
-    color: #000;
-    font-size: 0.6875rem;
-    line-height: 1.2;
-    text-align: left;
-    text-wrap: wrap;
-  }
-  .note p {
-    margin: 0;
-  }
-  .note p + p {
-    margin-top: 0.75em;
-  }
-  .note .signed {
-    margin-top: 1rem;
-    font-size: 0.625rem;
-    line-height: 1.3;
-  }
-  /* medium: Georgia has only regular and bold, so a hairline stroke thickens the regular a little */
-  .signed b {
-    font-weight: 500;
-    -webkit-text-stroke: 0.2px currentColor;
-  }
-  .note,
-  figcaption,
-  .about,
-  details,
-  .drawn,
-  .sources,
-  .pager,
-  .end {
-    font-family: Georgia, 'Gelasio', 'Times New Roman', serif;
-  }
   figcaption {
     --name: 1.75rem;
     position: relative;
+    /* here it is the head of the piece, not the small line under it */
+    min-width: 0;
+    height: auto;
+    margin-top: 0;
   }
   figcaption a {
+    display: inline;
     color: #000;
     font-size: var(--name);
+    font-style: normal;
+    white-space: normal;
   }
   /* a quiet icon at the end of the country's line, centered on its capitals, with a finger's width around it */
   .share {
@@ -821,11 +694,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     min-height: calc(100lvh - var(--bar) - 4rem);
   }
   /* one left edge for all the words: the pen line's on a phone, the title page's on a computer */
-  figcaption,
-  .about,
-  details,
-  .sources,
-  .end {
+  figcaption, .about, details, .sources, .end {
     width: min(90vw, 520px);
     margin-inline: auto;
     text-align: left;
@@ -870,8 +739,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     border-radius: 6px;
   }
   /* drawn like the bottom bar's icons */
-  .arrow,
-  .cross {
+  .arrow, .cross {
     display: block;
     width: 24px;
     fill: none;
@@ -933,11 +801,13 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     stroke-width: 1.1;
     stroke-linecap: round;
   }
-  .drawer p,
-  .drawer h3,
-  .drawer h4 {
+  .drawer p, .drawer h3, .drawer h4 {
     margin: 0;
     font-weight: 400;
+  }
+  .drawer h3,
+  .drawer h4 {
+    letter-spacing: -0.02em;
   }
   .who {
     position: relative;
@@ -987,13 +857,13 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     font-size: 1.25rem;
     line-height: 1.2;
   }
-  .mark :global(.flag) {
+  .mark .flag {
     display: block;
     width: 100%;
     height: 100%;
     box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14);
   }
-  .mark :global(.flag.nepal) {
+  .mark .flag.nepal {
     box-shadow: none;
   }
   /* like the dates under the leader's name */
@@ -1018,13 +888,13 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     margin-top: 4px;
     aspect-ratio: 1;
   }
-  .globe :global(img) {
+  .globe img {
     display: block;
     width: 100%;
     height: auto;
   }
   /* a plain disc until the picture is here */
-  .drawer :global(.map.soon) {
+  .drawer .map.soon {
     border-radius: 50%;
     background: #dcdcdc;
   }
@@ -1127,133 +997,6 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   .sources p + p {
     margin-top: 0.75em;
   }
-  /* the copyright line stays clear of the bar below */
-  :global(html) {
-    --rights-below: 3.25rem;
-  }
-  /* stuck to the bottom, the full width of the screen: black on white in either color scheme */
-  .pager {
-    position: fixed;
-    inset: auto 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
-    background: #fff;
-    color: #111;
-    border-top: 1px solid #d4d4d0;
-    font-variant-numeric: tabular-nums;
-    user-select: none;
-    -webkit-user-select: none;
-    transition: transform 0.25s ease, visibility 0.25s;
-  }
-  @media (min-resolution: 2dppx) {
-    .pager {
-      border-top-width: 0.5px;
-      border-top-color: #bcbcb8;
-    }
-  }
-  .pager.away {
-    transform: translateY(100%);
-    visibility: hidden;
-  }
-  .pager[hidden] {
-    display: none;
-  }
-  .pager div {
-    display: flex;
-    justify-content: space-between;
-    height: 3.25rem;
-    max-width: calc(724px + 3rem);
-    margin: 0 auto;
-    padding: 0 0.5rem;
-  }
-  .pager button {
-    width: 3.25rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    touch-action: manipulation;
-  }
-  .pager button:disabled {
-    opacity: 0.25;
-    cursor: default;
-  }
-  .pager svg {
-    width: 24px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.25;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  /* the arrow for the order that shows is the dark one; after a shuffle neither is */
-  .sort path {
-    opacity: 0.3;
-  }
-  .sort[data-order='az'] path:last-child,
-  .sort[data-order='za'] path:first-child {
-    opacity: 1;
-  }
-  /* the same stroke as the arrows at either end */
-  .dice svg {
-    width: 33px;
-  }
-  .dice path {
-    stroke-width: 3;
-  }
-  .dice .front {
-    fill: #fff;
-  }
-  .pager label {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    place-items: center;
-    cursor: pointer;
-  }
-  .where {
-    display: grid;
-    justify-items: center;
-    max-width: 100%;
-    line-height: 1.25;
-  }
-  .where b {
-    max-width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: 1rem;
-    font-weight: 400;
-  }
-  .where span {
-    color: #6b6b6b;
-    font-size: 0.75rem;
-  }
-  .where i {
-    font-style: normal;
-  }
-  .pager select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    opacity: 0;
-    font-size: 16px;
-    cursor: pointer;
-  }
-  .pager button:focus-visible,
-  .pager label:has(:focus-visible) {
-    outline: 2px solid var(--accent);
-    outline-offset: -4px;
-  }
-  @media print {
-    .pager {
-      display: none;
-    }
-  }
   figure picture {
     display: block;
   }
@@ -1280,19 +1023,6 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     margin-bottom: 0;
     line-height: 1.2;
   }
-  .end {
-    margin-top: 5rem;
-    font-size: 0.9rem;
-  }
-  .end a {
-    color: var(--text-muted);
-  }
-  /* pure white, so the edges of the drawings' paper never show */
-  @media (prefers-color-scheme: light) {
-    body {
-      background: #fff;
-    }
-  }
   @media (prefers-color-scheme: dark) {
     .share {
       color: rgb(255 255 255 / 0.4);
@@ -1300,14 +1030,13 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     .copied {
       color: rgb(255 255 255 / 0.6);
     }
-    .note,
     figcaption a,
     figcaption a:hover,
     .about,
     details {
       color: #fff;
     }
-    .place :global(.flag) {
+    .place .flag {
       box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
     }
     /* the artwork is black ink on white paper, so give it a paper edge */
@@ -1321,13 +1050,6 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     }
   }
   @media (max-width: 600px) {
-    .leaders {
-      padding-left: 1rem;
-      padding-right: 1rem;
-    }
-    .intro h1 {
-      --measure: min(100vw - 7rem, 520px);
-    }
     /* to the right margin, so the longest name keeps to one line */
     figcaption {
       width: auto;

@@ -1,0 +1,9 @@
+[
+  { "title": "Home", "href": "/" },
+  { "title": "Monuments to Mediocrity", "href": "/monuments-to-mediocrity/" },
+  { "title": "At the Wharf", "href": "/at-the-wharf/" },
+  { "title": "World Leaders", "href": "/world-leaders/" },
+  { "title": "9-Letter Words", "href": "/nine-letter-words" },
+  { "title": "Ocean archive", "href": "/ocean-archive/" },
+  { "title": "3D ocean terrain", "href": "/ocean.html" }
+]

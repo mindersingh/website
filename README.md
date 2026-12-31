@@ -46,7 +46,7 @@ Useful commands:
 
 ## Editing the site
 
-**The menu** is one list, `ALL` in `public/index.html`, the homepage. Every other page's menu is made from it.
+**The menu** is one list, `src/menu/pages.json`.
 
 **Site name, description, and social links** live in `src/consts.ts`. Start there — update the GitHub / X / LinkedIn URLs (they're placeholders) or delete any you don't use.
 

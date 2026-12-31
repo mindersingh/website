@@ -2,10 +2,10 @@
 // The bar at the top of a page, white on black, in the homepage's letters (letters.ts): MINDER SINGH, the link to the homepage,
 // and THE PAGE'S TITLE < MENU. It waits above the screen, comes in on scrolling up, and on scrolling down is left behind on the page.
 // On a page of text (rest) it is there from the start, at the top of the page.
-// MENU opens the homepage's menu (menu.ts), here from the top down, out from under the bar.
+// MENU opens the site's menu (src/menu), here from the top down, out from under the bar.
 // A page that jumps by itself (arrows, a picker) sends window the event 'topbar:jump' first, so the bar keeps out of the way.
 import { word } from './letters';
-import { PAGES } from './menu';
+import { siteMenu } from '../menu';
 
 interface Props {
   /** The page's name. Up to 27 letters fit on the narrowest phone. */
@@ -19,17 +19,10 @@ const name = word('Minder Singh');
 const here = word(`${title} <`);
 const menu = word('Menu', title.length + 3, 4);
 const close = word('Close', 0, 5);
-const plain = (path: string) => path.replace(/\/$/, '');
-const pages = PAGES.map((page) => {
-  const w = word(page.title);
-  return { ...page, w: w.w, d: w.letters.map((l) => l.d).join(''), current: plain(page.href) === plain(Astro.url.pathname) };
-});
-// on a wide screen the list stands in three columns, as on the homepage
-const rows = Math.ceil(pages.length / 3);
 ---
 
 <header class:list={['top', { rest }]}>
-  <a class="name" href="/" aria-label="Minder Singh, home">
+  <a class="home" href="/" aria-label="Minder Singh, home">
     <svg class="type" aria-hidden="true" width={name.w} height="7" viewBox={`0 0 ${name.w} 7`}>
       {name.letters.map((l) => <path style={`--i:${l.i}`} d={l.d} />)}
       <path class="more" d={`M0 9.5H${name.w}`} />
@@ -39,7 +32,7 @@ const rows = Math.ceil(pages.length / 3);
     <svg class="type" role="img" aria-label={title} width={here.w} height="7" viewBox={`0 0 ${here.w} 7`}>
       {here.letters.map((l) => <path style={`--i:${l.i}`} d={l.d} />)}
     </svg>
-    <button type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+    <button type="button" aria-label="Menu">
       <svg class="type" aria-hidden="true" width={menu.w} height="7" viewBox={`0 0 ${menu.w} 7`}>
         {menu.letters.map((l) => <path style={`--i:${l.i}`} d={l.d} />)}
         <path class="more" d={menu.more} />
@@ -50,22 +43,9 @@ const rows = Math.ceil(pages.length / 3);
       </svg>
     </button>
   </div>
-  <div class="behind"></div>
-  <div class="well">
-    <nav id="menu" class="drawer" aria-label="Menu">
-      <ul role="list" style={`--rows:${rows}`}>
-        {pages.map((page, i) => (
-          <li class:list={{ foot: i % rows === rows - 1 }}>
-            <a href={page.href} aria-label={page.title} aria-current={page.current ? 'page' : undefined} draggable="false">
-              <span><svg aria-hidden="true" style={`--w:${page.w}`} viewBox={`0 0 ${page.w} 7`}><path d={page.d} /></svg></span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  </div>
 </header>
 
+<script is:inline set:html={siteMenu} />
 <script is:inline>
   {
     const top = document.querySelector('.top');
@@ -86,10 +66,19 @@ const rows = Math.ceil(pages.length / 3);
       top.classList.toggle('typed', typed);
       top.style.top = at ? `${at}px` : '';
     };
-    let open = false; // the menu
+    const menu = siteMenu({
+      host: top,
+      button: top.querySelector('button'),
+      from: 'top',
+      edge: 'var(--bar)',
+      change: (open) => {
+        if (open && mode !== 'on') put('on');
+        mark = place();
+      },
+    });
     const slide = () => {
       const y = place();
-      if (open) {
+      if (menu.open) {
         mark = y;
         return;
       }
@@ -113,7 +102,7 @@ const rows = Math.ceil(pages.length / 3);
     };
     // A jump the page makes, up or down, is not scrolling.
     addEventListener('topbar:jump', () => {
-      show(false);
+      menu.show(false);
       carried = true;
       until = performance.now() + 1000;
       clearTimeout(idle);
@@ -140,61 +129,6 @@ const rows = Math.ceil(pages.length / 3);
     addEventListener('scroll', onMove, { passive: true });
     addEventListener('resize', () => { if (!mode) mark = place(); onMove(); });
     if (top.classList.contains('rest')) put('on');
-
-    // The menu. It closes on CLOSE, a tap on the page, a swipe up, Escape, or when the keyboard moves on.
-    const button = top.querySelector('button');
-    const drawer = top.querySelector('.drawer');
-    const links = [...drawer.querySelectorAll('a')];
-    function show(to) {
-      if (to === open) return;
-      if (to) {
-        if (mode !== 'on') put('on');
-        drawer.scrollTop = 0;
-      } else if (drawer.contains(document.activeElement)) button.focus({ preventScroll: true });
-      open = to;
-      mark = place();
-      top.classList.toggle('open', to);
-      button.setAttribute('aria-expanded', to);
-    }
-    button.addEventListener('click', () => show(!open));
-    top.querySelector('.behind').addEventListener('click', () => show(false));
-    // the page you are on is here already
-    drawer.addEventListener('click', (e) => {
-      if (!e.target.closest('[aria-current]') || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      show(false);
-    });
-    top.addEventListener('focusout', (e) => { if (open && e.relatedTarget && !top.contains(e.relatedTarget)) show(false); });
-    addEventListener('pageshow', (e) => { if (e.persisted) show(false); });
-    addEventListener('keydown', (e) => {
-      if (!open) return;
-      const i = links.indexOf(document.activeElement);
-      const n = links.length;
-      const to = { ArrowDown: (i + 1) % n, ArrowUp: (i < 0 ? n : i + n) - 1, Home: 0, End: n - 1 }[e.key];
-      if (e.key === 'Escape') {
-        show(false);
-        button.focus({ preventScroll: true });
-      } else if (to !== undefined) {
-        e.preventDefault();
-        links[to % n].focus();
-      } else if (/^Page/.test(e.key) || (e.key === ' ' && !top.contains(document.activeElement))) e.preventDefault();
-    });
-    // While it is open the page behind it holds still: only the list itself scrolls, and only where it is longer than the screen.
-    const long = (e) => drawer.contains(e.target) && drawer.scrollHeight > drawer.clientHeight + 1;
-    top.addEventListener('wheel', (e) => { if (open && !e.ctrlKey && !long(e)) e.preventDefault(); }, { passive: false });
-    let from = null;
-    top.addEventListener('touchstart', (e) => {
-      const end = drawer.scrollTop >= drawer.scrollHeight - drawer.clientHeight - 1;
-      from = open && end && e.touches.length === 1 ? e.touches[0].clientY : null;
-    }, { passive: true });
-    top.addEventListener('touchmove', (e) => {
-      if (!open || e.touches.length > 1) return;
-      if (e.cancelable && !long(e)) e.preventDefault();
-      if (from !== null && from - e.touches[0].clientY > 56) {
-        from = null;
-        show(false);
-      }
-    }, { passive: false });
   }
 </script>
 
@@ -260,7 +194,7 @@ const rows = Math.ceil(pages.length / 3);
     display: flex;
     align-items: center;
   }
-  .name,
+  .home,
   .top button {
     display: flex;
     align-items: center;
@@ -273,7 +207,7 @@ const rows = Math.ceil(pages.length / 3);
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
-  .name {
+  .home {
     margin-left: -1rem;
     padding: 0 1rem;
   }
@@ -282,7 +216,7 @@ const rows = Math.ceil(pages.length / 3);
     margin-right: -1rem;
     padding: 0 1rem 0 7px;
   }
-  .name:focus-visible,
+  .home:focus-visible,
   .top button:focus-visible {
     outline: 1px solid currentColor;
     outline-offset: -4px;
@@ -323,128 +257,15 @@ const rows = Math.ceil(pages.length / 3);
     transition: transform 0.2s ease-out;
   }
   @media (hover: hover) {
-    .top :is(.name, button):hover .more {
+    .top :is(.home, button):hover .more {
       transform: none;
     }
   }
 
-  /* the menu: the homepage's drawer, with its sizes and its timing, coming down instead of up. the well keeps it under the bar */
-  .top.open button .type,
-  .top:not(.open) .close {
+  /* MENU reads CLOSE while the menu is open */
+  .top.menu-open button .type,
+  .top:not(.menu-open) .close {
     display: none;
-  }
-  .behind {
-    display: none;
-    position: absolute;
-    inset: 100% 0 auto;
-    height: 100vh;
-    height: 100lvh;
-  }
-  .top.open .behind {
-    display: block;
-  }
-  .well {
-    position: absolute;
-    inset: 100% 0 auto;
-    height: calc(100vh - var(--bar));
-    height: calc(100dvh - var(--bar));
-    overflow: hidden;
-    pointer-events: none;
-  }
-  .drawer {
-    max-height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background: #000;
-    border-bottom: 1px solid #fff;
-    scrollbar-width: none;
-    visibility: hidden;
-    transform: translateY(-100%);
-    transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.24, 1), visibility 0s 0.42s;
-  }
-  .drawer::-webkit-scrollbar {
-    display: none;
-  }
-  .top.open .drawer {
-    pointer-events: auto;
-    visibility: visible;
-    transform: none;
-    transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.24, 1), visibility 0s;
-  }
-  .drawer ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .drawer li {
-    margin: 0;
-  }
-  .drawer li + li {
-    border-top: 1px solid #fff;
-  }
-  .drawer a {
-    display: flex;
-    align-items: center;
-    height: 44px;
-    padding: 0 1rem;
-    color: inherit;
-    outline: none;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .drawer span {
-    position: relative;
-  }
-  /* 10.5px tall on a phone, 12px on anything wider. half a pixel over, so the 1px lines land on whole pixels */
-  .drawer svg {
-    --tall: 10.5;
-    width: calc(var(--w) * var(--tall) / 7 * 1px);
-    height: calc(var(--tall) * 1px);
-    transform: translate(0.5px, 0.5px);
-  }
-  .drawer path {
-    vector-effect: non-scaling-stroke;
-  }
-  .drawer span::after {
-    content: '';
-    position: absolute;
-    inset: calc(100% + 5px) 0 auto;
-    height: 1px;
-    background: #fff;
-    visibility: hidden;
-  }
-  .drawer a:is(:focus-visible, :active) span::after {
-    visibility: inherit;
-  }
-  @media (hover: hover) {
-    .drawer a:hover span::after {
-      visibility: inherit;
-    }
-  }
-  @media (min-width: 480px) {
-    .drawer svg {
-      --tall: 12;
-    }
-  }
-  @media (min-width: 700px) {
-    .drawer ul {
-      display: grid;
-      grid-template: repeat(var(--rows), auto) / repeat(3, 1fr);
-      grid-auto-flow: column;
-      gap: 0 24px;
-      padding: 0 1rem;
-    }
-    .drawer li,
-    .drawer li + li {
-      border: 0;
-      border-bottom: 1px solid #fff;
-    }
-    .drawer li.foot {
-      border: 0;
-    }
-    .drawer a {
-      padding: 0;
-    }
   }
   @media print {
     .top {
@@ -454,9 +275,7 @@ const rows = Math.ceil(pages.length / 3);
   @media (prefers-reduced-motion: reduce) {
     .top.on,
     .top.gone,
-    .top .more,
-    .drawer,
-    .top.open .drawer {
+    .top .more {
       transition: none;
     }
     .top:is(.on, .leave) .type path {
