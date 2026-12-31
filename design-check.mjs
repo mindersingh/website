@@ -25,6 +25,11 @@ export const designSystem = () => ({
         ].filter(Boolean);
         if (missing.length) wrong.push(`/${page} has no ${missing.join(' and no ')}`);
       }
+      // Until the homepage uses /site-menu.js it has a list of its own: say so when the two differ.
+      const own = (await readFile('public/index.html', 'utf8')).match(/var ALL=\[([\s\S]*?)\n\];/)?.[1];
+      const names = JSON.parse(await readFile('src/menu/pages.json', 'utf8')).map((page) => page.title).join();
+      if (own && [...own.matchAll(/\['([^']+)','/g)].map((m) => m[1]).join() !== names)
+        logger.warn('the homepage lists other pages in its menu than src/menu/pages.json');
       if (wrong.length) throw new Error(`${wrong.join('; ')}. Start the page from src/layouts/Page.astro: see DESIGN.md.`);
       logger.info(`${pages.length} pages follow DESIGN.md`);
     },

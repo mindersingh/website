@@ -1,8 +1,24 @@
 # The design system of mindersingh.com
 
-Minder made the 9-Letter Words page (`/nine-letter-words`) the model for the whole site on December 31, 2026. This file says what that look is and when to use each part. The values are in `src/styles/system.css`, and the 9-Letter Words page itself runs on that file.
+Minder made the 9-Letter Words page (`/nine-letter-words`) the model for the whole site on December 31, 2026. This file says what that look is and when to use each part. The look is shared code: change it once and every page changes with it.
 
 In short: black Georgia on pure white, one column, one title page, a hand-drawn pen line, a lot of empty space, small italic captions, and a black bar with the homepage's stroke letters. The work is the only thing with color.
+
+## What is shared, and how to change it
+
+| To change | Edit | It reaches |
+| --- | --- | --- |
+| Type, sizes, colors, spacing, title page, captions, bottom bar | `src/styles/system.css` | Every page but the homepage and the two ocean pages |
+| The top bar | `src/components/TopBar.astro` | The same pages |
+| The list of pages in the menu | `src/menu/pages.json` | Every menu |
+| How the menu's drawer looks and moves | `src/menu/drawer.css`, `src/menu/drawer.js` | Every menu |
+| The copyright line | `src/components/Rights.astro` | The same pages. The ocean archive has its own copy of the text |
+| The title page's markup, the pen line | `src/components/TitlePage.astro`, `PenLine.astro` | The pages that use them |
+| The homepage's letters, as used elsewhere | `src/components/letters.ts` | Bar, menu, copyright line |
+
+`src/layouts/Page.astro` puts all of that around a page. `system.css` sits in a CSS layer, so anything a page writes in its own `<style>` wins over it. That is where a page keeps its exceptions, and they are listed under "Where a page differs".
+
+So, to change the look everywhere: edit the shared file, push to a branch, and look at every page in the table at the end of this file at 390 and 1440 pixels wide. A page's own exception can hide a shared change: if one page doesn't follow, look in its `<style>`. Then write the new value in this file too. `main` goes live, so it waits for Minder's yes.
 
 ## Start a new page
 
@@ -30,7 +46,7 @@ import TitlePage from '../components/TitlePage.astro';
 
 Then:
 
-1. Add the page to the menu: one line in `ALL`, in `public/index.html`. That puts it in the menu of the homepage and of every other page.
+1. Add the page to the menu: one line in `src/menu/pages.json`.
 2. Give it a share picture, 1200 by 630: `image={{ url, alt }}` on `<Page>`.
 3. Look at it 320, 390 and 1440 pixels wide, in light and in dark.
 
@@ -87,13 +103,17 @@ Two kinds of lettering, and nothing else.
 
 **Caption** (`<figcaption>`). The piece's name in small italics, centered, and a link to the piece. No numbers.
 
-**Top bar and menu** (`TopBar.astro`, in every page).
+**Top bar** (`TopBar.astro`, in every page).
 - Left: MINDER SINGH, the link to the homepage. Right: THE PAGE'S NAME < MENU. Only MENU has a line under it.
 - White on black, 44px tall, with a white hairline at its foot. A name of up to 27 letters fits on the narrowest phone.
 - On a page of work it comes in on scrolling up and stays behind on scrolling down. On a page of text it is there from the start. It types itself in the first time only.
-- MENU opens the homepage's menu from the top down, over 0.42 seconds, and reads CLOSE while it is open. Rows are 44px tall with hairlines between them; from 700px wide they stand in three columns.
-- It closes on CLOSE, a tap on the page, a swipe up, or Escape. The page behind it holds still.
 - A page that moves by itself (arrows, a picker) first runs `dispatchEvent(new Event('topbar:jump'))`, so the bar keeps out of the way.
+
+**Menu** (`src/menu`, one for the whole site).
+- One list of pages and one drawer. The homepage opens it from the bottom up, because its MENU is at the bottom. Every other page opens it from the top down, out from under the bar.
+- Black, in the homepage's letters, rows 44px tall with white hairlines between them. From 700px wide the rows stand in three columns. It slides for 0.42 seconds.
+- MENU reads CLOSE while it is open. It closes on CLOSE, a tap on the page, a swipe back to its edge, or Escape. The page behind it holds still.
+- A page made with `<Page>` has it already. A plain HTML page, like the homepage, loads it with `<script src="/site-menu.js"></script>` and calls `siteMenu({ host, button, from: 'bottom', edge: '26px' })`. The settings are explained at the top of `src/menu/drawer.js`.
 
 **Bottom bar** (`.pager`). For a series of more than about 20 pieces: back, sort, the name and count (a picker), shuffle, next. White with black marks, 52px tall, and away while the title page shows. Copy its markup and script from `src/pages/nine-letter-words.astro`.
 
@@ -105,10 +125,22 @@ Two kinds of lettering, and nothing else.
 
 These are Minder's own choices, or older than this file. Don't "fix" them without asking, and don't copy them to a new page.
 
-- **Homepage** (`public/index.html`): the full-screen drawing. Its menu comes up from the bottom.
+- **Homepage** (`public/index.html`): the full-screen drawing, with no top bar. Its menu comes up from the bottom.
 - **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title.
 - **Monuments to Mediocrity**: the title is a drawing, the note is set with both edges straight, and each comic has its number above it.
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.
 - **Music**: the title and note stand above the first cover instead of filling the screen, covers and players have rounded corners, a pen line stands between two albums, and the year is beside the name.
 - **Ocean archive** and **3D ocean terrain**: full-screen works with no bar, menu or title page.
-- World Leaders, Monuments, At the Wharf and Music keep their own copy of the shared styles. The bar, menu and copyright line are the shared ones.
+
+## The pages
+
+| Page | File | Shared look |
+| --- | --- | --- |
+| Homepage | `public/index.html` | The menu only, once it loads `/site-menu.js`. Until then it has a list and a drawer of its own, and a page has to be added there too |
+| 9-Letter Words | `src/pages/nine-letter-words.astro` | Yes, the model |
+| World Leaders | `src/pages/world-leaders.astro` | Yes, with exceptions |
+| Monuments to Mediocrity | `src/pages/monuments-to-mediocrity.astro` | Yes, with exceptions |
+| At the Wharf | `src/pages/at-the-wharf.astro` | Yes, with exceptions |
+| Music | `src/pages/music.astro` | Yes, with exceptions |
+| Projects, About, Blog, 404 | `src/pages/`, through `src/layouts/BaseLayout.astro` | Yes. Not in the menu |
+| Ocean archive, 3D ocean terrain | `src/pages/ocean-archive.astro`, `public/ocean.html` | No |

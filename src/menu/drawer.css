@@ -1,0 +1,158 @@
+/* The menu's drawer, black with white hairlines, on every page. It slides out from an edge: --edge is how far that edge is from
+   the edge of the screen, so the drawer comes out from under a bar. Every size here is the homepage's. */
+.menu-well {
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.menu-well[data-from='top'] {
+  top: var(--edge);
+  bottom: 0;
+}
+.menu-well[data-from='bottom'] {
+  position: absolute; /* in a host as tall as the screen */
+  top: 0;
+  bottom: var(--edge);
+  justify-content: flex-end;
+}
+/* over the page while the menu is open, so a tap there closes it and does nothing else */
+.menu-cover {
+  display: none;
+  position: fixed;
+  z-index: -1; /* under the bar's own buttons */
+  inset: 0;
+}
+.menu-open > .menu-cover {
+  display: block;
+}
+.menu-drawer {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  background: #000;
+  color: #fff;
+  color-scheme: dark;
+  visibility: hidden;
+  transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.24, 1), visibility 0s 0.42s;
+}
+[data-from='top'] > .menu-drawer {
+  border-bottom: 1px solid #fff;
+  transform: translateY(-100%);
+}
+[data-from='bottom'] > .menu-drawer {
+  max-height: calc(100% - 44px); /* leaves some of the page to tap */
+  border-top: 1px solid #fff;
+  transform: translateY(100%);
+}
+.menu-drawer::-webkit-scrollbar {
+  display: none;
+}
+.menu-open > .menu-well > .menu-drawer {
+  pointer-events: auto;
+  visibility: visible;
+  transform: none;
+  transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.24, 1), visibility 0s;
+}
+.menu-drawer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.menu-drawer li {
+  margin: 0;
+  padding: 0;
+}
+.menu-drawer li + li {
+  border-top: 1px solid #fff;
+}
+.menu-drawer a {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--side, 1rem);
+  color: inherit;
+  outline: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-drawer span {
+  position: relative;
+}
+/* 10.5px tall on a phone, 12px on anything wider. half a pixel over, so the 1px lines land on whole pixels */
+.menu-drawer svg {
+  --tall: 10.5;
+  display: block;
+  width: calc(var(--w) * var(--tall) / 7 * 1px);
+  height: calc(var(--tall) * 1px);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  transform: translate(0.5px, 0.5px);
+}
+.menu-drawer path {
+  vector-effect: non-scaling-stroke;
+}
+/* a line under what is pointed at or pressed */
+.menu-drawer span::after {
+  content: '';
+  position: absolute;
+  inset: calc(100% + 5px) 0 auto;
+  height: 1px;
+  background: #fff;
+  visibility: hidden;
+}
+.menu-drawer a:is(:focus-visible, :active) span::after {
+  visibility: inherit;
+}
+@media (hover: hover) {
+  .menu-drawer a:hover span::after {
+    visibility: inherit;
+  }
+}
+@media (min-width: 480px) {
+  .menu-drawer svg {
+    --tall: 12;
+  }
+}
+@media (min-width: 700px) {
+  .menu-drawer ul {
+    display: grid;
+    grid-template: repeat(var(--rows), auto) / repeat(3, 1fr);
+    grid-auto-flow: column;
+    gap: 0 24px;
+    padding: 0 var(--side, 1rem);
+  }
+  .menu-drawer li,
+  .menu-drawer li + li {
+    border: 0;
+    border-bottom: 1px solid #fff;
+  }
+  .menu-drawer li.foot {
+    border: 0;
+  }
+  .menu-drawer a {
+    padding: 0;
+  }
+}
+@media print {
+  .menu-well,
+  .menu-cover {
+    display: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-drawer,
+  .menu-open > .menu-well > .menu-drawer {
+    transition: none;
+  }
+}
