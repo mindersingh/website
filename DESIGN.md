@@ -138,6 +138,7 @@ These are Minder's own choices, or older than this file. Don't "fix" them withou
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.
 - **Music**: each album stands on a full-width field of color taken from its own cover, with its name and year in a second color from the cover (both are listed in `music.astro`, at least 4.5:1). The fields are the same in light and in dark. Covers and players have 4px corners, the year is beside the name, and on a computer the player stands beside the cover. The title and note stand above the first cover instead of filling the screen, and the title, too long for the title's size, is as wide as the pen line.
 - **New York Kathak Festival**: a case study by year. Each year opens with a full-width band in that year's own brand color, with the logo and the year; bold color stands only there and in the strip of logos under the note. Everything else is on white or on black, the same in light and in dark (Minder's rule, December 31, 2026). The title takes two lines and, with the note, stands above the strip instead of filling the screen. Pieces show up to four pictures side by side, up to 1080px wide, and artist announcements keep their 8px corners. The Bloom flower is a moving picture, not a video, so it loops in every browser.
+- **Photography**: white words on a very dark, warm gray, `#181513`, the same in light and in dark (Minder's choice, December 31, 2026, like all of this). Photographs show up to 1080px wide and stand close together, 40px apart and 32px on a phone, with no thin line. The place under each is 12px, 6px below it and flush with its right edge. The note sets `text-wrap: wrap`: `pretty` gave each paragraph a width of its own. The bars and the copyright line are as everywhere.
 - **Ocean archive** and **3D ocean terrain**: full-screen works with no bar, menu or title page. Minder took them out of the menu on December 31, 2026. The pages stay.
 
 ## The pages
@@ -151,5 +152,6 @@ These are Minder's own choices, or older than this file. Don't "fix" them withou
 | At the Wharf | `src/pages/at-the-wharf.astro` | Yes, with exceptions |
 | Music | `src/pages/music.astro` | Yes, with exceptions |
 | New York Kathak Festival | `src/pages/new-york-kathak-festival.astro` | Yes, with exceptions |
+| Photography | `src/pages/photography.astro` | Yes, with exceptions. Not in the menu yet |
 | Projects, About, Blog, 404 | `src/pages/`, through `src/layouts/BaseLayout.astro` | Yes. Not in the menu |
 | Ocean archive, 3D ocean terrain | `src/pages/ocean-archive.astro`, `public/ocean.html` | No |

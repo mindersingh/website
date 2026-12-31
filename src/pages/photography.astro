@@ -1,0 +1,270 @@
+---
+import Page from '../layouts/Page.astro';
+import TitlePage from '../components/TitlePage.astro';
+import photos from '../data/photography.json';
+
+// Photographs from the book Out of Focus, one under another in the order of the book. Each is in public/photography at two widths, as
+// 001-1080.webp and 001-2160.webp (or its own full width, when that is less): 001 is its page in the book, and widths in
+// src/data/photography.json lists the two. The intro is shortened from the note at the end of the book.
+// speck is a copy 16 px wide, in the page itself: it lies under the photograph, so there is never an empty box while one loads.
+// The files and the list were made from the originals by a script that is not in this repository.
+const file = (n: string, w: number) => `/photography/${n}-${w}.webp`;
+const id = (n: string) => String(+n); // 001 is #1
+const ratio = (p: { w: number; h: number }) => +(p.w / p.h).toFixed(4);
+// how wide it shows, as in the styles below
+const sizes = (p: { w: number; h: number }) => `(max-width: 600px) calc(100vw - 2rem), min(1080px, 100vw - 3rem, (100vh - 8rem) * ${ratio(p)})`;
+---
+
+<Page
+  title="Photography"
+  description="Photographs by Minder Singh, from the book Out of Focus."
+  image={{
+    url: 'https://www.mindersingh.com/photography/share.jpg',
+    alt: "Thousands of small glowing lights cover an open lot at dusk, with a lit bridge and striped smokestacks beyond.",
+  }}
+>
+<style is:inline slot="head">
+/* what this page has beside the design system (src/styles/system.css) */
+/* dark in both color schemes: a very dark, warm gray, and every word on it white */
+:root,:root[data-theme]{color-scheme:dark;--bg:#181513;--text:#fff;--note:#fff;--text-muted:#aaa39c}
+/* the note fills its lines to the width of the pen line. the system's text-wrap:pretty evens out each paragraph by itself in Safari, so
+   each stopped at a width of its own. the last words are held together in the text instead */
+.note{text-wrap:wrap}
+/* photographs show larger than drawings: up to 1080px wide, where the column of the other pages is 724px */
+main{max-width:calc(1080px + 3rem)}
+/* close together, with no line between: the place is small, right under its photograph and flush with its right edge */
+figure+figure{margin-top:2.5rem}
+/* --r is a photograph's width over its height. it never gets taller than the screen above the bar, less its place and some air */
+figure>*{--tall:100vh;--w:min(100%,max(7rem,(var(--tall) - 8rem)*var(--r)));width:var(--w);margin-inline:auto}
+@supports(height:100svh){figure>*{--tall:100svh}}
+figure img{background:0 0/100% 100% no-repeat}
+figcaption{min-width:0;height:auto;margin-top:.375rem;line-height:1rem;text-align:right}
+figcaption a{position:relative;font-size:.75rem;white-space:normal}
+/* a finger still has 48px to hit: the empty space under the place counts */
+figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.75rem}
+figcaption a:focus-visible{outline-offset:2px}
+@media(max-width:600px){figure+figure{margin-top:2rem}}
+</style>
+<TitlePage title="Photography" to={id(photos[0].n)} toLabel="Scroll down to the photographs">
+<p>It was interesting going through my photos over the past few years, many of which I had forgotten I’d even taken. I began to worry that I might lose them someday. Or a blast of electromagnetic radiation could come raining down on Earth and they could get wiped out just&nbsp;like&nbsp;that.</p>
+<p>So I gathered a bunch and put them in a book, <i>Out of Focus</i>, to get printed out and put on my shelf, safe&nbsp;from&nbsp;solar&nbsp;flares.</p>
+<p>Most of the images were captured between 2017 and 2024. Many were taken during pandemic lockdowns, some on travels abroad to Spain, Japan, India, and Vietnam, and others on trips around the&nbsp;United&nbsp;States.</p>
+<p class="signed"><b>— Minder Singh</b><br>Brooklyn, New York<br>December 2026</p>
+</TitlePage>
+{
+  photos.map((p, i) => (
+    <figure id={id(p.n)} style={`--r:${ratio(p)}`}>
+      <img
+        style={`background-image:url(${p.speck})`}
+        src={file(p.n, p.widths[0])}
+        srcset={p.widths.map((w) => `${file(p.n, w)} ${w}w`).join(', ')}
+        sizes={sizes(p)}
+        width={p.w}
+        height={p.h}
+        alt={p.alt || `Photograph, ${p.place}`}
+        loading={i < 2 ? 'eager' : 'lazy'}
+        decoding="sync"
+      />
+      <figcaption><a href={`#${id(p.n)}`}>{p.place}</a></figcaption>
+    </figure>
+  ))
+}
+<p class="end"><a href="#top">Back to the top</a></p>
+<Fragment slot="foot">
+<nav class="pager" aria-label="Photographs" hidden><div>
+<button type="button" data-step="-1" aria-label="Previous photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button type="button" class="sort" data-order="made" aria-label="Sort by place, A to Z" title="Sort by place, A to Z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19V5M3 9l4-4 4 4" /><path d="M17 5v14M13 15l4 4 4-4" /></svg></button>
+<label><span class="where"><b>{photos[0].place}</b><span><i>1</i> / {photos.length}</span></span><select aria-label="Go to photograph">{photos.map((p) => <option value={id(p.n)}>{`${id(p.n)}. ${p.place}`}</option>)}</select></label>
+<button type="button" class="dice" aria-label="Shuffle the photographs" title="Shuffle the photographs"><svg viewBox="0 0 33 28" aria-hidden="true"><g transform="rotate(14 22.5 9.5)"><rect x="16" y="3" width="13.5" height="13.5" rx="2.75" /></g><path d="M24.6 7.7h0" /><rect class="front" x="3" y="10" width="14.5" height="14.5" rx="2.75" /><path d="M7.6 14.6h0M12.9 19.9h0" /></svg></button>
+<button type="button" data-step="1" aria-label="Next photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div></nav>
+<script is:inline>
+{
+  // As on the 9-Letter Words page, without its videos. There every word loads in the end. Here there are too many for that: only the
+  // photographs around the reader do.
+  const made = [...document.querySelectorAll('figure')]; // in the order of the book
+  const name = (f) => f.querySelector('figcaption a').textContent;
+  const sorted = [...made].sort((a, b) => name(a).localeCompare(name(b), 'en', { ignorePunctuation: true })); // in one place: the book's order
+  let figures = made; // in the order they show
+  const pager = document.querySelector('.pager');
+  const place = pager.querySelector('b');
+  const count = pager.querySelector('i');
+  const select = pager.querySelector('select');
+  const [prev, next] = pager.querySelectorAll('[data-step]');
+  const sort = pager.querySelector('.sort');
+  const last = made.length - 1;
+  const glide = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
+  let now = 0;
+  let goal = null; // where a tap is heading, so quick taps add up
+  let timer;
+  const here = () => goal ?? now;
+
+  // Loads the photographs near the reader, the nearest first: eight the way the reader is heading, four behind.
+  const thrifty = !!navigator.connection?.saveData; // the reader has asked for less data
+  const [AHEAD, BEHIND] = thrifty ? [2, 1] : [8, 4];
+  let way = 1; // 1 when heading down the page, -1 when heading up
+  let busy = 0;
+  const brought = new Map();
+  const bring = (f) => {
+    if (!brought.has(f)) {
+      const img = f.querySelector('img');
+      img.loading = 'eager';
+      brought.set(f, new Promise((done) => {
+        if (img.complete && img.currentSrc) done();
+        else img.onload = img.onerror = done;
+      }));
+    }
+    return brought.get(f);
+  };
+  // Unpacks a photograph just before it is seen, so it doesn't show up a moment late. Not all of them: a phone would run out of memory.
+  const unpack = (f) => bring(f).then(() => f.querySelector('img').decode().catch(() => {}));
+  const nearest = () => {
+    const out = [figures[here()]];
+    for (let k = 1; k <= AHEAD; k++) {
+      out.push(figures[here() + way * k]);
+      if (k % 2 === 0 && k / 2 <= BEHIND) out.push(figures[here() - (way * k) / 2]);
+    }
+    return out.filter(Boolean);
+  };
+  const feed = () => {
+    for (const f of nearest()) {
+      if (busy >= 3) return;
+      if (brought.has(f)) continue;
+      busy++;
+      bring(f).then(() => {
+        busy--;
+        feed();
+      });
+    }
+  };
+  // Holds a jump for a moment, if it must, so the photograph is there when its name is.
+  const wait = (...list) =>
+    Promise.race([Promise.all(list.filter(Boolean).map(unpack)), new Promise((done) => setTimeout(done, 700))]);
+
+  let reached = null;
+  const prepare = () => { // when the reader reaches another photograph
+    const f = figures[here()];
+    if (f === reached) return;
+    if (reached) way = here() < figures.indexOf(reached) ? -1 : 1;
+    reached = f;
+    [0, 1, 2, -1].map((d) => figures[here() + way * d]).filter(Boolean).forEach(unpack);
+    feed();
+  };
+
+  // Names the photograph being looked at, a little above the middle of the screen. Stays away from the title page.
+  const update = () => {
+    const eye = innerHeight * 0.4;
+    let lo = 0;
+    let hi = last;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (figures[mid].getBoundingClientRect().top <= eye) lo = mid;
+      else hi = mid - 1;
+    }
+    now = lo;
+    const at = here();
+    place.textContent = name(figures[at]);
+    count.textContent = at + 1;
+    select.selectedIndex = at;
+    prev.disabled = at === 0;
+    next.disabled = at === last;
+    pager.classList.toggle('away', figures[0].getBoundingClientRect().top > innerHeight * 0.6);
+    prepare();
+  };
+  // Where the page rests with a whole photograph above the bar, in the middle.
+  const home = (f) => scrollY + f.getBoundingClientRect().top - Math.max((innerHeight - pager.offsetHeight - f.offsetHeight) / 2, 12);
+  const go = (i, behavior) => {
+    dispatchEvent(new Event('topbar:jump')); // not scrolling: the bar at the top gets out of the way
+    goal = Math.min(Math.max(i, 0), last);
+    scrollTo({ top: home(figures[goal]), behavior });
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      goal = null;
+      update();
+    }, 900);
+    update();
+  };
+  let jump = 0; // the newest one wins
+  pager.addEventListener('click', (e) => {
+    const button = e.target.closest('button');
+    if (!button?.dataset.step) return;
+    jump++;
+    go(here() + Number(button.dataset.step), glide());
+  });
+  select.addEventListener('change', async () => {
+    const i = select.selectedIndex;
+    const mine = ++jump;
+    await wait(figures[i]);
+    if (mine === jump) go(i, 'instant');
+  });
+
+  // Puts the photographs in a new order, and starts again from the first.
+  const choices = new Map(made.map((f, i) => [f, select.options[i]]));
+  const end = document.querySelector('.end');
+  const label = { made: 'Sort by place, A to Z', az: 'Sort by place, Z to A', za: 'Back to the order of the book', mixed: 'Sort by place, A to Z' };
+  const arrange = async (list, order) => {
+    sort.dataset.order = order;
+    sort.title = label[order];
+    sort.setAttribute('aria-label', label[order]);
+    const mine = ++jump;
+    await wait(list[0], list[1]);
+    if (mine !== jump) return;
+    figures = list;
+    way = 1;
+    reached = null;
+    end.before(...list);
+    select.append(...list.map((f) => choices.get(f)));
+    go(0, 'instant');
+  };
+  sort.addEventListener('click', () => {
+    const order = sort.dataset.order;
+    if (order === 'az') arrange([...sorted].reverse(), 'za');
+    else if (order === 'za') arrange(made, 'made');
+    else arrange(sorted, 'az');
+  });
+  pager.querySelector('.dice').addEventListener('click', () => {
+    const list = [...made];
+    for (let i = last; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    arrange(list, 'mixed');
+  });
+
+  let queued = false;
+  const onMove = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      update();
+    });
+  };
+  addEventListener('scroll', onMove, { passive: true });
+  addEventListener('resize', onMove);
+  document.querySelector('.down').addEventListener('click', (e) => {
+    e.preventDefault();
+    go(0, glide());
+  });
+  // A link straight to one photograph.
+  const toHash = () => {
+    const i = figures.findIndex((f) => `#${f.id}` === location.hash);
+    if (i >= 0) go(i, 'instant');
+  };
+  addEventListener('hashchange', toHash);
+
+  pager.hidden = false;
+  update();
+  toHash();
+  // The browser does its own landing on a link once the page is loaded: land again, whole and centered, unless a hand is already on the page.
+  if (location.hash) {
+    let mine = true;
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown'])
+      addEventListener(type, () => { mine = false; }, { once: true, passive: true });
+    addEventListener('load', () => requestAnimationFrame(() => mine && toHash()));
+    setTimeout(() => { mine = false; }, 4000);
+  }
+}
+</script>
+</Fragment>
+</Page>
