@@ -20,32 +20,16 @@ h1,nav{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)
 #ui{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #ui.up{z-index:1}
 #ui svg{display:block;overflow:visible;fill:none;stroke:#fff;stroke-width:1;pointer-events:none}
-#menu{position:absolute;left:0;bottom:0;height:44px;padding:0 14px 0 12px;margin:0;border:0;background:none;cursor:pointer;pointer-events:auto;display:flex;align-items:flex-end;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-#menu svg{margin-bottom:9px}
+#menu{position:absolute;z-index:2;right:0;top:0;height:44px;padding:0 12px 0 14px;margin:0;border:0;background:none;cursor:pointer;pointer-events:auto;display:flex;align-items:flex-start;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#menu[hidden]{display:none}
+#menu svg{margin-top:9px}
 #menu:focus-visible svg{outline:1px solid #fff;outline-offset:4px}
-#well{position:absolute;left:0;right:0;top:0;bottom:26px;overflow:hidden}
-#drawer{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 44px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#000;border-top:1px solid #fff;pointer-events:auto;transform:translateY(100%);visibility:hidden;transition:transform .42s cubic-bezier(.22,.8,.24,1),visibility 0s .42s;scrollbar-width:none;clip:auto;width:auto;height:auto}
-#drawer.up{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.22,.8,.24,1),visibility 0s}
-#drawer::-webkit-scrollbar{display:none}
-#drawer ul{list-style:none;margin:0;padding:0}
-#drawer li+li{border-top:1px solid #fff}
-#drawer a{display:flex;align-items:center;height:44px;padding:0 12px;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-#drawer a .u{visibility:hidden}
-#drawer a:focus-visible .u,#drawer a:active .u{visibility:visible}
-@media (hover:hover){#drawer a:hover .u{visibility:visible}}
-@media (min-width:700px){
-  #drawer ul{display:grid;grid-template:repeat(2,auto)/repeat(3,1fr);grid-auto-flow:column;gap:0 24px;padding:0 12px}
-  #drawer li,#drawer li+li{border:0;border-bottom:1px solid #fff}
-  #drawer li:nth-child(2n){border:0}
-  #drawer a{padding:0}
-}
 </style>
 <canvas id="c" tabindex="0" aria-label="Endless fractal vector dashboard. Scroll or use arrow keys to pan, pinch, ctrl-scroll or plus and minus to zoom, click to pause the endless slow zoom and click again to resume it in the other direction, R to reseed. Underlined words in the panel headings are links; the same links follow this canvas, and the Menu button after them lists the pages."></canvas>
 <h1>Dashboard</h1>
 <nav aria-label="Pages" id="nav"></nav>
 <div id="ui">
-<div id="well"><nav id="drawer" aria-label="Menu"><ul id="pages"></ul></nav></div>
-<button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer"></button>
+<button id="menu" type="button" aria-label="Menu"></button>
 </div>
 <div id="hits" aria-hidden="true"></div>
 <script>
@@ -58,6 +42,7 @@ var P=3, Z=1, FA=1;                         // tick unit (px), legacy zoom (fixe
 var W=0,H=0,DPR=1,VMAX=0,A1=0,A2=0;
 var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var mx=-9999, my=-9999, hoverR=58;
+var BAR=26; // how tall the bar at the top is, with MENU in it
 var SALT=Math.floor(Math.random()*1e6), T0=Date.now();
 
 
@@ -853,7 +838,7 @@ function layout(s,h,how,b,ph,t){
   var x=clampN(b.pt[0]+8,q.x0,q.x1-w), y=clampN(b.pt[1]-h/2-9,q.y0+h/2,q.y1-h/2);
   return {c:straight(s,h,x,y),pt:b.pt};
 }
-function onScreen(c){for(var i=0;i<c.length;i+=c.length-1)if(c[i][0]<6||c[i][0]>W-6||c[i][1]<8||c[i][1]>H-34)return false;return true;}
+function onScreen(c){for(var i=0;i<c.length;i+=c.length-1)if(c[i][0]<6||c[i][0]>W-6||c[i][1]<BAR+8||c[i][1]>H-34)return false;return true;}
 
 // called for every closed panel as it is drawn, so words are drawn and wiped with their panel
 function attach(n,b,o,rev,t,head){
@@ -890,7 +875,7 @@ function lasting(L){
   if(autoDir<0)return L.rev>0.97&&L.iw>headW(L.node,L.k.p)*0.86;
   return L.o<0.2&&edge([L.c[0],L.c[0]])>1.2;
 }
-function inView(x,y){return x>4&&x<W-50&&y>8&&y<H-34;}
+function inView(x,y){return x>4&&x<W-50&&y>BAR+8&&y<H-34;}
 // called when a heading is about to show its first letter: which word, if any, does it get?
 function cast(n,x,y,iw,h){
   n.lk=null; if(autoPause)return;
@@ -1004,9 +989,9 @@ function followWords(dt){
     // the box that follows the word: 44px tall for fingers
     var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     for(j=0;j<n;j++){var q=L.c[j];x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}
-    var pv=COARSE?Math.max(12,22-(y1-y0)/2):12, b=[x0-14,y0-pv,x1+14,Math.min(H-26,y1+pv+(COARSE?0:3))], d=away(b), on=(!COARSE&&d<(K.hv>0.3?8:0.5)&&mx>-999)||K.p===focusP;
+    var pv=COARSE?Math.max(12,22-(y1-y0)/2):12, b=[x0-14,Math.max(BAR,y0-pv),x1+14,Math.min(H-26,y1+pv+(COARSE?0:3))], d=away(b), on=(!COARSE&&d<(K.hv>0.3?8:0.5)&&mx>-999)||K.p===focusP;
     K.hv=reduce?(on?1:0):K.hv+((on?1:0)-K.hv)*Math.min(1,dt*14);
-    if(K.cv<0.1&&b[2]>0&&b[0]<W&&b[3]>0&&b[1]<H-26){
+    if(K.cv<0.1&&b[2]>0&&b[0]<W&&b[3]>BAR+4&&b[1]<H-26){
       if(aiming)near=Math.min(near,d);
       B.push({b:b,K:K});
     }
@@ -1033,60 +1018,38 @@ PAGES.forEach(function(p,i){
   var a=document.createElement('a'); a.href=p.href; a.textContent=p.name; nav.appendChild(a);
   a.addEventListener('focus',function(){focusP=i;}); a.addEventListener('blur',function(){focusP=-1;});
 });
-function focusLabel(){var s='> '+PAGES[focusP].t;letters(s,straight(s,LH,MENUW+8,H-13),LH);g.strokeRect(MENUW-0.5,H-21.5,vwidth(s,LH)+17,17);}
+function focusLabel(){var s='> '+PAGES[focusP].t;letters(s,straight(s,LH,20,H-13),LH);g.strokeRect(11.5,H-21.5,vwidth(s,LH)+17,17);}
 
-/* ---------- menu: a drawer behind the status bar that lists the pages of the site ---------- */
-// add a page here when the site gets one (left out on purpose: projects, blog, about)
-var ALL=[
-  ['Home','/'],
-  ['Monuments to Mediocrity','/monuments-to-mediocrity/'],
-  ['At the Wharf','/at-the-wharf/'],
-  ['World Leaders','/world-leaders/'],
-  ['9-Letter Words','/nine-letter-words'],
-  ['Music','/music/']
-];
-var MENUW=74, menuUp=false, ui=document.getElementById('ui'), menuB=document.getElementById('menu'), drawer=document.getElementById('drawer');
+/* ---------- menu: a drawer from under the bar at the top that lists the pages of the site ---------- */
+// the list of pages and the drawer are the whole site's (src/menu, see DESIGN.md). it loads after this script, so the drawing never waits for it, and without it there is only no menu
+var menuUp=false, siteDrawer=null, wanted=false, ui=document.getElementById('ui'), menuB=document.getElementById('menu');
 // the stroke font as an svg, for the few words that are not part of the drawing
 function strokes(t,h,arrow){
   var k=h/6, w=vwidth(t,h), d='', u=(h>8?5:3)+h, all=w;
   function to(x,y,first){d+=(first?'M':'L')+(x+0.5).toFixed(2)+' '+(y+0.5).toFixed(2);}
   t.toUpperCase().split('').forEach(function(c,i){(GLP[c]||[]).forEach(function(pl){pl.forEach(function(p,q){to((i*5+p[0])*k,p[1]*k,!q);});});});
-  if(arrow){var x=w+k*5, a=arrow>0?0:h, m=arrow*3; to(x+3,h,true);to(x+3,0);to(x,a+m,true);to(x+3,a);to(x+6,a+m);all=x+6;}
+  if(arrow){var x=w+6*k, a=arrow>0?0:h, m=arrow*2*k; to(x+2*k,h,true);to(x+2*k,0);to(x,a+m,true);to(x+2*k,a);to(x+4*k,a+m);all=x+4*k;}
   return '<svg aria-hidden="true" width="'+Math.ceil(all+1)+'" height="'+(h+1)+'"><path d="'+d+'"/><path class="u" d="M0 '+(u+0.5)+'H'+w.toFixed(1)+'"/></svg>';
 }
-function listPages(){
-  var h=W<480?10.5:12, ul=document.getElementById('pages'); if(ul.h===h)return; ul.h=h; ul.textContent='';
-  ALL.forEach(function(p,i){
-    var li=document.createElement('li'), a=document.createElement('a'); a.href=p[1]; a.draggable=false; a.setAttribute('aria-label',p[0]); a.innerHTML=strokes(p[0],h);
-    if(!i){a.setAttribute('aria-current','page');a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();menu(false);});}
-    li.appendChild(a); ul.appendChild(li);
-  });
+function label(){menuB.innerHTML=strokes(menuUp?'Close':'Menu',LH,menuUp?1:-1);}
+function menu(up){if(siteDrawer)siteDrawer.show(up);else wanted=up;}
+function early(){wanted=!wanted;}                           // a tap before the menu is here counts once it is
+function joinMenu(){
+  menuB.removeEventListener('click',early);
+  try{
+    siteDrawer=siteMenu({host:ui,button:menuB,from:'top',edge:BAR+'px',side:'12px',cover:false,change:function(up){
+      menuUp=up; ui.classList.toggle('up',up); mx=my=-9999; label();
+    }});
+    if(wanted)menu(true);
+  }catch(e){menuB.hidden=true;}
 }
-function menu(up){
-  menuUp=up; ui.classList.toggle('up',up); drawer.classList.toggle('up',up); menuB.setAttribute('aria-expanded',up); if(up)drawer.scrollTop=0; mx=my=-9999;
-  if(!up&&drawer.contains(document.activeElement))menuB.focus({preventScroll:true});
-  menuB.innerHTML=strokes(up?'Close':'Menu',LH,up?-1:1);
-}
-menu(false);
-menuB.addEventListener('click',function(){menu(!menuUp);});
+label();
+menuB.addEventListener('click',early);
+// a press on the drawing takes the focus, but it's the click after it that closes the menu, so that it does nothing else
+ui.addEventListener('focusout',function(e){if(e.relatedTarget===cv)e.stopPropagation();},true);
 // what happens on the menu stays there: it never pans, zooms, pauses or reseeds the drawing
 ['click','wheel','touchstart','touchend','pointermove'].forEach(function(t){ui.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});
-ui.addEventListener('keydown',function(e){
-  var a=[].slice.call(drawer.querySelectorAll('a')), i=a.indexOf(document.activeElement), k=e.key;
-  if(menuUp&&(k==='ArrowDown'||k==='ArrowUp'||k==='Home'||k==='End')){
-    e.preventDefault(); e.stopPropagation(); (k==='Home'?a[0]:k==='End'?a[a.length-1]:k==='ArrowDown'?a[(i+1)%a.length]:a[i<0?a.length-1:(i+a.length-1)%a.length]).focus();
-  }else if(k==='Enter'||k===' '||i>=0&&k!=='Escape')e.stopPropagation();
-});
-window.addEventListener('keydown',function(e){if(e.key==='Escape'&&menuUp){menu(false);menuB.focus({preventScroll:true});}});
-ui.addEventListener('focusout',function(e){if(menuUp&&e.relatedTarget&&!ui.contains(e.relatedTarget)&&e.relatedTarget!==cv)menu(false);});
-window.addEventListener('pageshow',function(e){if(e.persisted&&menuUp)menu(false);});
-// a swipe down on the drawer closes it, unless its list is scrolled
-var pull=null;
-drawer.addEventListener('touchstart',function(e){pull=e.touches.length===1&&drawer.scrollTop<=0?e.touches[0].clientY:null;},{passive:true});
-drawer.addEventListener('touchmove',function(e){
-  e.stopPropagation(); if(drawer.scrollHeight<=drawer.clientHeight+1&&e.cancelable)e.preventDefault();
-  if(pull!==null&&e.touches[0].clientY-pull>56){pull=null;menu(false);}
-},{passive:false});
+ui.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.target!==menuB&&e.key!=='Escape')e.stopPropagation();});
 // a drag or pinch that starts on a link is still a drag
 var downAt=null, dragged=false;
 window.addEventListener('pointerdown',function(e){if(e.isPrimary){downAt=[e.clientX,e.clientY];dragged=false;}else dragged=true;},true);
@@ -1366,7 +1329,7 @@ function size(){
   DPR=Math.min(window.devicePixelRatio||1,2);
   cv.style.width=W+'px'; cv.style.height=H+'px';   // on phones 100vh is taller than the visible page
   cv.width=sc.width=Math.floor(W*DPR); cv.height=sc.height=Math.floor(H*DPR);
-  ui.style.height=H+'px'; listPages();
+  ui.style.height=H+'px';
   if(F){fs*=W/oW;fx*=W/oW;fy*=W/oW;}
 }
 window.addEventListener('resize',size);
@@ -1408,6 +1371,9 @@ function frame(now){
   followWords(dt);
   g.globalAlpha=1; FA=1; g.strokeStyle=WH; g.fillStyle=WH; g.lineWidth=1;
 
+  // the bar at the top, for MENU
+  g.fillStyle='#000'; g.fillRect(0,0,W,BAR); g.beginPath(); ln(0,BAR-0.5,W,BAR-0.5); g.stroke();
+
   // status bar
   g.fillStyle='#000'; g.fillRect(0,H-26,W,26); g.fillStyle=WH;
   g.beginPath(); ln(0,H-25.5,W,H-25.5); g.stroke();
@@ -1416,7 +1382,7 @@ function frame(now){
   if(focusP>=0)focusLabel();
   if(focusP<0||W>620){
     var say=(autoPause&&Math.abs(autoV)<AUTO*0.01?'PAUSED':(autoV>=0?'IN ':'OUT ')+(Math.abs(autoV*brake)/AUTO*100).toFixed(0)+'%')+'   DEPTH '+pad(depth,3), more='   SCALE 10^'+(mag>=0?'+':'')+mag.toFixed(2), last='   V '+pad(Math.round(vel),4);
-    vtext(say+(vwidth(say+more+last,7)<W-24-MENUW?more:'')+last,W-12,H-17,7,'right');
+    vtext(say+(vwidth(say+more+last,7)<W-24?more:'')+last,W-12,H-17,7,'right');
   }
   g.globalAlpha=1;
 
@@ -1438,5 +1404,7 @@ size(); reseed(); cv.focus();
 requestAnimationFrame(frame);
 }
 </script>
+<script src="/site-menu.js"></script>
+<script>joinMenu()</script>
 </body>
 </html>

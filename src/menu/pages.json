@@ -1,8 +1,7 @@
 [
-  { "title": "Home", "href": "/" },
-  { "title": "Monuments to Mediocrity", "href": "/monuments-to-mediocrity/" },
-  { "title": "At the Wharf", "href": "/at-the-wharf/" },
-  { "title": "World Leaders", "href": "/world-leaders/" },
   { "title": "9-Letter Words", "href": "/nine-letter-words" },
-  { "title": "Music", "href": "/music/" }
+  { "title": "At the Wharf", "href": "/at-the-wharf/" },
+  { "title": "Monuments to Mediocrity", "href": "/monuments-to-mediocrity/" },
+  { "title": "Music", "href": "/music/" },
+  { "title": "World Leaders", "href": "/world-leaders/" }
 ]

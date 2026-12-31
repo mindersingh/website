@@ -1,6 +1,6 @@
 ---
 // The bar at the top of a page, white on black, in the homepage's letters (letters.ts): MINDER SINGH, the link to the homepage,
-// and THE PAGE'S TITLE < MENU. It waits above the screen, comes in on scrolling up, and on scrolling down is left behind on the page.
+// and THE PAGE'S TITLE < MENU, with an arrow down, the way the menu comes. It waits above the screen, comes in on scrolling up, and on scrolling down is left behind on the page.
 // On a page of text (rest) it is there from the start, at the top of the page.
 // MENU opens the site's menu (src/menu), here from the top down, out from under the bar.
 // A page that jumps by itself (arrows, a picker) sends window the event 'topbar:jump' first, so the bar keeps out of the way.
@@ -8,7 +8,7 @@ import { word } from './letters';
 import { siteMenu } from '../menu';
 
 interface Props {
-  /** The page's name. Up to 27 letters fit on the narrowest phone. */
+  /** The page's name. Up to 25 letters fit on the narrowest phone. */
   title: string;
   /** For a page of text: the bar shows before any scrolling. Leave 2.75rem free for it at the top of the page. */
   rest?: boolean;
@@ -18,7 +18,9 @@ const { title, rest = false } = Astro.props;
 const name = word('Minder Singh');
 const here = word(`${title} <`);
 const menu = word('Menu', title.length + 3, 4);
+const down = word('↓', title.length + 8);
 const close = word('Close', 0, 5);
+const up = word('↑');
 ---
 
 <header class:list={['top', { rest }]}>
@@ -37,9 +39,15 @@ const close = word('Close', 0, 5);
         {menu.letters.map((l) => <path style={`--i:${l.i}`} d={l.d} />)}
         <path class="more" d={menu.more} />
       </svg>
+      <svg class="type" aria-hidden="true" width={down.w} height="7" viewBox={`0 0 ${down.w} 7`}>
+        {down.letters.map((l) => <path style={`--i:${l.i}`} d={l.d} />)}
+      </svg>
       <svg class="close" aria-hidden="true" width={close.w} height="7" viewBox={`0 0 ${close.w} 7`}>
         <path d={close.letters.map((l) => l.d).join('')} />
         <path class="more" d={close.more} />
+      </svg>
+      <svg class="close" aria-hidden="true" width={up.w} height="7" viewBox={`0 0 ${up.w} 7`}>
+        <path d={up.letters.map((l) => l.d).join('')} />
       </svg>
     </button>
   </div>
@@ -216,8 +224,9 @@ const close = word('Close', 0, 5);
     margin-left: -1rem;
     padding: 0 1rem;
   }
-  /* the space before MENU is one letter wide. the button reaches the edge of the screen */
+  /* the space before MENU is one letter wide, and so is the one before its arrow. the button reaches the edge of the screen */
   .top button {
+    gap: 7px;
     margin-right: -1rem;
     padding: 0 1rem 0 7px;
   }

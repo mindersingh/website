@@ -46,7 +46,7 @@ import TitlePage from '../components/TitlePage.astro';
 
 Then:
 
-1. Add the page to the menu: one line in `src/menu/pages.json`.
+1. Add the page to the menu: one line in `src/menu/pages.json`, in alphabetical order.
 2. Give it a share picture, 1200 by 630: `image={{ url, alt }}` on `<Page>`.
 3. Look at it 320, 390 and 1440 pixels wide, in light and in dark.
 
@@ -104,16 +104,16 @@ Two kinds of lettering, and nothing else.
 **Caption** (`<figcaption>`). The piece's name in small italics, centered, and a link to the piece. No numbers.
 
 **Top bar** (`TopBar.astro`, in every page).
-- Left: MINDER SINGH, the link to the homepage. Right: THE PAGE'S NAME < MENU. Only MENU has a line under it.
-- White on black, 44px tall, with a white hairline at its foot. A name of up to 27 letters fits on the narrowest phone.
+- Left: MINDER SINGH, the link to the homepage. Right: THE PAGE'S NAME < MENU and an arrow down, the way the menu comes. Only MENU has a line under it.
+- White on black, 44px tall, with a white hairline at its foot. A name of up to 25 letters fits on the narrowest phone.
 - On a page of work it comes in on scrolling up and stays behind on scrolling down. On a page of text it is there from the start. It types itself in the first time only.
 - A page that moves by itself (arrows, a picker) first runs `dispatchEvent(new Event('topbar:jump'))`, so the bar keeps out of the way.
 
 **Menu** (`src/menu`, one for the whole site).
-- One list of pages and one drawer. The homepage opens it from the bottom up, because its MENU is at the bottom. Every other page opens it from the top down, out from under the bar.
+- One list of pages, in alphabetical order, numbers first, and one drawer. It opens from the top down, out from under the bar, on every page, the homepage included. There is no Home in it: MINDER SINGH in the bar is the link to the homepage.
 - Black, in the homepage's letters, rows 44px tall with white hairlines between them. From 700px wide the rows stand in three columns. It slides for 0.42 seconds.
-- MENU reads CLOSE while it is open. It closes on CLOSE, a tap on the page, a swipe back to its edge, or Escape. The page behind it holds still.
-- A page made with `<Page>` has it already. A plain HTML page, like the homepage, loads it with `<script src="/site-menu.js"></script>` and calls `siteMenu({ host, button, from: 'bottom', edge: '26px' })`. The settings are explained at the top of `src/menu/drawer.js`.
+- MENU and its arrow down read CLOSE and an arrow up while it is open. It closes on CLOSE, a tap on the page, a swipe back to its edge, or Escape. The page behind it holds still.
+- A page made with `<Page>` has it already. A plain HTML page, like the homepage, loads it with `<script src="/site-menu.js"></script>` and calls `siteMenu({ host, button, from: 'top', edge: '26px' })`. The settings are explained at the top of `src/menu/drawer.js`.
 
 **Bottom bar** (`.pager`). For a series of more than about 20 pieces: back, sort, the name and count (a picker), shuffle, next. White with black marks, 52px tall, and away while the title page shows. Copy its markup and script from `src/pages/nine-letter-words.astro`.
 
@@ -125,7 +125,7 @@ Two kinds of lettering, and nothing else.
 
 These are Minder's own choices, or older than this file. Don't "fix" them without asking, and don't copy them to a new page.
 
-- **Homepage** (`public/index.html`): the full-screen drawing, with no top bar. Its menu comes up from the bottom.
+- **Homepage** (`public/index.html`): the full-screen drawing. Its bar at the top is 26px tall, as its status line at the bottom is, and has only MENU in it. The bar is always there.
 - **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title.
 - **Monuments to Mediocrity**: the title is a drawing, the note is set with both edges straight, and each comic has its number above it.
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.
@@ -136,7 +136,7 @@ These are Minder's own choices, or older than this file. Don't "fix" them withou
 
 | Page | File | Shared look |
 | --- | --- | --- |
-| Homepage | `public/index.html` | The menu only, once it loads `/site-menu.js`. Until then it has a list and a drawer of its own, and a page has to be added there too |
+| Homepage | `public/index.html` | The menu only, through `/site-menu.js` |
 | 9-Letter Words | `src/pages/nine-letter-words.astro` | Yes, the model |
 | World Leaders | `src/pages/world-leaders.astro` | Yes, with exceptions |
 | Monuments to Mediocrity | `src/pages/monuments-to-mediocrity.astro` | Yes, with exceptions |
