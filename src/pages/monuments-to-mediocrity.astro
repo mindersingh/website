@@ -1,9 +1,9 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import TopBar from '../components/TopBar.astro';
+import Rights from '../components/Rights.astro';
 import '../styles/global.css';
 import strips from '../data/monuments2.json';
-import { SITE_TITLE } from '../consts';
 
 // The comics, with the art enlarged for print: every panel 3 inches (900 px) tall at 300 dpi.
 // public/monuments-to-mediocrity/print holds the print files, opened by a tap on a strip. public/monuments-to-mediocrity/page and
@@ -125,9 +125,7 @@ const EAGER = 2;
         </button>
       </div>
     </nav>
-    <footer class="site-footer">
-      <p class="copyright">© {new Date().getFullYear()} {SITE_TITLE}</p>
-    </footer>
+    <Rights />
     <script is:inline>
       {
         const numbered = [...document.querySelectorAll('figure')];
@@ -249,15 +247,13 @@ const EAGER = 2;
   :global(html) {
     scroll-behavior: auto;
     scroll-padding-bottom: 3.25rem; /* the bar */
+    --rights-below: 3.25rem;
   }
-  .site-footer,
   .monuments {
     max-width: calc(724px + 3rem);
-  }
-  .monuments {
     width: 100%;
     margin: 0 auto;
-    padding: 0 1.5rem 4rem;
+    padding: 0 1.5rem 2rem;
     flex: 1 0 auto;
   }
   /* the title page: one full screen, almost: the top of the first comic shows at the foot */
@@ -334,8 +330,7 @@ const EAGER = 2;
   .note,
   figcaption,
   .pager,
-  .end,
-  .site-footer {
+  .end {
     font-family: Georgia, 'Times New Roman', serif;
   }
   figcaption a {
@@ -352,12 +347,6 @@ const EAGER = 2;
   }
   .intro + figure {
     margin-top: 0;
-  }
-  .site-footer {
-    border-top: 0;
-    padding-top: 0;
-    padding-bottom: 6rem;
-    justify-content: center;
   }
   /* stuck to the bottom, the full width of the screen: black on white in either color scheme */
   .pager {
@@ -492,7 +481,6 @@ const EAGER = 2;
     }
   }
   @media (max-width: 600px) {
-    .site-footer,
     .monuments {
       padding-left: 1rem;
       padding-right: 1rem;

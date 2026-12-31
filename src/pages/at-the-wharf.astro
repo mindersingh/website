@@ -1,7 +1,7 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import TopBar from '../components/TopBar.astro';
-import { SITE_TITLE } from '../consts';
+import Rights from '../components/Rights.astro';
 
 // At the Wharf, a ten-page comic. The pictures in public/at-the-wharf are the pages of the comic at 1600 px, without
 // their drawn page numbers and without the handle on the last one.
@@ -41,7 +41,7 @@ const pages = [
 html{-webkit-text-size-adjust:100%}
 body{font-family:Georgia,Gelasio,'Times New Roman',serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:18px;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
-main{padding-bottom:4rem}
+main{padding-bottom:2rem}
 
 /* the first screen: the title over a pen line, and the drawing of page 1, with the same space (--gap) above the title, between the two, and
    under the drawing. in the picture the drawing starts at 20.5% and its caption ends at 92.2%, so the picture's own white is taken off */
@@ -59,7 +59,6 @@ figure+figure{margin-top:var(--between)}
 .intro+figure+figure{margin-top:max(var(--between),var(--gap) - var(--w)*.27 + 2rem)}
 figure img{display:block;width:100%;height:auto;background:#fff}
 .end{margin-top:3rem;font-size:.9rem;text-align:center;color:var(--text-muted)}
-footer{padding-bottom:4rem;text-align:center;font-size:.9rem;color:var(--text-muted)}
 a:focus-visible{outline:1.5px solid currentColor;outline-offset:2px}
 
 /* on a phone a page runs from edge to edge: its lettering is as large as the screen allows */
@@ -94,6 +93,6 @@ a:focus-visible{outline:1.5px solid currentColor;outline-offset:2px}
       }
       <p class="end"><a href="#top">Back to the top</a></p>
     </main>
-    <footer><p>© {new Date().getFullYear()} {SITE_TITLE}</p></footer>
+    <Rights />
   </body>
 </html>
