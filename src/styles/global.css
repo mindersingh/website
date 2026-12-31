@@ -109,42 +109,6 @@ h2 {
 }
 
 /* =========================================================
-   Header / nav
-   ========================================================= */
-.site-header {
-  width: 100%;
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 2rem 1.5rem 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-.site-title {
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-.site-title:hover {
-  color: var(--accent);
-}
-.site-nav {
-  display: flex;
-  gap: 1.4rem;
-}
-.nav-link {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-}
-.nav-link:hover,
-.nav-link.active {
-  color: var(--text);
-}
-
-/* =========================================================
    Footer
    ========================================================= */
 .site-footer {

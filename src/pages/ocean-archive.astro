@@ -1,3 +1,10 @@
+---
+import { word } from '../components/letters';
+
+// the copyright line of every page, in the homepage's letters, here in white because it lies on the dark sea
+const text = '© 2027 Minder Singh, All Rights Reserved';
+const line = word(text);
+---
 <!DOCTYPE html>
 <html>
 <head>
@@ -41,7 +48,7 @@
   /* These sit OUTSIDE #nameplate on purpose: #nameplate has a transform,
      which would make position:fixed resolve against it rather than the
      viewport, breaking the percentages below. */
-  /* single right-justified line, tucked inside the frame */
+  /* the address over the copyright line, tucked inside the frame */
   #np-footer {
     position: fixed;
     bottom: 5%;
@@ -59,6 +66,8 @@
     animation: np-fade-in 4s ease-out 0.3s forwards;
   }
   #np-email { color: #ffffff; text-decoration: none; }
+  #np-rights { display: block; width: 301.5px; max-width: calc(100% - 4% - 2rem); margin: 0.9em auto 0; overflow: visible; fill: none; stroke: #ffffff; stroke-width: 1; }
+  #np-rights path { vector-effect: non-scaling-stroke; }
   #np-email:hover { text-decoration: underline; }
   /* z-index 5 puts it behind the nameplate (10) and behind the grain (6),
      so the print texture falls across the frame too. */
@@ -93,7 +102,7 @@
 <div id="grain"></div>
 <div id="nameplate"><svg id="np-svg" viewBox="0 -6 46 16" role="img" aria-label="Minder Singh"></svg></div>
 <div id="np-frame"></div>
-<div id="np-footer"><a id="np-email" href="mailto:hello@mindersingh.com">hello@mindersingh.com</a> | &#169;2026 All Rights Reserved</div>
+<div id="np-footer"><a id="np-email" href="mailto:hello@mindersingh.com">hello@mindersingh.com</a><svg id="np-rights" role="img" aria-label={text} viewBox={`0 0 ${line.w} 7`}><path d={line.letters.map((l) => l.d).join('')} /></svg></div>
 <script is:inline>
 'use strict';
 

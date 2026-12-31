@@ -1,41 +1,17 @@
 ---
-// The bar at the top of a page: MINDER SINGH, and <- HOME < THE PAGE'S TITLE, in the 1px stroke letters of the
-// homepage (public/index.html, GL and vtext): a grid 4 wide and 6 tall, 5 from one letter to the next, 7px tall.
+// The bar at the top of a page, white on black: MINDER SINGH, and <- HOME < THE PAGE'S TITLE, in the homepage's letters (letters.ts).
 // It waits above the screen, comes in on scrolling up, and on scrolling down is left behind on the page.
 // A page that jumps by itself (arrows, a picker) sends window the event 'topbar:jump' first, so the bar keeps out of the way.
+import { word } from './letters';
+
 interface Props {
   title: string;
 }
 const { title } = Astro.props;
 
-const GL: Record<string, string> = {
-  A: '06 02 20 42 46;04 44', B: '06 00 30 41 42 33 03;33 44 45 36 06', C: '40 10 01 05 16 46', D: '00 30 41 45 36 06 00',
-  E: '40 00 06 46;03 33', F: '40 00 06;03 33', G: '40 10 01 05 16 46 43 23', H: '00 06;40 46;03 43', I: '10 30;20 26;16 36',
-  J: '40 45 36 16 05', K: '00 06;40 03 46', L: '00 06 46', M: '06 00 23 40 46', N: '06 00 46 40', O: '10 30 41 45 36 16 05 01 10',
-  P: '06 00 30 41 42 33 03', Q: '10 30 41 45 36 16 05 01 10;24 46', R: '06 00 30 41 42 33 03;23 46',
-  S: '41 30 10 01 02 13 33 44 45 36 16 05', T: '00 40;20 26', U: '00 05 16 36 45 40', V: '00 26 40', W: '00 16 23 36 40',
-  X: '00 46;40 06', Y: '00 23 40;23 26', Z: '00 40 06 46', '9': '06 36 45 41 30 10 01 02 13 43', '-': '03 43', '<': '30 03 36',
-  '~': '43 03;21 03 25', // the arrow is drawn for this bar: the homepage has none
-};
-const K = 7 / 6;
-const f = (v: number) => String(+v.toFixed(2));
-// start: how many letters are typed before these. line: how many at the end have the link line under them, which grows with the letters
-const word = (s: string, start = 0, line = 0) => {
-  const w = f((s.length * 5 - 1) * K);
-  const letters = [...s].flatMap((c, i) => {
-    if (!GL[c]) return [];
-    let d = GL[c]
-      .split(';')
-      .map((pl) => 'M' + pl.split(' ').map((p) => `${f((i * 5 + +p[0]) * K)} ${f(+p[1] * K)}`).join('L'))
-      .join('');
-    if (i >= s.length - line) d += `M${f((i * 5 - (i > s.length - line ? 1 : 0)) * K)} 9.5H${f((i * 5 + 4) * K)}`;
-    return [{ i: i + start, d }];
-  });
-  return { w, letters, more: line ? `M${f((s.length - line) * 5 * K)} 11.5H${w}` : '' };
-};
 const name = word('MINDER SINGH');
 const home = word('~ HOME', 0, 4);
-const here = word(`< ${title.toUpperCase()}`, 7);
+const here = word(`< ${title}`, 7);
 ---
 
 <header class="top">
@@ -126,7 +102,7 @@ const here = word(`< ${title.toUpperCase()}`, 7);
 </script>
 
 <style>
-  /* black on white in either color scheme, like the bar at the bottom */
+  /* white on black in either color scheme. the line at its foot sets it off from a dark page */
   .top {
     position: fixed;
     z-index: 2;
@@ -138,9 +114,9 @@ const here = word(`< ${title.toUpperCase()}`, 7);
     align-items: center;
     height: calc(2.75rem + env(safe-area-inset-top));
     padding: env(safe-area-inset-top) 1rem 0;
-    background: #fff;
-    color: #000;
-    color-scheme: light;
+    background: #000;
+    color: #fff;
+    color-scheme: dark;
     transform: translateY(calc(-100% - 1px));
     pointer-events: none;
     user-select: none;
@@ -151,14 +127,14 @@ const here = word(`< ${title.toUpperCase()}`, 7);
     position: absolute;
     inset: auto 0 100%;
     height: 8rem;
-    background: #fff;
+    background: #000;
   }
   .top::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
     height: 1px;
-    background: #000;
+    background: #fff;
     transform: scaleX(0);
     transform-origin: 0;
   }
