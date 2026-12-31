@@ -239,7 +239,7 @@ const EAGER = 2;
     min-height: calc(100svh - 7rem);
     margin-bottom: 0;
     /* title in row 2, words in 5, arrow in 7; the pen line sits in the middle of rows 3 and 4 */
-    grid-template-rows: 3.055fr auto 1.645fr 1.125rem auto 1.3fr auto 1fr;
+    grid-template-rows: 3.055fr auto 1.645fr 1rem auto 1.3fr auto 1fr;
   }
   .intro h1 {
     width: auto;
@@ -269,7 +269,7 @@ const EAGER = 2;
   figcaption a {
     display: inline;
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: var(--size-2);
     font-style: normal;
     font-variant-numeric: tabular-nums;
   }
@@ -293,7 +293,7 @@ const EAGER = 2;
     /* here it is the number above the piece, not the small line under it */
     min-width: 0;
     height: auto;
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.5rem;
     line-height: 1.4;
     text-align: left;
   }

@@ -71,16 +71,15 @@ Two kinds of lettering, and nothing else.
 
 **Georgia**, regular and italic (`--serif`). Android has no Georgia, so Gelasio, which has the same widths, takes its place there. Never bold: a name in the signature gets a 0.2px stroke instead. Sentence case.
 
+Six sizes, and no others. Each is the one before it times 4/3, counted from the 18px of the text. 43px, the step between the two titles, is left out. They are set once, at the top of `system.css`.
+
 | Part | Size | Line | Notes |
 | --- | --- | --- | --- |
-| Title | 10.4% of the words' width: 30px on a phone, 54px on a computer | 0.7 | Regular, on one line |
-| Name in a list, heading in text | 24px (`1.5rem`) | 1.2 | Text pages only |
-| Text to read | 18px, 17px on a phone | 1.65 | |
-| Name in the bottom bar | 16px | 1.25 | The count under it is 12px |
-| "Back to the top" | 14.4px (`.9rem`) | 1.65 | Centered, muted |
-| Caption, date | 13px (`.8125rem`) | 44px tall, so a finger can hit it | Italic, centered under the piece |
-| Note on the title page | 11px (`.6875rem`) | 1.2 | Flush left, `.75em` between paragraphs |
-| Signature | 10px (`.625rem`) | 1.3 | Name, place, date, a line each |
+| Title | 57px (`--size-6`), 32px up to 600px wide (`--size-5`) | 40px, 24px | Regular, on one line |
+| Name in a list, heading in text | 24px (`--size-4`) | 32px | Text pages only |
+| Text to read, name in the bottom bar | 18px (`--size-3`) | 28px, 24px in the bar | A smaller heading in text is this size in italics |
+| Every small word: caption, note, date, count, "Back to the top" | 13.5px (`--size-2`) | 16px | A caption is italic, centered under the piece and 48px tall, so a finger can hit it. The note is flush left, with 8px between paragraphs |
+| Signature | 10px (`--size-1`) | 12px | Name, place, date, a line each |
 
 **The homepage's stroke letters** (`src/components/letters.ts`): capitals of 1px lines, 7px tall in the bar, 10.5px (phone) or 12px in the menu, 9px in the copyright line. They are only for the bar, the menu and the copyright line, never for a title or text.
 
@@ -88,14 +87,15 @@ Two kinds of lettering, and nothing else.
 
 - One column, 724px at most (`--column`). Its margins are 24px, and 16px on a phone (up to 600px wide).
 - Words and the pen line: 520px at most (`--words`), 40px in from the column on each side on a title page.
-- Between two pieces: 98px, and 86px on a phone. Space alone separates them: no boxes, cards, shadows, rounded corners or tinted grounds.
-- From a piece to its thin line: 12px, less any white already in the picture. From the line to the caption's 44px: 8px.
+- Gaps and heights are multiples of 8px, or of 4px where 8 is too much. Whatever a finger hits is 48px tall (`--bar-tall`).
+- Between two pieces: 96px, and 88px on a phone. Space alone separates them: no boxes, cards, shadows, rounded corners or tinted grounds.
+- From a piece to its thin line: 12px, less any white already in the picture. From the line to the caption's 48px: 8px.
 - Before "Back to the top": 80px.
 - A piece is never taller than the screen above the bottom bar, so one whole piece shows at a time.
 
 ## The parts
 
-**Title page** (`TitlePage.astro`). One full screen: the title, the pen line 18px under it, the note 14px under that, and a drawn arrow in the middle of the space that is left. Nothing of the first piece shows. Title, line and note start on the same left edge. On a page of text it doesn't fill the screen and has no arrow.
+**Title page** (`TitlePage.astro`). One full screen: the title, the pen line 16px under it, the note 14px under that, and a drawn arrow in the middle of the space that is left. Nothing of the first piece shows. Title, line and note start on the same left edge. On a page of text it doesn't fill the screen and has no arrow.
 
 **Pen line** (`PenLine.astro`). Drawn by hand, 1.5px, as wide as the words. It goes under the title.
 
@@ -105,17 +105,17 @@ Two kinds of lettering, and nothing else.
 
 **Top bar** (`TopBar.astro`, in every page).
 - Left: MINDER SINGH, the link to the homepage. Right: THE PAGE'S NAME < MENU and an arrow down, the way the menu comes. Only MENU has a line under it.
-- White on black, 44px tall, with a white hairline at its foot. A name of up to 25 letters fits on the narrowest phone.
+- White on black, 48px tall, with a white hairline at its foot. A name of up to 25 letters fits on the narrowest phone.
 - On a page of work it comes in on scrolling up and stays behind on scrolling down. On a page of text it is there from the start. It types itself in the first time only.
 - A page that moves by itself (arrows, a picker) first runs `dispatchEvent(new Event('topbar:jump'))`, so the bar keeps out of the way.
 
 **Menu** (`src/menu`, one for the whole site).
 - One list of pages, in alphabetical order, numbers first, and one drawer. It opens from the top down, out from under the bar, on every page, the homepage included. There is no Home in it: MINDER SINGH in the bar is the link to the homepage.
-- Black, in the homepage's letters, rows 44px tall with white hairlines between them. From 700px wide the rows stand in three columns. It slides for 0.42 seconds.
+- Black, in the homepage's letters, rows 48px tall with white hairlines between them. From 700px wide the rows stand in three columns. It slides for 0.42 seconds.
 - MENU and its arrow down read CLOSE and an arrow up while it is open. It closes on CLOSE, a tap on the page, a swipe back to its edge, or Escape. The page behind it holds still.
 - A page made with `<Page>` has it already. A plain HTML page, like the homepage, loads it with `<script src="/site-menu.js"></script>` and calls `siteMenu({ host, button, from: 'top', edge: '26px' })`. The settings are explained at the top of `src/menu/drawer.js`.
 
-**Bottom bar** (`.pager`). For a series of more than about 20 pieces: back, sort, the name and count (a picker), shuffle, next. White with black marks, 52px tall, and away while the title page shows. Copy its markup and script from `src/pages/nine-letter-words.astro`.
+**Bottom bar** (`.pager`). For a series of more than about 20 pieces: back, sort, the name and count (a picker), shuffle, next. White with black marks, 48px tall, and away while the title page shows. Copy its markup and script from `src/pages/nine-letter-words.astro`.
 
 **Copyright line** (`Rights.astro`, in every page). The last thing on the page, black on white.
 
@@ -126,10 +126,10 @@ Two kinds of lettering, and nothing else.
 These are Minder's own choices, or older than this file. Don't "fix" them without asking, and don't copy them to a new page.
 
 - **Homepage** (`public/index.html`): the full-screen drawing. Its bar at the top is 26px tall, as its status line at the bottom is, and reads MINDER SINGH at the left, no link there, and MENU at the right. The page's name, MINDER SINGH / Creative Design, is only in its code, for the browser tab and shared links, never on the screen. The bar is always there.
-- **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title.
+- **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title. The country's name and the words under a drawing have sizes of their own, not the six.
 - **Monuments to Mediocrity**: the title is a drawing, the note is set with both edges straight, and each comic has its number above it.
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.
-- **Music**: the title and note stand above the first cover instead of filling the screen, covers and players have rounded corners, a pen line stands between two albums, and the year is beside the name.
+- **Music**: the title and note stand above the first cover instead of filling the screen, covers and players have rounded corners, a pen line stands between two albums, and the year is beside the name. The title is too long for the title's size, so it is as wide as the column.
 - **Ocean archive** and **3D ocean terrain**: full-screen works with no bar, menu or title page. Minder took them out of the menu on December 31, 2026. The pages stay.
 
 ## The pages

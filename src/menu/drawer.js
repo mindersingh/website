@@ -5,7 +5,7 @@
 //     host,      the element that holds the bar with the button. the drawer goes inside it. from the bottom, it has to be as tall as the screen
 //     button,    what opens and closes the menu
 //     from,      'top' or 'bottom': the edge the drawer comes from
-//     edge,      how far that edge is from the edge of the screen, like '2.75rem': the height of the bar
+//     edge,      how far that edge is from the edge of the screen, like '3rem': the height of the bar
 //     side,      the space at the left and right of the list. 1rem if left out
 //     cover,     false leaves the page behind the open menu alone. otherwise it holds still, and a tap on it closes the menu
 //     change,    called with true or false when the menu opens or closes, just before it moves

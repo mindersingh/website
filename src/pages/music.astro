@@ -37,21 +37,22 @@ const links = [
 :root{--screen:100vh}
 @supports(height:100svh){:root{--screen:100svh}}
 /* --col: the title, the pen line, the note, the covers and the players all share this one column. on a low screen it narrows, so the first cover still fits */
-:root{--col:min(520px,100vw - 5rem,max(18rem,var(--screen) - 15rem));--fs:calc(var(--col)*.098);--gap:clamp(1.5rem,(var(--screen) - var(--col) - var(--fs)*.7 - 23px - 10rem)/3,4.5rem)}
+:root{--col:min(520px,100vw - 5rem,max(18rem,var(--screen) - 15rem));--fs:calc(var(--col)*.098);--gap:clamp(1.5rem,(var(--screen) - var(--col) - var(--fs)*.7 - 21px - 10rem)/3,4.5rem)}
 main{width:var(--col);padding:var(--gap) 0 2rem}
 
-h1{width:auto;font-size:var(--fs)}
-.rule{width:100%;margin:18px 0 var(--gap)}
+/* too long for the title's size: it is as wide as the column */
+h1{width:auto;font-size:var(--fs);line-height:.7}
+.rule{width:100%;margin:1rem 0 var(--gap)}
 
 /* the note, set as on Monuments to Mediocrity: small. flush left, with the name, place and date as on World Leaders */
-.note{margin:calc(1.25rem - var(--gap)) 0 var(--gap);padding:0}
+.note{margin:calc(1rem - var(--gap)) 0 var(--gap);padding:0}
 
 /* one album: the cover, its name and year, and the player */
-article{scroll-margin-top:3.75rem}
+article{scroll-margin-top:4rem}
 /* the same pen line between every two albums, and before the links */
-article+.rule{margin:3.75rem 0}
+article+.rule{margin:4rem 0}
 article img{aspect-ratio:1;border-radius:12px}
-.name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:1rem 0 .9rem}
+.name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:1rem 0}
 h2{min-width:0;font-size:1.5rem;font-weight:400;line-height:1.25;overflow-wrap:anywhere}
 .year{color:var(--text-muted)}
 @media(hover:hover){h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
@@ -63,7 +64,7 @@ h2{min-width:0;font-size:1.5rem;font-weight:400;line-height:1.25;overflow-wrap:a
 iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border:0;transform:scale(var(--s));transform-origin:0 0;color-scheme:light}
 /* where else to listen. each line is tall enough for a thumb */
 .links{padding-left:1.15em;line-height:1.65}
-.links li{padding:.45rem 0}
+.links li{padding:.5rem 0}
 .links a{padding:.7rem .5rem .7rem 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 
 .end{display:flex;justify-content:center;gap:0 2.25rem;margin-top:3.5rem}

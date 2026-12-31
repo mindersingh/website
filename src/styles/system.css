@@ -36,6 +36,14 @@
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --column: 724px; /* the widest a drawing gets */
     --words: 520px; /* the widest a line of words gets, and the pen line */
+    /* type: every size is the one before it times 4/3, counted from 18px. 43px, between the two titles, is left out */
+    --size-1: 0.6328rem; /* 10px: the signature */
+    --size-2: 0.8438rem; /* 13.5px: every small word */
+    --size-3: 1.125rem; /* 18px: text to read, the name in the bottom bar */
+    --size-4: 1.5rem; /* 24px: a name in a list, a heading */
+    --size-5: 2rem; /* 32px: the title on a phone */
+    --size-6: 3.5556rem; /* 57px: the title on anything wider */
+    --bar-tall: 3rem; /* whatever a finger hits: both bars, a caption, a row of the menu */
   }
   :root[data-theme='light'] {
     color-scheme: light;
@@ -56,8 +64,8 @@
   }
   body {
     font-family: var(--serif);
-    font-size: 18px;
-    line-height: 1.65;
+    font-size: var(--size-3);
+    line-height: 1.75rem;
     background: var(--bg);
     color: var(--text);
     -webkit-font-smoothing: antialiased;
@@ -88,16 +96,15 @@
     margin-bottom: 2rem;
     margin-bottom: calc(100lvh - 100svh + 2rem);
     display: grid;
-    grid-template-rows: minmax(3.5rem, 1.2fr) auto auto auto minmax(1.25rem, 1fr) auto minmax(1.25rem, 1fr);
+    grid-template-rows: minmax(3.5rem, 1.2fr) auto auto auto minmax(1rem, 1fr) auto minmax(1rem, 1fr);
     justify-items: center;
   }
   h1 {
-    --measure: min(100vw - 8rem, var(--words));
     grid-row: 2;
     width: min(100% - 5rem, var(--words));
-    font-size: max(1.875rem, var(--measure) * 0.104);
+    font-size: var(--size-6);
     font-weight: 400;
-    line-height: 0.7; /* the height of the capitals, so the space around them is true */
+    line-height: 2.5rem; /* the height of the capitals, so the space around them is true */
     white-space: nowrap;
   }
   .rule {
@@ -105,7 +112,7 @@
     grid-row: 3;
     width: min(100% - 5rem, var(--words));
     height: 10px;
-    margin: 1.125rem 0 0.875rem;
+    margin: 1rem 0 0.875rem;
     overflow: visible;
     fill: none;
     stroke: var(--text);
@@ -121,17 +128,17 @@
     max-width: calc(var(--words) + 5rem);
     padding: 0 2.5rem;
     color: var(--note);
-    font-size: 0.6875rem;
-    line-height: 1.2;
+    font-size: var(--size-2);
+    line-height: 1rem;
     text-align: left;
   }
   .note p + p {
-    margin-top: 0.75em;
+    margin-top: 0.5rem;
   }
   .note .signed {
     margin-top: 1rem;
-    font-size: 0.625rem;
-    line-height: 1.3;
+    font-size: var(--size-1);
+    line-height: 0.75rem;
   }
   /* medium: Georgia has only regular and bold, so a hairline stroke thickens the regular a little */
   .signed b {
@@ -145,7 +152,7 @@
   }
   .down svg {
     display: block;
-    width: 44px;
+    width: 48px;
     overflow: visible;
     fill: none;
     stroke: var(--text);
@@ -156,7 +163,7 @@
 
   /* ---------- one piece: a drawing, a thin line, its name ---------- */
   figure {
-    margin-top: 6.125rem; /* white space alone separates the pieces */
+    margin-top: 6rem; /* white space alone separates the pieces */
   }
   .intro + figure {
     margin-top: 0;
@@ -183,15 +190,15 @@
   figcaption {
     position: relative;
     min-width: 12rem;
-    height: 44px;
+    height: var(--bar-tall);
     margin-top: 0.5rem;
-    line-height: 44px;
+    line-height: var(--bar-tall);
     text-align: center;
   }
   figcaption a {
     display: inline-block;
     color: var(--note);
-    font-size: 0.8125rem;
+    font-size: var(--size-2);
     font-style: italic;
     white-space: nowrap;
   }
@@ -202,7 +209,7 @@
   }
   .end {
     margin-top: 5rem;
-    font-size: 0.9rem;
+    font-size: var(--size-2);
     text-align: center;
     color: var(--text-muted);
   }
@@ -211,8 +218,8 @@
      stuck to the bottom, the full width of the screen, solid white with black marks in either color scheme. its markup and
      script are in nine-letter-words.astro. a page with it keeps the copyright line and its own jumps clear of it: */
   html:has(.pager) {
-    --rights-below: 3.25rem;
-    scroll-padding-bottom: 3.25rem;
+    --rights-below: var(--bar-tall);
+    scroll-padding-bottom: var(--bar-tall);
   }
   .pager {
     position: fixed;
@@ -252,13 +259,13 @@
   .pager div {
     display: flex;
     justify-content: space-between;
-    height: 3.25rem;
+    height: var(--bar-tall);
     max-width: calc(var(--column) + 3rem);
     margin: 0 auto;
     padding: 0 0.5rem;
   }
   .pager button {
-    width: 3.25rem;
+    width: var(--bar-tall);
     padding: 0;
     border: 0;
     background: none;
@@ -289,7 +296,7 @@
     opacity: 1;
   }
   .pager .dice svg {
-    width: 33px;
+    width: 32px;
   }
   .dice path {
     stroke-width: 3;
@@ -310,19 +317,20 @@
     display: grid;
     justify-items: center;
     max-width: 100%;
-    line-height: 1.25;
+    line-height: 1rem;
   }
   .where b {
     max-width: 100%;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 1rem;
+    font-size: var(--size-3);
     font-weight: 400;
+    line-height: 1.5rem;
   }
   .where span {
     color: #6b6b6b;
-    font-size: 0.75rem;
+    font-size: var(--size-2);
   }
   .where i {
     font-style: normal;
@@ -341,7 +349,7 @@
      left edge, no wider than the pen line. the 9-Letter Words page has no text this long: these sizes are its body text and the
      World Leaders page's names */
   .reading main {
-    padding-top: calc(2.75rem + 4.5rem); /* the bar, and the air above the title */
+    padding-top: calc(var(--bar-tall) + 4.5rem); /* the bar, and the air above the title */
   }
   .reading .intro {
     display: block;
@@ -353,7 +361,7 @@
     margin-inline: auto;
   }
   .reading h1 {
-    line-height: 1.1;
+    line-height: 1.1; /* it may take two lines here */
     white-space: normal;
     text-wrap: balance;
   }
@@ -361,23 +369,24 @@
     padding: 0;
   }
   .text > * + * {
-    margin-top: 1.25rem;
+    margin-top: 1.5rem;
   }
   .text :is(h2, h3) {
     font-weight: 400;
-    line-height: 1.2;
+    line-height: 2rem;
   }
   .text h2 {
-    font-size: 1.5rem;
+    font-size: var(--size-4);
   }
   .text h3 {
-    font-size: 1.25rem;
+    font-size: var(--size-3);
+    font-style: italic;
   }
   .text > * + :is(h2, h3) {
-    margin-top: 2.75rem;
+    margin-top: 3rem;
   }
   .text :is(h2, h3) + * {
-    margin-top: 0.75rem;
+    margin-top: 0.5rem;
   }
   .text :is(p, li, h2, h3, small) a {
     text-decoration: underline;
@@ -388,13 +397,14 @@
     padding-left: 1.15em;
   }
   .text li + li {
-    margin-top: 0.35rem;
+    margin-top: 0.5rem;
   }
   .text small {
     display: block;
     color: var(--text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--size-2);
     font-style: italic;
+    line-height: 1rem;
   }
   .text blockquote {
     padding-left: 1.5rem;
@@ -402,14 +412,14 @@
   }
   .text code {
     font-family: var(--mono);
-    font-size: 0.8em;
+    font-size: 0.75em; /* 13.5px in text */
   }
   .text pre {
     padding: 1rem 0;
     border: solid var(--note);
     border-width: 1px 0;
     overflow-x: auto;
-    line-height: 1.5;
+    line-height: 1.25rem;
     /* the site builder colors code by itself: here it is one color, like everything else */
     background: none !important;
     color: inherit !important;
@@ -428,10 +438,11 @@
     list-style: none;
   }
   .text .list li + li {
-    margin-top: 2.75rem;
+    margin-top: 3rem;
   }
   .text .list :is(h2, h3) {
-    font-size: 1.5rem;
+    font-size: var(--size-4);
+    font-style: normal;
   }
   .text .list small {
     margin-top: 0.25rem;
@@ -468,19 +479,15 @@
   }
   @media (max-width: 600px) {
     h1 {
-      --measure: min(100vw - 7rem, var(--words));
+      font-size: var(--size-5);
+      line-height: 1.5rem;
     }
     main {
       padding-left: 1rem;
       padding-right: 1rem;
     }
     figure {
-      margin-top: 5.375rem;
-    }
-  }
-  @media (max-width: 480px) {
-    body {
-      font-size: 17px;
+      margin-top: 5.5rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {

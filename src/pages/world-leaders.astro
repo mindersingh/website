@@ -607,7 +607,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   /* the years, on a line of their own */
   .intro h1 span {
     display: block;
-    font-size: 0.6em;
+    font-size: 0.5625em; /* two steps down from the title: 18px on a phone, 32px on a computer */
+    line-height: 0.7;
     margin: 0.5em 0 0 -0.05em; /* the 2 has more air at its left than the W above it */
   }
   figcaption {
@@ -681,7 +682,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   /* each post fills the screen above the bar, so an arrow or a shuffle lands on one whole post */
   .leaders figure {
-    --bar: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+    --bar: calc(var(--bar-tall) + env(safe-area-inset-bottom, 0px));
     /* what the words take: the country, the lines and the arrow, the name or its photo, whichever is taller, and the story */
     --text: calc(var(--fixed) + 3.1rem + var(--rows, 1) * 0.875rem + var(--story, 200) * var(--char));
     --char: 0.2px;

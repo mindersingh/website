@@ -10,7 +10,7 @@ import { siteMenu } from '../menu';
 interface Props {
   /** The page's name. Up to 25 letters fit on the narrowest phone. */
   title: string;
-  /** For a page of text: the bar shows before any scrolling. Leave 2.75rem free for it at the top of the page. */
+  /** For a page of text: the bar shows before any scrolling. Leave 3rem free for it at the top of the page. */
   rest?: boolean;
 }
 const { title, rest = false } = Astro.props;
@@ -148,7 +148,7 @@ const up = word('↑');
 <style>
   /* white on black in either color scheme. the line at its foot sets it off from a dark page */
   .top {
-    --bar: calc(2.75rem + env(safe-area-inset-top));
+    --bar: calc(3rem + env(safe-area-inset-top));
     position: fixed;
     z-index: 2;
     top: 0;
@@ -211,7 +211,7 @@ const up = word('↑');
   .top button {
     display: flex;
     align-items: center;
-    height: 2.75rem;
+    height: 3rem;
     margin: 0;
     border: 0;
     background: none;
