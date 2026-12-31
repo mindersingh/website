@@ -34,9 +34,9 @@ h1,nav{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)
 #drawer a:focus-visible .u,#drawer a:active .u{visibility:visible}
 @media (hover:hover){#drawer a:hover .u{visibility:visible}}
 @media (min-width:700px){
-  #drawer ul{display:grid;grid-template:repeat(2,auto)/repeat(3,1fr);grid-auto-flow:column;gap:0 24px;padding:0 12px}
+  #drawer ul{display:grid;grid-template:repeat(3,auto)/repeat(3,1fr);grid-auto-flow:column;gap:0 24px;padding:0 12px}
   #drawer li,#drawer li+li{border:0;border-bottom:1px solid #fff}
-  #drawer li:nth-child(2n){border:0}
+  #drawer li:nth-child(3n){border:0}
   #drawer a{padding:0}
 }
 </style>
@@ -1018,6 +1018,7 @@ function focusLabel(){var s='> '+PAGES[focusP].t;letters(s,straight(s,LH,MENUW+8
 var ALL=[
   ['Home','/'],
   ['Monuments to Mediocrity','/monuments-to-mediocrity/'],
+  ['At the Wharf','/at-the-wharf/'],
   ['World Leaders','/world-leaders/'],
   ['9-Letter Words','/nine-letter-words'],
   ['Ocean archive','/ocean-archive/'],
