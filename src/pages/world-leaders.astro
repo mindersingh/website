@@ -1,11 +1,11 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import Rights from '../components/Rights.astro';
 import TopBar from '../components/TopBar.astro';
 import '../styles/global.css';
 import leaders from '../data/world-leaders.json';
 import places from '../data/world-places.json';
 import photos from '../data/leader-photos.json';
-import { SITE_TITLE } from '../consts';
 
 // Drawings live in public/world-leaders/720 and /1280, one file per portrait, in
 // two widths. Order, names and descriptions come from src/data/world-leaders.json,
@@ -192,9 +192,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     </nav>
     <svg class="shapes" aria-hidden="true"><path id="share" d="M12 15V3M8 7l4-4 4 4M7.5 10.5H5V21h14V10.5h-2.5" /><path id="chevron" d="M19 9l-7 7-7-7" /><path id="cross" d="M6 6l12 12M18 6L6 18" /></svg>
     <span class="copied" role="status"></span>
-    <footer class="site-footer">
-      <p class="copyright">© {new Date().getFullYear()} {SITE_TITLE}</p>
-    </footer>
+    <Rights />
     <script is:inline>
       {
         const sorted = [...document.querySelectorAll('.leaders figure')];
@@ -420,7 +418,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           run(drawer.querySelector('.cross'), { offset: 0, opacity: 0 }, { offset: 0.7, opacity: 0 }, { offset: 1, opacity: 1 });
           const after = [];
           for (let el = figure.nextElementSibling; el && after.length < 3; el = el.nextElementSibling) after.push(el);
-          if (after.length < 3) after.push(document.querySelector('.site-footer'));
+          if (after.length < 3) after.push(document.querySelector('.rights'));
           for (const el of after.filter(Boolean)) {
             run(el, { offset: 0, translate: `0 ${-grown}px` }, { offset: 1, translate: '0 0' });
           }
@@ -621,14 +619,10 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   .leaders {
     max-width: calc(724px + 3rem);
   }
-  .site-footer {
-    width: min(90vw, 520px);
-    padding-inline: 0;
-  }
   .leaders {
     width: 100%;
     margin: 0 auto;
-    padding: 0 1.5rem 4rem;
+    padding: 0 1.5rem 2rem;
     flex: 1 0 auto;
   }
   /* the title page: one full screen, with nothing of the first drawing showing at the foot */
@@ -746,8 +740,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   .drawn,
   .sources,
   .pager,
-  .end,
-  .site-footer {
+  .end {
     font-family: Georgia, 'Gelasio', 'Times New Roman', serif;
   }
   figcaption {
@@ -1134,11 +1127,9 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   .sources p + p {
     margin-top: 0.75em;
   }
-  .site-footer {
-    border-top: 0;
-    padding-top: 0;
-    padding-bottom: 6rem;
-    justify-content: flex-start;
+  /* the copyright line stays clear of the bar below */
+  :global(html) {
+    --rights-below: 3.25rem;
   }
   /* stuck to the bottom, the full width of the screen: black on white in either color scheme */
   .pager {
