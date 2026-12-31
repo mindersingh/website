@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>check</title>
+<style>body{margin:0;background:#888;font:12px monospace}#f{display:flex;gap:16px;padding:16px}iframe{border:0;background:#fff;flex:none}pre{margin:0 16px}</style>
+<div id="f"></div><pre id="o">…</pre>
+<script>
+// #page|w|h|act,page|w|h|act   act: top, bar, menu, foot, piece, test
+const out=document.getElementById('o'),sleep=ms=>new Promise(r=>setTimeout(r,ms));out.textContent='';
+const say=t=>out.textContent+=t+'\n';
+async function act(f,a){
+  const w=f.contentWindow,d=w.document;await sleep(300);
+  const go=async y=>{w.scrollTo({top:y,behavior:'instant'});await sleep(120)};
+  const up=async()=>{await go(w.innerHeight*1.6);await go(w.innerHeight*1.6-60);await sleep(2200)};
+  const top=d.querySelector('.top'),b=top?.querySelector('button');
+  if(a==='bar')await up();
+  if(a==='menu'){if(!top.classList.contains('rest'))await up();b.click();await sleep(600)}
+  if(a==='foot')await go(1e7);
+  if(a==='piece'){await go(d.querySelector('figure').offsetTop-20)}
+  if(a==='test'){
+    const ok=(c,t)=>say((c?'ok   ':'FAIL ')+f.dataset.p+' '+w.innerWidth+' '+t),open=()=>top.classList.contains('open'),state=()=>top.className.replace(/ ?astro-\S+/g,'');
+    await go(0);if(!top.classList.contains('rest')){ok(!/on|leave/.test(state()),'hidden at the start: '+state());await go(900);await go(840)}
+    ok(/ on/.test(state()),'bar in: '+state());
+    const box=e=>e.getBoundingClientRect();ok(box(b).right===d.documentElement.clientWidth&&box(b).height===44,'button reaches the edge '+box(b).width);
+    ok(box(top.querySelector('.name')).right<box(top.querySelector('.here')).left,'name and title apart by '+(box(top.querySelector('.here')).left-box(top.querySelector('.name svg')).right));
+    ok(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'no sideways scroll');
+    b.click();await sleep(500);ok(open()&&b.getAttribute('aria-expanded')==='true','opens');
+    const dr=top.querySelector('.drawer');ok(Math.round(box(dr).top)===44,'drawer under the bar at '+box(dr).top+' to '+box(dr).bottom+' of '+w.innerHeight);
+    const links=[...dr.querySelectorAll('a')];ok(links.length>=7,'links: '+links.map(l=>l.getAttribute('href')).join(' '));
+    say('     here: '+dr.querySelector('[aria-current]')?.ariaLabel);
+    const wh=new w.WheelEvent('wheel',{deltaY:200,bubbles:true,cancelable:true});top.querySelector('.behind').dispatchEvent(wh);ok(wh.defaultPrevented,'wheel on the page is held');
+    const wh2=new w.WheelEvent('wheel',{deltaY:200,bubbles:true,cancelable:true});links[0].dispatchEvent(wh2);ok(wh2.defaultPrevented===(dr.scrollHeight<=dr.clientHeight+1),'wheel on the list: '+(wh2.defaultPrevented?'held':'scrolls it'));
+    ok(d.elementFromPoint(w.innerWidth/2,Math.min(box(dr).bottom+20,w.innerHeight-10))?.className.includes('behind')||box(dr).bottom>w.innerHeight-20,'the page is covered');
+    const key=k=>{const e=new w.KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true});(d.activeElement||d.body).dispatchEvent(e);return e};
+    f.focus();w.focus();key('ArrowDown');ok(d.activeElement===links[0],'arrow down to the first');key('ArrowUp');ok(d.activeElement===links.at(-1),'arrow up to the last');key('Home');ok(d.activeElement===links[0],'Home');
+    key('Escape');ok(!open()&&d.activeElement===b,'Escape closes, back on MENU');await sleep(500);ok(w.getComputedStyle(dr).visibility==='hidden','drawer gone');
+    b.click();await sleep(60);b.click();ok(!open(),'pressed twice');b.click();await sleep(480);top.querySelector('.behind').click();ok(!open(),'a tap on the page closes');
+    b.click();await sleep(480);
+    const T=(y,t)=>{const p=new w.Touch({identifier:1,target:links[3],clientX:50,clientY:y});return links[3].dispatchEvent(new w.TouchEvent(t,{touches:t==='touchend'?[]:[p],changedTouches:[p],bubbles:true,cancelable:true}))};
+    try{T(200,'touchstart');const held=!T(180,'touchmove');ok(held&&open(),'a small move is held');T(120,'touchmove');ok(!open(),'a swipe up closes')}catch(e){say('     no touch here: '+e.message);top.querySelector('.behind').click()}
+    await sleep(450);b.click();await sleep(480);const cur=dr.querySelector('[aria-current]');if(cur){const at=w.location.href;cur.click();await sleep(200);ok(!open()&&w.location.href===at,'the page you are on: closes')}else top.querySelector('.behind').click();
+    b.click();await sleep(480);w.dispatchEvent(new w.Event('topbar:jump'));ok(!open(),'a jump closes it');await sleep(1200);
+    const y=w.scrollY;await go(y+400);ok(!/ on/.test(state()),'bar leaves on the way down: '+state());await go(y+300);ok(/ on/.test(state()),'and comes back');
+  }
+}
+addEventListener('load',async()=>{
+  const list=decodeURIComponent(location.hash.slice(1)).split(',').map(s=>s.split('|'));
+  await Promise.all(list.map(([p,W,H,a])=>new Promise(r=>{const f=document.createElement('iframe');f.width=W;f.height=H;f.dataset.p=p;f.src=p;f.onload=()=>act(f,a).catch(e=>say('ERR '+p+' '+e.message)).then(r);document.getElementById('f').append(f)})));
+  say('done');
+});
+addEventListener('hashchange',()=>location.reload());
+</script>
