@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MINDER SINGH / Creative Design</title>
+<!-- the name a shared link shows. on the page itself the bar says only MINDER SINGH -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.mindersingh.com/">
+<meta property="og:site_name" content="Minder Singh">
+<meta property="og:title" content="MINDER SINGH / Creative Design">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="MINDER SINGH / Creative Design">
+<meta name="apple-mobile-web-app-title" content="Minder Singh">
 <meta name="claude:search" content="An endlessly zoomable fractal dashboard drawn in hairline 1px white strokes on pure black, in the style of classic vector arcade games like Asteroids. Every instrument on its Swiss grid (helices, wireframe globes, charts, donuts, radar, spectrograms, treemaps and more) opens into a whole new grid of instruments as you zoom in, and every grid turns out to be one instrument inside a larger grid as you zoom out, forever. Even the lettering is a 1px stroke font. Scroll, arrow keys and drag pan in any direction; pinch, ctrl-scroll or plus and minus zoom; click to pause the endless slow zoom and click again to resume it in the other direction, R to reseed. The navigation is woven into the drawing: underlined words in the panel headings are links to other pages.">
 <style>
 :root{color-scheme:dark;--bg:#000;--ink:#fff}
@@ -1371,9 +1379,9 @@ function frame(now){
   followWords(dt);
   g.globalAlpha=1; FA=1; g.strokeStyle=WH; g.fillStyle=WH; g.lineWidth=1;
 
-  // the bar at the top: the page's name, and MENU
+  // the bar at the top: whose site this is, and MENU
   g.fillStyle='#000'; g.fillRect(0,0,W,BAR); g.beginPath(); ln(0,BAR-0.5,W,BAR-0.5); g.stroke();
-  vtext('MINDER SINGH / CREATIVE DESIGN',12,9.5,7);
+  vtext('MINDER SINGH',12,9.5,7);
 
   // status bar
   g.fillStyle='#000'; g.fillRect(0,H-26,W,26); g.fillStyle=WH;
