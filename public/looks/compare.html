@@ -4,4 +4,4 @@ div{width:312px}p{height:30px;line-height:30px}section{width:312px;height:950px;
 <div><p>1. Color from the covers</p><section><iframe src="/music-1/"></iframe></section></div>
 <div><p>2. Edge to edge</p><section><iframe src="/music-2/"></iframe></section></div>
 <div><p>3. Wall of covers</p><section><iframe src="/music-3/"></iframe></section></div>
-<script>const q=new URLSearchParams(location.search);const y=+q.get('y')||0;document.querySelectorAll('iframe').forEach((f,i)=>f.onload=()=>f.contentWindow.scrollTo(0,q.get('y'+(i+1))??y))</script>
+<script>const q=new URLSearchParams(location.search);const y=+q.get('y')||0;document.querySelectorAll('iframe').forEach((f,i)=>f.onload=()=>{const d=f.contentDocument;d.documentElement.style.scrollbarWidth='none';const at=q.get('at');if(at&&!(i==2&&q.has('wall')))d.getElementById(at).scrollIntoView();f.contentWindow.scrollBy(0,+q.get('by')||0)})</script>

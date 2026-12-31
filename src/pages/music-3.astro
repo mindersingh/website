@@ -23,9 +23,9 @@ const links = [
   ['Qobuz', 'https://www.qobuz.com/us-en/interpreter/minder-singh/5594456'],
 ];
 
-// the wall has no holes: 4 across and 5 down on a phone, with two covers twice the size, 8 across and 4 down on a computer, with six
+// the wall has no holes: 4 across and 5 down on a phone, with these two covers twice the size. on a computer each has its place
 const big = ['brown-noise', 'noise-for-the-ride'];
-const wide = [...big, 'binser-vol-3', 'yo', 'temporary', 'demons'];
+const place: Record<string, string> = { 'brown-noise': 'bn', 'binser-vol-5': 'v5', 'binser-vol-4': 'v4', 'binser-vol-3': 'v3', 'binser-vol-2': 'v2', 'binser-vol-1': 'v1', yo: 'yo', 'noise-for-the-ride': 'no', 'new-tracks-static': 'nt', plex: 'pl', squaresville: 'sq', 'collabos-remixes': 'co', temporary: 'te', demons: 'de' };
 ---
 
 <Page title="Music" description="A test look for the Music page.">
@@ -69,7 +69,9 @@ article+.rule{margin:1rem 0 1rem}
 @media(hover:hover){.wall:hover a:not(:hover) img{filter:brightness(.45)}}
 @media(min-width:900px){
   .wall{grid-template-columns:repeat(8,1fr)}
-  .wall .wide{grid-area:span 2/span 2}
+  /* 8 across, 4 down: six covers twice the size of the rest */
+  .wall{grid-template-areas:'bn bn v5 v3 v3 v4 no no' 'bn bn v2 v3 v3 v1 no no' 'nt yo yo de de pl te te' 'sq yo yo de de co te te'}
+  .wall a,.wall .big{grid-area:var(--a)}
   .opening{padding:5rem 0 .75rem}
   article{display:grid;grid-template-columns:minmax(0,560fr) minmax(0,500fr);gap:0 60px;padding:4rem 0}
   article img{grid-row:1/3}
@@ -88,7 +90,7 @@ article+.rule{margin:1rem 0 1rem}
   </div></div></div>
   <nav class="wall" id="covers" aria-label="Albums">
     {albums.map((a) => (
-      <a href={`#${a.id}`} class:list={{ big: big.includes(a.id), wide: wide.includes(a.id) }}>
+      <a href={`#${a.id}`} class:list={{ big: big.includes(a.id) }} style={`--a:${place[a.id]}`}>
         <img src={`/music/art/${a.id}.webp`} width={a.spotify ? 640 : 500} height={a.spotify ? 640 : 500} alt={a.name} decoding="async" />
       </a>
     ))}
