@@ -1,0 +1,109 @@
+---
+import Page from '../layouts/Page.astro';
+import PenLine from '../components/PenLine.astro';
+import pages from '../data/nobody-two-times-rodrigo.json';
+
+// Nobody Two-Times Rodrigo, a comic book, as one long page: covers, black sheets and 28 story pages, without their page numbers.
+// The pictures in public/nobody-two-times-rodrigo come from the print PDF of June 2021. The gutters between the pages and the white at
+// the sides are in the pictures, so one touches the next. 01.webp is the full size of the art, 01-1200.webp is 1200 px wide.
+// title.webp is the book's drawn title in black and white, without its shadows.
+// 01-soft.webp is a small, soft copy. All of them load at once and lie under the pictures, so a picture sharpens in place and never pops in.
+const art = (file: string) => `/nobody-two-times-rodrigo/${file}.webp`;
+---
+
+<Page
+  title="Nobody Two-Times Rodrigo"
+  description="Nobody Two-Times Rodrigo, a comic book written and drawn by Minder Singh."
+  image={{
+    url: 'https://www.mindersingh.com/nobody-two-times-rodrigo/share.jpg',
+    alt: 'The cover: the title in yellow letters over snowy purple woods, with three cars on a road',
+  }}
+>
+  <style is:inline slot="head">
+/* what this page has beside the design system (src/styles/system.css) */
+/* the title is the one drawn for the book, in black and white, without its shadows. it stands in the middle, over the pen line */
+h1{font-size:1rem;line-height:0}
+/* the title, the pen line and the note are one column, as wide as the title's drawing. (the line is drawn a hair inside its box, hence the sum) */
+.intro{--title:clamp(9.775rem,43.7vw,12.65rem)}
+h1,h1 img,.note{width:var(--title)}
+.rule{width:calc(var(--title)*300/297 - 1.5px)}
+.note{padding:0}
+/* on black it is white lines on black */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1 img{filter:invert(1)}}
+:root[data-theme=dark] h1 img{filter:invert(1)}
+
+/* one long page: every picture is as wide as the window and touches the next */
+main{max-width:none;padding:0 0 2rem}
+figure{max-width:2400px;margin:0 auto}
+/* a hair of overlap, so no line shows between two sheets when a height is not a whole number of pixels */
+.sheet+.sheet{margin-top:-1px}
+/* a picture sharpens over its soft copy (at once it is a speck from the page itself, then NN-soft.webp) */
+figure{background:#fff 0 0/100% 100% no-repeat}
+figure img{transition:opacity .5s}
+figure img.wait{opacity:0}
+@media(prefers-reduced-motion:reduce){figure img{transition:none}}
+  </style>
+  <!-- as TitlePage.astro, but with a drawing for a title -->
+  <div class="intro" id="top">
+    <h1><img src={art('title')} width="640" height="733" alt="Nobody Two-Times Rodrigo" /></h1>
+    <PenLine />
+    <div class="note">
+      <p><i>Nobody Two-Times Rodrigo</i> started as a screenplay I wanted to shoot with friends. I’d written the whole thing around a hallucination sequence, mostly because I wanted to try doing the special effects. When I worked out that it would cost well over $20,000 to make, I put it in a drawer. I was&nbsp;broke.</p>
+      <p>Years later, I pulled it out and decided to turn it into a comic book. I expanded the story and changed quite a bit along the way. Drawing it took many years, but at least I could afford the&nbsp;paper.</p>
+      <p class="signed"><b>— Minder Singh</b><br />Brooklyn, New York<br />December 2026</p>
+    </div>
+    <a class="down" href="#page-1" aria-label="Scroll down to the comic"><svg viewBox="0 0 48 76" aria-hidden="true"><path d="M25.5 3.5C23.2 14 26.6 24.5 24.6 36.5C23.3 45 25 57 23.9 71" /><path d="M6.5 51.5C12.8 56.6 18.6 63.4 23.6 72.3C28.4 63.2 34.6 55.4 42.3 49.2" /></svg></a>
+  </div>
+  {
+    pages.map((p, i) => (
+      <figure
+        id={p.id}
+        class:list={{ sheet: p.sheet }}
+        style={`background-image:url(${art(`${p.file}-soft`)}),url(${p.speck})`}
+      >
+        <img
+          src={art(`${p.file}-1200`)}
+          srcset={`${art(`${p.file}-1200`)} 1200w, ${art(p.file)} ${p.width}w`}
+          sizes="(min-width: 2400px) 2400px, 100vw"
+          width={p.width}
+          height={p.height}
+          alt={p.alt}
+          loading={i ? 'lazy' : 'eager'}
+        />
+      </figure>
+    ))
+  }
+  <script is:inline>
+    {
+      const images = [...document.querySelectorAll('figure img')];
+      // hidden until all of it is there: its soft copy shows meanwhile
+      for (const img of images) {
+        if (img.complete && img.naturalWidth) continue;
+        img.classList.add('wait');
+        img.addEventListener('load', () => {
+          const show = () => img.classList.remove('wait');
+          img.decode().then(show, show);
+        }, { once: true });
+      }
+      // the next few screens load ahead of the reader, further than a browser does by itself
+      let queued = false;
+      const ahead = () => {
+        queued = false;
+        for (const img of images) {
+          if (img.loading !== 'lazy') continue;
+          const { top, bottom } = img.getBoundingClientRect();
+          if (top < innerHeight * 6 && bottom > -innerHeight * 2) img.loading = 'eager';
+        }
+      };
+      const onMove = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(ahead);
+      };
+      ahead();
+      addEventListener('scroll', onMove, { passive: true });
+      addEventListener('resize', onMove);
+    }
+  </script>
+  <p class="end"><a href="#top">Back to the top</a></p>
+</Page>
