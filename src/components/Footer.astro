@@ -1,10 +1,9 @@
 ---
-import { SITE_TITLE, SOCIAL_LINKS } from '../consts';
-
-const year = new Date().getFullYear();
+import { SOCIAL_LINKS } from '../consts';
+import Rights from './Rights.astro';
 ---
 
-<footer class="site-footer">
+<div class="site-footer">
   <div class="social">
     {
       SOCIAL_LINKS.map((link) => (
@@ -14,5 +13,11 @@ const year = new Date().getFullYear();
       ))
     }
   </div>
-  <p class="copyright">© {year} {SITE_TITLE}</p>
-</footer>
+</div>
+<Rights />
+
+<style>
+  .site-footer {
+    padding-bottom: 2rem;
+  }
+</style>
