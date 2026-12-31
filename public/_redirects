@@ -11,3 +11,24 @@
 /monuments/  /monuments-to-mediocrity/  302
 /monuments2  /monuments-to-mediocrity/  302
 /monuments2/*  /monuments-to-mediocrity/:splat  302
+
+# Retired pictures: Cloudflare can keep serving a deleted file for a while, so these
+# addresses go to the comics page instead.
+/monuments/strips/023.jpg  /monuments-to-mediocrity/  302
+/monuments/strips/032.jpg  /monuments-to-mediocrity/  302
+/monuments/strips/139.jpg  /monuments-to-mediocrity/  302
+/monuments/strips/148.jpg  /monuments-to-mediocrity/  302
+/monuments/strips/199.jpg  /monuments-to-mediocrity/  302
+/monuments/strips/207.jpg  /monuments-to-mediocrity/  302
+/monuments/strips/255.jpg  /monuments-to-mediocrity/  302
+/monuments/phone/023.webp  /monuments-to-mediocrity/  302
+/monuments/phone/032.webp  /monuments-to-mediocrity/  302
+/monuments/phone/139.webp  /monuments-to-mediocrity/  302
+/monuments/phone/148.webp  /monuments-to-mediocrity/  302
+/monuments/phone/199.webp  /monuments-to-mediocrity/  302
+/monuments-to-mediocrity/print/254.png  /monuments-to-mediocrity/  302
+/monuments-to-mediocrity/page/254.webp  /monuments-to-mediocrity/  302
+/monuments-to-mediocrity/print/255.png  /monuments-to-mediocrity/  302
+/monuments-to-mediocrity/page/255.webp  /monuments-to-mediocrity/  302
+/monuments-to-mediocrity/print/256.png  /monuments-to-mediocrity/  302
+/monuments-to-mediocrity/page/256.webp  /monuments-to-mediocrity/  302
