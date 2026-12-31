@@ -9,6 +9,8 @@ const APART = ['ocean-archive'];
 // where the line under the title needs no signature: a blog post has only its date there, and Projects and Blog, two pages outside the
 // menu, aren't signed yet. a new page never goes here
 const UNSIGNED = /^(projects|blog)(\/|$)/;
+// December 31, 2026, or 31 December 2026
+const DAY = /\b\d{1,2}(st|nd|rd|th)?,?\s+(\d{4}|[A-Z][a-z]+\.?,?\s+\d{4})\b/;
 
 /** @returns {import('astro').AstroIntegration} */
 export const designSystem = () => ({
@@ -28,6 +30,9 @@ export const designSystem = () => ({
           /<div class="note[ "]/.test(html) && !/<p class="signed[ "]/.test(html) && !UNSIGNED.test(page) && 'signature under its note (<p class="signed">)',
         ].filter(Boolean);
         if (missing.length) wrong.push(`/${page} has no ${missing.join(' and no ')}`);
+        // the date in a signature is a month and a year, like December 2026
+        const signature = html.match(/<p class="signed[ "][\s\S]*?<\/p>/)?.[0] ?? '';
+        if (DAY.test(signature)) wrong.push(`/${page} has a day in its signature, which is signed with just the month and year`);
       }
       if (wrong.length) throw new Error(`${wrong.join('; ')}. Start the page from src/layouts/Page.astro: see DESIGN.md.`);
       logger.info(`${pages.length} pages follow DESIGN.md`);
