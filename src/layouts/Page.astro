@@ -1,0 +1,36 @@
+---
+// Every page starts here. It brings the design system (src/styles/system.css, explained in DESIGN.md), the bar and menu at the
+// top, and the copyright line at the foot. What goes inside: a <TitlePage>, then the page.
+import BaseHead from '../components/BaseHead.astro';
+import TopBar from '../components/TopBar.astro';
+import Rights from '../components/Rights.astro';
+import '../styles/system.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Share image (1200x630): an absolute URL and what it shows. */
+  image?: { url: string; alt: string };
+  /** The name in the bar, when it isn't the title. Up to 27 letters. */
+  bar?: string;
+  /** A page of text: the title keeps to the top, and the bar shows from the start. */
+  reading?: boolean;
+}
+const { title, description, image, bar = title, reading = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={title} description={description} image={image} />
+    <slot name="head" />
+  </head>
+  <body class:list={{ reading }}>
+    <TopBar title={bar} rest={reading} />
+    <main>
+      <slot />
+    </main>
+    <slot name="foot" />
+    <Rights />
+  </body>
+</html>

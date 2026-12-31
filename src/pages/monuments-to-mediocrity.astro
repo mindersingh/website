@@ -327,11 +327,26 @@ const EAGER = 2;
   .note p + p {
     margin-top: 0.75em;
   }
+  /* Georgia isn't on Android: Gelasio has the same widths, and loads only where Georgia is missing */
+  @font-face {
+    font-family: 'Gelasio';
+    src: url('/world-leaders/gelasio.woff2') format('woff2');
+    font-display: swap;
+    ascent-override: 91.7%;
+    descent-override: 21.9%;
+    line-gap-override: 0%;
+  }
   .note,
   figcaption,
   .pager,
   .end {
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: Georgia, 'Gelasio', 'Times New Roman', serif;
+  }
+  /* pure white, as on the other pages */
+  @media (prefers-color-scheme: light) {
+    :global(body) {
+      background: #fff;
+    }
   }
   figcaption a {
     color: var(--text-muted);

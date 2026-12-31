@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { designSystem } from './design-check.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -8,5 +9,5 @@ export default defineConfig({
   site: 'https://mindersingh.com',
   // The homepage is a static file (public/index.html), not an Astro route,
   // so the sitemap integration can't see it — list it by hand.
-  integrations: [sitemap({ customPages: ['https://mindersingh.com/'] })],
+  integrations: [sitemap({ customPages: ['https://mindersingh.com/'] }), designSystem()],
 });

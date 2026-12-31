@@ -34,40 +34,23 @@ const PROJECTS = [
 <BaseLayout
   title="Projects"
   description="A selection of things Minder Singh has built."
+  note="A selection of things I've built and worked on."
 >
-  <div class="page-title">
-    <h1>Projects</h1>
-    <p>A selection of things I've built and worked on.</p>
-  </div>
-
-  <ul class="project-list">
+  <ul class="list" role="list">
     {
       PROJECTS.map((project) => (
-        <li class="project">
-          <div class="project-head">
-            <h3>
-              {project.href ? (
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {project.title}
-                </a>
-              ) : (
-                project.title
-              )}
-            </h3>
-            <span class="project-year">{project.year}</span>
-          </div>
+        <li>
+          <h2>
+            {project.href ? (
+              <a href={project.href} target="_blank" rel="noopener noreferrer">
+                {project.title}
+              </a>
+            ) : (
+              project.title
+            )}
+          </h2>
+          <small>{[project.year, ...(project.tags ?? [])].join(', ')}</small>
           <p>{project.description}</p>
-          {project.tags && project.tags.length > 0 && (
-            <div class="project-tags">
-              {project.tags.map((tag) => (
-                <span class="tag">{tag}</span>
-              ))}
-            </div>
-          )}
         </li>
       ))
     }

@@ -10,6 +10,12 @@ My personal site — portfolio, projects, and blog. Built with [Astro](https://a
 
 ---
 
+## The look of the site
+
+[DESIGN.md](DESIGN.md) is the design system: the type, sizes, spacing, bar and menu that every page uses, taken from the 9-Letter Words page. Read it before making or changing a page. A new page starts from `src/layouts/Page.astro`.
+
+---
+
 ## First-time setup on your Mac
 
 This folder was scaffolded in a Linux sandbox, so a `node_modules/` and `dist/` folder may already be here with the wrong (Linux) binaries. Delete them and install fresh:
@@ -40,9 +46,11 @@ Useful commands:
 
 ## Editing the site
 
-**Site name, description, nav, and social links** live in `src/consts.ts`. Start there — update the GitHub / X / LinkedIn URLs (they're placeholders) or delete any you don't use.
+**The menu** is one list, `ALL` in `public/index.html`, the homepage. Every other page's menu is made from it.
 
-**Home page** → `src/pages/index.astro`. Edit the hero heading and intro text.
+**Site name, description, and social links** live in `src/consts.ts`. Start there — update the GitHub / X / LinkedIn URLs (they're placeholders) or delete any you don't use.
+
+**Home page** → `public/index.html`.
 
 **About page** → `src/pages/about.astro`. Replace the placeholder bio.
 
@@ -67,7 +75,7 @@ Write your post here in **Markdown**. Headings, lists, links, images,
 `inline code`, and code blocks all work out of the box.
 ```
 
-That's it — no other file to touch. The post automatically appears on the blog index, the home page's "Recent writing" section, and the RSS feed.
+That's it — no other file to touch. The post automatically appears on the blog index and the RSS feed.
 
 ---
 
@@ -77,20 +85,19 @@ That's it — no other file to touch. The post automatically appears on the blog
 mindersingh.com/
 ├── astro.config.mjs        # Astro config (your site URL lives here)
 ├── src/
-│   ├── consts.ts           # Site title, description, nav + social links
+│   ├── consts.ts           # Site title, description, social links
 │   ├── content.config.ts   # Blog collection schema
 │   ├── content/blog/       # ← Your blog posts (Markdown)
-│   ├── components/          # Header, Footer, BaseHead, FormattedDate
-│   ├── layouts/             # BaseLayout + BlogPost
+│   ├── components/          # TopBar (bar + menu), TitlePage, PenLine, Rights, BaseHead
+│   ├── layouts/             # Page (every page), BaseLayout (pages of text), BlogPost
 │   ├── pages/               # Each file = a route
-│   │   ├── index.astro         → /
 │   │   ├── about.astro         → /about
 │   │   ├── projects.astro      → /projects
 │   │   ├── blog/index.astro    → /blog
 │   │   ├── blog/[...slug].astro → /blog/<post>
 │   │   └── rss.xml.js          → /rss.xml
-│   └── styles/global.css   # All styling (light + dark theme)
-└── public/                 # Static files served as-is (favicon, robots.txt)
+│   └── styles/system.css   # The design system (DESIGN.md)
+└── public/                 # Static files served as-is, and index.html, the homepage
 ```
 
 ---
@@ -140,4 +147,4 @@ The smoothest path is to manage the domain's DNS on Cloudflare:
 ## Notes
 
 - The production URL is set in `astro.config.mjs` (`site: 'https://mindersingh.com'`). It's already correct — it powers canonical links, the sitemap, and RSS.
-- Light and dark themes are automatic based on the visitor's system preference. Tweak the colors at the top of `src/styles/global.css`.
+- Light and dark themes are automatic based on the visitor's system preference. The colors are at the top of `src/styles/system.css`.

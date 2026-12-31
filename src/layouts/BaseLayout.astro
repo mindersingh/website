@@ -1,27 +1,37 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import '../styles/global.css';
+// A page of text: the title, a pen line and a few words at the top, then what goes inside, on one left edge.
+import Page from './Page.astro';
+import TitlePage from '../components/TitlePage.astro';
+import { SOCIAL_LINKS } from '../consts';
 
 interface Props {
-  title?: string;
+  title: string;
   description?: string;
+  /** The words under the title. */
+  note?: string;
+  /** The name in the bar, when it isn't the title. */
+  bar?: string;
 }
-
-const { title, description } = Astro.props;
+const { title, description, note, bar } = Astro.props;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead title={title} description={description} />
-  </head>
-  <body>
-    <Header />
-    <main class="content">
-      <slot />
-    </main>
-    <Footer />
-  </body>
-</html>
+<Page title={title} description={description} bar={bar} reading>
+  {note ? <TitlePage title={title}><p>{note}</p></TitlePage> : <TitlePage title={title} />}
+  <div class="text">
+    <slot />
+  </div>
+  <p class="end social">
+    {SOCIAL_LINKS.map((link) => <a href={link.href} rel="me">{link.label}</a>)}
+  </p>
+</Page>
+
+<style>
+  .social {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+  .social a:hover {
+    color: var(--text);
+  }
+</style>

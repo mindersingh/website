@@ -1,0 +1,491 @@
+/* =========================================================
+   The design system of mindersingh.com, as measured on the 9-Letter Words page.
+   What each piece is for is in DESIGN.md, at the top of the repository.
+
+   A page starts from src/layouts/Page.astro, which brings this file in. It all sits in a layer, so anything a page
+   writes for itself wins over it, however short its selector.
+   ========================================================= */
+@layer system {
+  /* Georgia isn't on Android: Gelasio has the same widths, and loads only where Georgia is missing */
+  @font-face {
+    font-family: Gelasio;
+    src: url('/world-leaders/gelasio.woff2') format('woff2');
+    font-display: swap;
+    ascent-override: 91.7%;
+    descent-override: 21.9%;
+    line-gap-override: 0%;
+  }
+  @font-face {
+    font-family: Gelasio;
+    src: url('/world-leaders/gelasio-italic.woff2') format('woff2');
+    font-style: italic;
+    font-display: swap;
+    ascent-override: 91.7%;
+    descent-override: 21.9%;
+    line-gap-override: 0%;
+  }
+
+  /* ---------- colors and widths ---------- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fff, #131316); /* the ground: pure white, so the paper of a drawing never shows an edge */
+    --text: light-dark(#1a1a1a, #ececec); /* titles, pen lines, text to read */
+    --note: light-dark(#000, #fff); /* small words: the note, captions, the thin line */
+    --text-muted: light-dark(#6b6b6b, #9a9aa2); /* what can be passed over: dates, sizes, back to the top */
+    --serif: Georgia, Gelasio, 'Times New Roman', serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --column: 724px; /* the widest a drawing gets */
+    --words: 520px; /* the widest a line of words gets, and the pen line */
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  /* ---------- the page ---------- */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.65;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  img,
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  main {
+    width: 100%;
+    max-width: calc(var(--column) + 3rem);
+    margin: 0 auto;
+    padding: 0 1.5rem 2rem;
+  }
+
+  /* ---------- the title page (TitlePage.astro) ----------
+     one full screen. title in row 2, pen line in 3, words in 4, and the arrow in 6, in the middle of the space under the words */
+  .intro {
+    min-height: 100vh;
+    min-height: 100svh;
+    margin-bottom: 2rem;
+    margin-bottom: calc(100lvh - 100svh + 2rem);
+    display: grid;
+    grid-template-rows: minmax(3.5rem, 1.2fr) auto auto auto minmax(1.25rem, 1fr) auto minmax(1.25rem, 1fr);
+    justify-items: center;
+  }
+  h1 {
+    --measure: min(100vw - 8rem, var(--words));
+    grid-row: 2;
+    width: min(100% - 5rem, var(--words));
+    font-size: max(1.875rem, var(--measure) * 0.104);
+    font-weight: 400;
+    line-height: 0.7; /* the height of the capitals, so the space around them is true */
+    white-space: nowrap;
+  }
+  .rule {
+    display: block;
+    grid-row: 3;
+    width: min(100% - 5rem, var(--words));
+    height: 10px;
+    margin: 1.125rem 0 0.875rem;
+    overflow: visible;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .rule path {
+    vector-effect: non-scaling-stroke;
+  }
+  .note {
+    grid-row: 4;
+    width: 100%;
+    max-width: calc(var(--words) + 5rem);
+    padding: 0 2.5rem;
+    color: var(--note);
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    text-align: left;
+  }
+  .note p + p {
+    margin-top: 0.75em;
+  }
+  .note .signed {
+    margin-top: 1rem;
+    font-size: 0.625rem;
+    line-height: 1.3;
+  }
+  /* medium: Georgia has only regular and bold, so a hairline stroke thickens the regular a little */
+  .signed b {
+    font-weight: 500;
+    -webkit-text-stroke: 0.2px currentColor;
+  }
+  .down {
+    grid-row: 6;
+    margin: -0.5rem 0;
+    padding: 0.5rem 1.5rem;
+  }
+  .down svg {
+    display: block;
+    width: 44px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- one piece: a drawing, a thin line, its name ---------- */
+  figure {
+    margin-top: 6.125rem; /* white space alone separates the pieces */
+  }
+  .intro + figure {
+    margin-top: 0;
+  }
+  /* the thinnest line the screen can draw, 66% as wide as the piece */
+  hr {
+    position: relative;
+    width: 66%;
+    height: 0;
+    margin: 0.75rem auto 0;
+    border: 0;
+    border-top: 1px solid var(--note);
+  }
+  @media (min-resolution: 1.5dppx) {
+    hr {
+      border-top-width: 0.5px;
+    }
+  }
+  @media (min-resolution: 2.5dppx) {
+    hr {
+      border-top-width: 0.34px;
+    }
+  }
+  figcaption {
+    position: relative;
+    min-width: 12rem;
+    height: 44px;
+    margin-top: 0.5rem;
+    line-height: 44px;
+    text-align: center;
+  }
+  figcaption a {
+    display: inline-block;
+    color: var(--note);
+    font-size: 0.8125rem;
+    font-style: italic;
+    white-space: nowrap;
+  }
+  figcaption a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .end {
+    margin-top: 5rem;
+    font-size: 0.9rem;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  /* ---------- the bar at the foot of a long series ----------
+     stuck to the bottom, the full width of the screen, solid white with black marks in either color scheme. its markup and
+     script are in nine-letter-words.astro. a page with it keeps the copyright line and its own jumps clear of it: */
+  html:has(.pager) {
+    --rights-below: 3.25rem;
+    scroll-padding-bottom: 3.25rem;
+  }
+  .pager {
+    position: fixed;
+    z-index: 1;
+    inset: auto 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #fff;
+    color: #111;
+    color-scheme: light;
+    border-top: 1px solid #d4d4d0;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.25s ease, visibility 0.25s;
+  }
+  /* and the same white goes on below it, so nothing of the page shows through under a phone browser's own see-through bar */
+  .pager::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 8rem;
+    background: #fff;
+  }
+  @media (min-resolution: 2dppx) {
+    .pager {
+      border-top-width: 0.5px;
+      border-top-color: #bcbcb8;
+    }
+  }
+  .pager.away {
+    transform: translateY(100%);
+    visibility: hidden;
+  }
+  .pager[hidden] {
+    display: none;
+  }
+  .pager div {
+    display: flex;
+    justify-content: space-between;
+    height: 3.25rem;
+    max-width: calc(var(--column) + 3rem);
+    margin: 0 auto;
+    padding: 0 0.5rem;
+  }
+  .pager button {
+    width: 3.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    touch-action: manipulation;
+  }
+  .pager button:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+  .pager svg {
+    width: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* the arrow for the order that shows is the dark one; in the order they were made and after a shuffle neither is */
+  .sort path {
+    opacity: 0.3;
+  }
+  .sort[data-order='az'] path:last-child,
+  .sort[data-order='za'] path:first-child {
+    opacity: 1;
+  }
+  .pager .dice svg {
+    width: 33px;
+  }
+  .dice path {
+    stroke-width: 3;
+  }
+  .dice .front {
+    fill: #fff;
+  }
+  .pager label {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    cursor: pointer;
+  }
+  .where {
+    display: grid;
+    justify-items: center;
+    max-width: 100%;
+    line-height: 1.25;
+  }
+  .where b {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+  .where span {
+    color: #6b6b6b;
+    font-size: 0.75rem;
+  }
+  .where i {
+    font-style: normal;
+  }
+  .pager select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* ---------- a page of text (reading, in Page.astro) ----------
+     the same title, pen line and note, but the title keeps to the top and the words start under it. everything stands on one
+     left edge, no wider than the pen line. the 9-Letter Words page has no text this long: these sizes are its body text and the
+     World Leaders page's names */
+  .reading main {
+    padding-top: calc(2.75rem + 4.5rem); /* the bar, and the air above the title */
+  }
+  .reading .intro {
+    display: block;
+    min-height: 0;
+    margin: 0 0 3.5rem;
+  }
+  .reading :is(h1, .rule, .note, .text) {
+    width: min(100%, var(--words));
+    margin-inline: auto;
+  }
+  .reading h1 {
+    line-height: 1.1;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .reading .note {
+    padding: 0;
+  }
+  .text > * + * {
+    margin-top: 1.25rem;
+  }
+  .text :is(h2, h3) {
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .text h2 {
+    font-size: 1.5rem;
+  }
+  .text h3 {
+    font-size: 1.25rem;
+  }
+  .text > * + :is(h2, h3) {
+    margin-top: 2.75rem;
+  }
+  .text :is(h2, h3) + * {
+    margin-top: 0.75rem;
+  }
+  .text :is(p, li, h2, h3, small) a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .text :is(ul, ol) {
+    padding-left: 1.15em;
+  }
+  .text li + li {
+    margin-top: 0.35rem;
+  }
+  .text small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-style: italic;
+  }
+  .text blockquote {
+    padding-left: 1.5rem;
+    font-style: italic;
+  }
+  .text code {
+    font-family: var(--mono);
+    font-size: 0.8em;
+  }
+  .text pre {
+    padding: 1rem 0;
+    border: solid var(--note);
+    border-width: 1px 0;
+    overflow-x: auto;
+    line-height: 1.5;
+    /* the site builder colors code by itself: here it is one color, like everything else */
+    background: none !important;
+    color: inherit !important;
+  }
+  .text pre span {
+    color: inherit !important;
+  }
+  @media (min-resolution: 1.5dppx) {
+    .text pre {
+      border-width: 0.5px 0;
+    }
+  }
+  /* a list of things: a name, a small line under it, a few words */
+  .text .list {
+    padding: 0;
+    list-style: none;
+  }
+  .text .list li + li {
+    margin-top: 2.75rem;
+  }
+  .text .list :is(h2, h3) {
+    font-size: 1.5rem;
+  }
+  .text .list small {
+    margin-top: 0.25rem;
+  }
+  .text .list :is(h2, h3) a {
+    text-decoration: none;
+  }
+  .text .list :is(h2, h3) a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  .text .list p {
+    margin-top: 0.5rem;
+  }
+
+  /* ---------- the keyboard, print, small screens ---------- */
+  :is(a, button):focus-visible {
+    outline: 1.5px solid currentColor;
+    outline-offset: 2px;
+  }
+  figcaption :focus-visible {
+    outline-offset: -2px;
+    border-radius: 6px;
+  }
+  .pager button:focus-visible,
+  .pager label:has(:focus-visible) {
+    outline: 2px solid #3b5bdb;
+    outline-offset: -4px;
+  }
+  @media print {
+    .pager {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    h1 {
+      --measure: min(100vw - 7rem, var(--words));
+    }
+    main {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+    figure {
+      margin-top: 5.375rem;
+    }
+  }
+  @media (max-width: 480px) {
+    body {
+      font-size: 17px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pager {
+      transition: none;
+    }
+  }
+}
