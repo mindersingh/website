@@ -134,6 +134,7 @@
   }
   .menu-drawer li,
   .menu-drawer li + li {
+    min-width: auto; /* a column is never narrower than its longest name, whatever the page's own styles say */
     border: 0;
     border-bottom: 1px solid #fff;
   }

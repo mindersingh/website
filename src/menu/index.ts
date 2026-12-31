@@ -14,6 +14,7 @@ export const siteMenu = `const siteMenu = (() => {
 const PAGES = ${JSON.stringify(pages)};
 const CSS = ${JSON.stringify(css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' '))};
 ${js}
+siteMenu.pages = PAGES; // the homepage puts a link to each in its drawing
 return siteMenu;
 })();
 `;

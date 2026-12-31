@@ -34,6 +34,11 @@ export const designSystem = () => ({
         const signature = html.match(/<p class="signed[ "][\s\S]*?<\/p>/)?.[0] ?? '';
         if (DAY.test(signature)) wrong.push(`/${page} has a day in its signature, which is signed with just the month and year`);
       }
+      // the homepage takes its links from the menu's list as it loads, and keeps a copy for when that file doesn't come
+      const copy = (await readFile('public/index.html', 'utf8')).match(/var PAGES=\[\n([\s\S]*?)\n\];/)?.[1] ?? '';
+      const list = JSON.parse(await readFile('src/menu/pages.json', 'utf8')).map((page) => `${page.title} ${page.href}`).join();
+      if ([...copy.matchAll(/\['(.+?)','(.+?)'\]/g)].map((m) => `${m[1]} ${m[2]}`).join() !== list)
+        logger.warn("the homepage's copy of the menu (var PAGES in public/index.html) differs from src/menu/pages.json");
       if (wrong.length) throw new Error(`${wrong.join('; ')}. Start the page from src/layouts/Page.astro: see DESIGN.md.`);
       logger.info(`${pages.length} pages follow DESIGN.md`);
     },

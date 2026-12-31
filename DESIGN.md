@@ -10,7 +10,7 @@ In short: black Georgia on pure white, one column, one title page, a hand-drawn 
 | --- | --- | --- |
 | Type, sizes, colors, spacing, title page, captions, bottom bar | `src/styles/system.css` | Every page but the homepage and the two ocean pages |
 | The top bar | `src/components/TopBar.astro` | The same pages |
-| The list of pages in the menu | `src/menu/pages.json` | Every menu |
+| The list of pages in the menu | `src/menu/pages.json` | Every menu, and the links in the homepage's drawing |
 | How the menu's drawer looks and moves | `src/menu/drawer.css`, `src/menu/drawer.js` | Every menu |
 | The copyright line | `src/components/Rights.astro` | The same pages. The ocean archive has its own copy of the text |
 | The title page's markup, the pen line | `src/components/TitlePage.astro`, `PenLine.astro` | The pages that use them |
@@ -46,7 +46,7 @@ import TitlePage from '../components/TitlePage.astro';
 
 Then:
 
-1. Add the page to the menu: one line in `src/menu/pages.json`, in alphabetical order.
+1. Add the page to the menu: one line in `src/menu/pages.json`, in alphabetical order. That also puts its link in the homepage's drawing, by itself: every page in the menu is always linked there too (Minder's rule, December 31, 2026). Add the same line to `var PAGES` in `public/index.html`, the copy the drawing uses in its first moment and when the menu's file doesn't load. The build warns when the two differ.
 2. Give it a share picture, 1200 by 630: `image={{ url, alt }}` on `<Page>`.
 3. Look at it 320, 390 and 1440 pixels wide, in light and in dark.
 
@@ -132,7 +132,7 @@ Five sizes, and beside them only the intro note's own small one. Each is the one
 
 These are Minder's own choices, or older than this file. Don't "fix" them without asking, and don't copy them to a new page.
 
-- **Homepage** (`public/index.html`): the full-screen drawing. Its bar at the top is 26px tall, as its status line at the bottom is, and reads MINDER SINGH at the left, no link there, and MENU at the right. The page's name, MINDER SINGH / Creative Design, is only in its code, for the browser tab and shared links, never on the screen. The bar is always there.
+- **Homepage** (`public/index.html`): the full-screen drawing. Its bar at the top is 26px tall, as its status line at the bottom is, and reads MINDER SINGH at the left, no link there, and MENU at the right. The page's name, MINDER SINGH / Creative Design, is only in its code, for the browser tab and shared links, never on the screen. The bar is always there. Every page in the menu has its link in the drawing, in the headings of the panels, like NR4 PUNCH / WORLD LEADERS: white, the linked words underlined, the page's name as in the menu. The links come from the menu's list.
 - **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title. The country's name and the words under a drawing have sizes of their own.
 - **Monuments to Mediocrity**: the title is a drawing, and each comic has its number above it.
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.
@@ -143,7 +143,7 @@ These are Minder's own choices, or older than this file. Don't "fix" them withou
 
 | Page | File | Shared look |
 | --- | --- | --- |
-| Homepage | `public/index.html` | The menu only, through `/site-menu.js` |
+| Homepage | `public/index.html` | The menu only, through `/site-menu.js`, which also brings the pages its drawing links to |
 | 9-Letter Words | `src/pages/nine-letter-words.astro` | Yes, the model |
 | World Leaders | `src/pages/world-leaders.astro` | Yes, with exceptions |
 | Monuments to Mediocrity | `src/pages/monuments-to-mediocrity.astro` | Yes, with exceptions |

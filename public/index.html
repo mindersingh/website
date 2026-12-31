@@ -95,8 +95,8 @@ function vtext(s,x,y,h,align,base){
 function bigText(s,x,y,fs,align,base){vtext(s,x,y,fs*0.72,align,base);}
 
 /* ---------- module catalogue ---------- */
-var WIDE=['helix','chart','bars','heat','hex','scale','stacked','waterfall','histo','bullet','boxplot','treemap','stream','spectro','punch','scatter','chart','helix','terrain','scope','barcode','sankey','gantt','ridge','parallel','flow','asteroids','contour','terrain','ridge','scope'];
-var SQ=['globe','radar','orbit','reticle','liss','gauge','number','stars','heat','chart','bars','helix','donut','polar','spider','rings','scatter','treemap','punch','boxplot','stacked','histo','globe','donut','tunnel','clockface','compass','poly3d','asteroids','network','radialbars','spiro','tree','harmono','torus','rose','contour','flow','terrain','scope','poly3d','spiro','torus','tunnel'];
+var WIDE=['helix','chart','bars','heat','hex','scale','stacked','waterfall','histo','bullet','boxplot','treemap','stream','spectro','punch','scatter','chart','helix','terrain','scope','barcode','sankey','gantt','ridge','parallel','flow','contour','terrain','ridge','scope'];
+var SQ=['globe','radar','orbit','reticle','liss','gauge','number','stars','heat','chart','bars','helix','donut','polar','spider','rings','scatter','treemap','punch','boxplot','stacked','histo','globe','donut','tunnel','clockface','compass','poly3d','network','radialbars','spiro','tree','harmono','torus','rose','contour','flow','terrain','scope','poly3d','spiro','torus','tunnel'];
 function variant(type){
   var v={type:type,s:sines(5),s2:sines(4),s3:sines(3),ph:rnd(0,6.283),sp:rnd(0.25,1.2),tag:code(),n:ri(3,8)};
   var SUB={radar:'SCAN',orbit:'ORBITAL MAP',reticle:'TARGET LOCK',hex:'MEM DUMP',stacked:'STACKED 3-SER',donut:'SHARE',scatter:'CORRELATION',waterfall:'NET FLOW',polar:'ROSE '+v.n,spider:'PROFILE',histo:'DISTRIBUTION',bullet:'TARGETS',boxplot:'QUARTILES',treemap:'ALLOCATION',punch:'ACTIVITY',rings:'CYCLES',stream:'STREAM',spectro:'SPECTROGRAM'};
@@ -128,7 +128,6 @@ function variant(type){
   if(type==='compass'){v.pts=pick([4,8,16]);v.sub='HEADING';}
   if(type==='scope'){v.wave=pick(['sine','square','saw','tri','am','fm','noise']);v.sub='SCOPE / '+v.wave.toUpperCase();}
   if(type==='poly3d'){var nm=pick(Object.keys(SHAPES));v.shape=SHAPES[nm];v.copies=ri(1,3);v.verts=rng()<0.4;v.sub=nm;}
-  if(type==='asteroids'){v.rocks=[];var nr=ri(5,14);for(var ar=0;ar<nr;ar++){var pts=[],np2=ri(8,12);for(var pp=0;pp<np2;pp++)pts.push(rnd(0.65,1.1));v.rocks.push({x:rng(),y:rng(),vx:rnd(-0.06,0.06),vy:rnd(-0.06,0.06),r:pick([0.04,0.06,0.1,0.14]),rot:rnd(-0.6,0.6),pts:pts});}v.sub='FIELD '+nr;}
   if(type==='flow'){v.cell=pick([10,14,18,24]);v.heads=rng()<0.5;v.sub='VECTOR FIELD';}
   if(type==='contour'){v.centers=[];var nc=ri(1,3);for(var cc=0;cc<nc;cc++)v.centers.push([rnd(0.2,0.8),rnd(0.2,0.8),rnd(0.5,1.1)]);v.levels=ri(6,14);v.major=pick([3,4,5]);v.sub='TOPOGRAPHY';}
   if(type==='barcode'){v.digits='';for(var dg=0;dg<13;dg++)v.digits+=ri(0,9);v.sub='EAN-13';}
@@ -603,20 +602,6 @@ D.poly3d=function(c,v,t){
   c.pt=pr(S.v[0],1);
   if(v.verts){for(var q=0;q<S.v.length;q++){var pq=pr(S.v[q],1);g.beginPath();g.arc(pq[0],pq[1],2.5,0,6.283);g.stroke();}}
 };
-D.asteroids=function(c,v,t){
-  for(var i=0;i<v.rocks.length;i++){
-    var r=v.rocks[i], x=c.x+(((r.x+t*r.vx)%1+1)%1)*c.w, y=c.y+(((r.y+t*r.vy)%1+1)%1)*c.h, R=r.r*Math.min(c.w,c.h), a0=t*r.rot;
-    if(!i)c.pt=[x,y];
-    g.beginPath();
-    for(var k=0;k<=r.pts.length;k++){var kk=k%r.pts.length,a=a0+kk/r.pts.length*6.283,rr=R*r.pts[kk];if(k)g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);else g.moveTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}
-    g.stroke();
-  }
-  var sx=c.x+c.w*0.5+sv(v.s,t*0.2)*c.w*0.3, sy=c.y+c.h*0.5+sv(v.s2,t*0.2)*c.h*0.3, sa=t*0.8, S=Math.max(5,Math.min(c.w,c.h)*0.04);
-  function sp(a,r){return [sx+Math.cos(sa+a)*r*S, sy+Math.sin(sa+a)*r*S];}
-  var p1=sp(0,1.6),p2=sp(2.5,1),p3=sp(Math.PI,0.4),p4=sp(-2.5,1);
-  g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.lineTo(p3[0],p3[1]);g.lineTo(p4[0],p4[1]);g.closePath();g.stroke();
-  for(var b=0;b<4;b++){var d=((t*1.3+b*0.25)%1)*Math.max(c.w,c.h)*0.6;dot(sx+Math.cos(sa)*(S*2+d),sy+Math.sin(sa)*(S*2+d),1);}
-};
 D.flow=function(c,v,t){
   var st=v.cell, L=st*0.42; g.beginPath();
   for(var x=c.x+st/2;x<c.x+c.w;x+=st)for(var y=c.y+st/2;y<c.y+c.h;y+=st){
@@ -785,7 +770,7 @@ D.hex=function(c,v,t){
 };
 
 /* ---------- navigation and name, woven into the instruments ---------- */
-// There is no menu. A link is part of a panel's heading, "V6K  PUNCH / WORLD LEADERS", in the heading's
+// Every page in the menu has its link here. A link is part of a panel's heading, "V6K  PUNCH / WORLD LEADERS", in the heading's
 // own type, with a hairline under the linked words. The name turns up in more places: headings, corner
 // codes, a line of the memory dump, a barcode, the tag on a moving point, a word along a curve.
 // A panel is given its link before its heading first shows and keeps it for as long as that heading is
@@ -794,16 +779,30 @@ D.hex=function(c,v,t){
 // same way. Casting keeps count, so that every page stays within reach. Real <a> elements follow
 // the words, so taps, middle-clicks, right-clicks and long-presses behave like any other link.
 var NAME='MINDER SINGH', LH=7;                             // LH: cap height of a heading
+// the pages, in the menu's order. the real list is the whole site's, src/menu/pages.json: /site-menu.js brings it, and
+// samePages puts it in place of this one, so a page added there is in the drawing too. this copy is for the first moment, and for
+// a visit where that file doesn't load. the build says so when the two differ
 var PAGES=[
-  {t:'MONUMENTS TO MEDIOCRITY',name:'Monuments to Mediocrity',href:'/monuments-to-mediocrity'},
-  {t:'WORLD LEADERS',name:'World Leaders',href:'/world-leaders/'},
-  {t:'NINE LETTER WORDS',name:'Nine letter words',href:'/nine-letter-words'}
+  ['9-Letter Words','/nine-letter-words'],
+  ['At the Wharf','/at-the-wharf/'],
+  ['Monuments to Mediocrity','/monuments-to-mediocrity/'],
+  ['Music','/music/'],
+  ['Nobody Two-Times Rodrigo','/nobody-two-times-rodrigo/'],
+  ['World Leaders','/world-leaders/']
 ];
-// words the director hands out: the three links, and the name
-var WORDS=PAGES.map(function(p){return {t:p.t,h:LH,link:true};}).concat({t:NAME,h:LH});
+// the words that are handed out: a link for every page (LINKS, in the menu's order; LONGEST, the same with the longest first), and the name
+var MINE={t:NAME,h:LH}, LINKS=[], LONGEST=[];
+function samePages(list){
+  LINKS=list.map(function(p){
+    var w=LINKS.filter(function(o){return o.href===p[1];})[0]||{h:LH,link:true,seen:0,have:0};
+    w.t=p[0].toUpperCase(); w.name=p[0]; w.href=p[1]; return w;
+  });
+  LONGEST=LINKS.slice().sort(function(a,b){return b.t.length-a.t.length;});
+}
+samePages(PAGES);
 var WAS=[], CAND=[], FRESH=[];                              // links of the last frame, panels seen while looking ahead, links just given out
 var LK=[], SPOTS=[];                                       // this frame: placed words, and free places for more
-var dry=false, nowMs=0, frameDt=0.016, nextLink=0, focusP=-1, ease=1, brake=1, moveT=-1e9;
+var dry=false, nowMs=0, frameDt=0.016, nextLink=0, focusW=null, ease=1, brake=1, moveT=-1e9;
 var COARSE=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
 
 // where each letter goes: a list of [centre x, centre y, angle]
@@ -822,7 +821,7 @@ var SET={sub:1,head:1,tag:1};
 function prefix(n,how){return how==='sub'?n.id+'  '+n.v.type+' / ':n.id+'  ';}
 // a linked heading: starts at the panel's edge, or at the screen's edge when the panel runs off to the left
 function headX(ix){return Math.max(ix,7);}
-function headW(n,p){return vwidth(prefix(n,'sub')+WORDS[p].t,LH)+2;}
+function headW(n,w){return vwidth(prefix(n,'sub')+w.t,LH)+2;}
 // visible part of a box: labels slide to stay inside both their tile and the screen
 function span(box){return {x0:Math.max(box.x,8),x1:Math.min(box.x+box.w,W-8),y0:Math.max(box.y,8),y1:Math.min(box.y+box.h,H-34)};}
 function layout(s,h,how,b,ph,t){
@@ -854,7 +853,7 @@ function attach(n,b,o,rev,t,head){
   n.at=null; if(o>0.75||rev<0.1)return;
   var gone=1-smoother(0.5,0.75,o), sh=smoother(0.1,0.5,rev)*gone, sp=smoother(0.4,0.9,rev)*gone;
   if(n.lk){
-    var K=n.lk, w=WORDS[K.p], L=layout(w.t,w.h,K.how,b,K.ph,t);
+    var K=n.lk, w=K.w, L=layout(w.t,w.h,K.how,b,K.ph,t);
     if(!L)return;
     L.k=K; L.b=b; L.h=L.h||w.h; L.cov=[]; L.live=o<(autoPause||autoDir<0?0.55:0.32)&&K.cv<0.1&&onScreen(L.c)&&edge(L.c)>1.5;
     L.n=Math.round(w.t.length*Math.min(reduce?1:clampN((nowMs-K.t0)/650,0,1),(SET[K.how]?sh:sp)*(1-K.cv)));
@@ -867,7 +866,7 @@ function attach(n,b,o,rev,t,head){
 // to unroll over it (o), as the panel itself is rolled up (rev), and as it gets too low for a heading (ih)
 function stands(o,rev,ih){return Math.min(1-clampN((o-0.2)/0.16,0,1),clampN((rev-0.1)/0.75,0,1),clampN((ih-40)/20,0,1));}
 function linked(n,K,o,rev,x,y,right,iw,st){                    // draws the heading and returns how many letters it has now
-  var w=WORDS[K.p], pre=prefix(n,'sub'), all=pre+w.t, h=LH, u=h*5/6;
+  var w=K.w, pre=prefix(n,'sub'), all=pre+w.t, h=LH, u=h*5/6;
   K.v=reduce?1:Math.min(1,K.v+frameDt/0.5);
   var m=Math.max(0,Math.min(Math.floor((Math.min(right,W-5)-x+h/6)/u),Math.floor(all.length*st+0.001),Math.round(all.length*K.v)));
   vtext(all.slice(0,Math.min(m,pre.length)),x,y,h);
@@ -880,26 +879,28 @@ function lasting(L){
   if(L.k.t0>nowMs-900)return true;
   if(L.st<0.7||!inView(L.c[0][0],L.c[0][1]))return false;
   if(autoPause)return L.n>5;
-  if(autoDir<0)return L.rev>0.97&&L.iw>headW(L.node,L.k.p)*0.86;
+  if(autoDir<0)return L.rev>0.97&&L.iw>headW(L.node,L.k.w)*0.86;
   return L.o<0.2&&edge([L.c[0],L.c[0]])>1.2;
 }
 function inView(x,y){return x>4&&x<W-50&&y>BAR+8&&y<H-34;}
 // called when a heading is about to show its first letter: which word, if any, does it get?
 function cast(n,x,y,iw,h){
   n.lk=null; if(autoPause)return;
-  var have=[0,0,0], i, p, best=-1, want=W*H>7e5?3:2, on=WAS.concat(FRESH);
+  var i, w, sc, best=null, low=1e9, all=0, on=WAS.concat(FRESH), many=LINKS.length, most=Math.max(many,W*H>7e5?9:6)+1;
   FRESH=FRESH.filter(function(K){return K.t0>nowMs-120;});
-  WAS.forEach(function(L){if(L.k.how==='link'&&lasting(L))have[L.k.p]++;});
-  FRESH.forEach(function(K){if(!WAS.some(function(L){return L.k===K;}))have[K.p]++;});
-  for(i=0;i<3;i++){
-    p=[0,2,1][i]; if(have[p]>=want||best>=0&&have[p]>=have[best])continue;   // the longest word gets the first pick of the wide panels
-    if(iw<headW(n,p)-(have[p]?0:WORDS[p].t.length*0.4*LH*5/6))continue;
-    best=p;
+  LINKS.forEach(function(q){q.have=0;});
+  WAS.forEach(function(L){if(L.k.how==='link'&&lasting(L)){L.k.w.have++;all++;}});
+  FRESH.forEach(function(K){if(!WAS.some(function(L){return L.k===K;})){K.w.have++;all++;}});
+  for(i=0;i<many;i++){
+    w=LONGEST[i];
+    if(w.have&&all>=most||iw<headW(n,w)-(w.have?0:w.t.length*0.4*LH*5/6))continue;
+    sc=w.have*20+w.seen-w.t.length*0.1;                  // who is missing, then who was seen least; the long words get the first pick of the wide panels
+    if(sc<low){low=sc;best=w;}
   }
-  if(best<0||WAS.some(function(L){return L.n&&L.k.how==='link'&&Math.abs(L.c[0][1]-y-h/2)<(COARSE?46:26)&&L.c[0][0]<x+iw&&L.c[L.n-1][0]>x;}))return;
+  if(!best||best.have>=(W*H>7e5?3:2)||WAS.some(function(L){return L.n&&L.k.how==='link'&&Math.abs(L.c[0][1]-y-h/2)<(COARSE?46:26)&&L.c[0][0]<x+iw&&L.c[L.n-1][0]>x;}))return;
   give(n,best,1);
 }
-function give(n,p,v){n.lk={p:p,how:'link',ph:0,t0:nowMs,hv:0,cv:0,v:v,el:null};FRESH.push(n.lk);}
+function give(n,w,v){n.lk={w:w,how:'link',ph:0,t0:nowMs,hv:0,cv:0,v:v,el:null};FRESH.push(n.lk);}
 function drawWord(L,w){
   var K=L.k, s=w.t;
   if(!L.n)return;
@@ -931,21 +932,20 @@ function lasts(x,y,sw,need){
   if(autoDir>0)return Math.min(Math.max(0.03,Math.log(A1*1.6/sw)),Math.log(W/2/Math.max(1,Math.abs(x-W/2))),Math.log(H/2/Math.max(1,Math.abs(y-H/2))))/AUTO;
   return Math.log(sw/need)/AUTO;
 }
-function direct(){
+function direct(){                                           // only the name moves about; links are cast
   if(nowMs<nextLink)return;
-  var have=[0,0,0,0], any=[0,0,0,0], want=W*H>7e5?2:1, i, j, order=[3];   // only the name moves about; links are cast
-  for(i=0;i<LK.length;i++){if(onScreen(LK[i].c))any[LK[i].k.p]++;if(LK[i].live)have[LK[i].k.p]++;}
-  order=order.filter(function(q){return have[q]<want&&any[q]<want+2;}).sort(function(a,b){return have[a]-have[b]||any[a]-any[b];});
+  var have=0, any=0, want=W*H>7e5?2:1, i;
+  for(i=0;i<LK.length;i++)if(LK[i].k.w===MINE){if(onScreen(LK[i].c))any++;if(LK[i].live)have++;}
   nextLink=nowMs+60;
-  for(i=0;i<order.length;i++)if(place(order[i],have)){nextLink=nowMs+(have[order[i]]?260+Math.random()*500:90);return;}
+  if(have<want&&any<want+2&&place(MINE))nextLink=nowMs+(have?260+Math.random()*500:90);
 }
-function place(p,have){
+function place(word){
   var i, j;
-  var s=WORDS[p].t, h=WORDS[p].h, w=vwidth(s,h), best=null, top=0, gap=COARSE?45:26;
+  var s=word.t, h=word.h, w=vwidth(s,h), best=null, top=0, gap=COARSE?45:26;
   for(i=0;i<SPOTS.length;i++){
     var S=SPOTS[i], b=S.b, own=[], ride=[], idw=vwidth('000  ',7);
     if(S.open){if(b.row)own.push('row','row','row'); if(b.wave)ride.push('wave'); if(b.pt)ride.push('pt');}
-    var set=WORDS[p].link?own:own.length&&(!ride.length||Math.random()<0.62)?own:ride;
+    var set=own.length&&(!ride.length||Math.random()<0.62)?own:ride;
     if(!set.length)continue;
     var how=set[Math.floor(Math.random()*set.length)], ph=Math.random()*6.283, L=layout(s,h,how,b,ph,S.t);
     if(!L||!onScreen(L.c)||covered(L.c,S.cov)>0)continue;
@@ -956,7 +956,7 @@ function place(p,have){
     var sc=clampN(lasts((a[0]+z[0])/2,(a[1]+z[1])/2,S.sw,w+20),0.05,9)*(0.25+Math.random())*(1-1.8*S.o);
     if(sc>top){top=sc;best={n:S.n,how:how,ph:ph};}
   }
-  if(best){best.n.lk={p:p,how:best.how,ph:best.ph,t0:nowMs,hv:0,cv:0,v:0,fit:true,el:null};return true;}
+  if(best){best.n.lk={w:word,how:best.how,ph:best.ph,t0:nowMs,hv:0,cv:0,v:0,fit:true,el:null};return true;}
   return false;
 }
 
@@ -989,15 +989,16 @@ var hits=document.getElementById('hits'), POOL=[];
 function away(b){var dx=Math.max(b[0]-mx,0,mx-b[2]),dy=Math.max(b[1]-my,0,my-b[3]);return Math.hypot(dx,dy);}
 function followWords(dt){
   var i, j, near=1e9, used={}, B=[], aiming=nowMs-moveT<2500;   // a parked pointer never holds the zoom
-  for(i=0;i<LK.length;i++){LK[i].k.cv=covered(WORDS[LK[i].k.p].link?LK[i].c.slice(0,Math.max(1,LK[i].n)):LK[i].c,LK[i].cov);if(LK[i].k.cv>0.1)LK[i].live=false;}
+  for(i=0;i<LK.length;i++){LK[i].k.cv=covered(LK[i].k.w.link?LK[i].c.slice(0,Math.max(1,LK[i].n)):LK[i].c,LK[i].cov);if(LK[i].k.cv>0.1)LK[i].live=false;}
   direct();
   for(i=0;i<LK.length;i++){
-    var L=LK[i], K=L.k, w=WORDS[K.p], n=L.n;
+    var L=LK[i], K=L.k, w=K.w, n=L.n;
     if(n<3||!w.link)continue;
+    if(L.c[0][0]>0&&L.c[0][0]<W-30&&L.c[0][1]>BAR&&L.c[0][1]<H-26)w.seen+=dt*Math.min(1,n/w.t.length);
     // the box that follows the word: 44px tall for fingers
     var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     for(j=0;j<n;j++){var q=L.c[j];x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}
-    var pv=COARSE?Math.max(12,22-(y1-y0)/2):12, b=[x0-14,Math.max(BAR,y0-pv),x1+14,Math.min(H-26,y1+pv+(COARSE?0:3))], d=away(b), on=(!COARSE&&d<(K.hv>0.3?8:0.5)&&mx>-999)||K.p===focusP;
+    var pv=COARSE?Math.max(12,22-(y1-y0)/2):12, b=[x0-14,Math.max(BAR,y0-pv),x1+14,Math.min(H-26,y1+pv+(COARSE?0:3))], d=away(b), on=(!COARSE&&d<(K.hv>0.3?8:0.5)&&mx>-999)||K.w===focusW;
     K.hv=reduce?(on?1:0):K.hv+((on?1:0)-K.hv)*Math.min(1,dt*14);
     if(K.cv<0.1&&b[2]>0&&b[0]<W&&b[3]>BAR+4&&b[1]<H-26){
       if(aiming)near=Math.min(near,d);
@@ -1013,23 +1014,27 @@ function followWords(dt){
       b=B[i].b; K=B[i].K;
       var el=K.el; if(!el||(el.k&&el.k!==K)){el=null;for(j=0;j<POOL.length;j++)if(!POOL[j].k){el=POOL[j];break;}}
       if(!el){el=document.createElement('a');el.tabIndex=-1;el.draggable=false;hits.appendChild(el);POOL.push(el);}
-      if(el.k!==K){el.k=K;K.el=el;el.href=PAGES[K.p].href;el.style.display='block';}
+      if(el.k!==K){el.k=K;K.el=el;el.href=K.w.href;el.style.display='block';}
       used[POOL.indexOf(el)]=1;
       el.style.width=(b[2]-b[0]).toFixed(0)+'px'; el.style.height=(b[3]-b[1]).toFixed(0)+'px'; el.style.transform='translate('+b[0].toFixed(1)+'px,'+b[1].toFixed(1)+'px)';
   }
   for(j=0;j<POOL.length;j++)if(!used[j]&&POOL[j].k){POOL[j].k=null;POOL[j].style.display='none';}
   ease=COARSE?1:smooth(0,110,near);                        // the zoom and the scrubbing calm down as the pointer closes in on a link
 }
-// keyboard and screen readers: the same three links, in order; the focused one is spelled out in the status bar
+// keyboard and screen readers: the same links, in the menu's order; the focused one is spelled out in the status bar
 var nav=document.getElementById('nav');
-PAGES.forEach(function(p,i){
-  var a=document.createElement('a'); a.href=p.href; a.textContent=p.name; nav.appendChild(a);
-  a.addEventListener('focus',function(){focusP=i;}); a.addEventListener('blur',function(){focusP=-1;});
-});
-function focusLabel(){var s='> '+PAGES[focusP].t;letters(s,straight(s,LH,20,H-13),LH);g.strokeRect(11.5,H-21.5,vwidth(s,LH)+17,17);}
+function listLinks(){
+  nav.textContent=''; focusW=null;
+  LINKS.forEach(function(w){
+    var a=document.createElement('a'); a.href=w.href; a.textContent=w.name; nav.appendChild(a);
+    a.addEventListener('focus',function(){focusW=w;}); a.addEventListener('blur',function(){focusW=null;});
+  });
+}
+listLinks();
+function focusLabel(){var s='> '+focusW.t;letters(s,straight(s,LH,20,H-13),LH);g.strokeRect(11.5,H-21.5,vwidth(s,LH)+17,17);}
 
 /* ---------- menu: a drawer from under the bar at the top that lists the pages of the site ---------- */
-// the list of pages and the drawer are the whole site's (src/menu, see DESIGN.md). it loads after this script, so the drawing never waits for it, and without it there is only no menu
+// the list of pages and the drawer are the whole site's (src/menu, see DESIGN.md). it loads after this script, so the drawing never waits for it, and without it there is only no menu. it brings the list of pages for the links in the drawing too
 var menuUp=false, siteDrawer=null, wanted=false, ui=document.getElementById('ui'), menuB=document.getElementById('menu');
 // the stroke font as an svg, for the few words that are not part of the drawing
 function strokes(t,h,arrow){
@@ -1044,6 +1049,10 @@ function menu(up){if(siteDrawer)siteDrawer.show(up);else wanted=up;}
 function early(){wanted=!wanted;}                           // a tap before the menu is here counts once it is
 function joinMenu(){
   menuB.removeEventListener('click',early);
+  try{
+    var list=siteMenu.pages.map(function(p){return [p.title,p.href];});
+    if(list.length&&list.join()!==PAGES.join()){samePages(list);listLinks();}
+  }catch(e){}
   try{
     siteDrawer=siteMenu({host:ui,button:menuB,from:'top',edge:BAR+'px',side:'12px',cover:false,change:function(up){
       menuUp=up; ui.classList.toggle('up',up); mx=my=-9999; label();
@@ -1065,7 +1074,7 @@ window.addEventListener('pointermove',function(e){if(downAt&&e.buttons&&Math.hyp
 hits.addEventListener('click',function(e){if(dragged){e.preventDefault();dragged=false;}});
 hits.addEventListener('dragstart',function(e){e.preventDefault();});
 
-// before anything is shown, look ahead (without drawing) for a world with room for all three links, both
+// before anything is shown, look ahead (without drawing) for a world with room for all the links, both
 // at the start and through the first seconds of zooming out. The answer is how much of that it has, 0 to 1
 function under(x,y,s,go){                                   // draw from the ancestor that covers the whole screen
   var n=F, lv=0;
@@ -1079,10 +1088,10 @@ function roomy(){
   var sum=0, all=0; dry=true;
   AHEAD.forEach(function(f,j){
     g.clearRect(0,0,W,H); LK=[]; SPOTS=[]; CAND=[]; under(W/2-(W/2-fx)*f,H/2-(H/2-fy)*f,fs*f);
-    PAGES.forEach(function(p,i){
-      var c=CAND.filter(function(C){return C.st>0.95&&whole(C,i);}).length;
-      if(!j&&!i&&!c)sum-=3;                                // the longest name must be readable from the start
-      var w=j<3?2:1; all+=w; sum+=w*Math.min(1,c/(W*H>7e5?5:3));   // the first seconds count double
+    LONGEST.forEach(function(p,i){
+      var c=CAND.filter(function(C){return C.st>0.95&&whole(C,p);}).length;
+      if(!j&&!i&&!c)sum-=LINKS.length;                     // the longest name must be readable from the start
+      var w=j<3?2:1; all+=w; sum+=w*Math.min(1,c/Math.max(i+1,W*H>7e5?5:3));   // the first seconds count double, and every link needs a panel of its own
     });
   });
   dry=false; LK=[]; SPOTS=[]; CAND=[]; g.clearRect(0,0,W,H);
@@ -1095,16 +1104,16 @@ function opener(){
   CAND=[]; LK=[]; SPOTS=[]; under(fx,fy,fs); a=CAND;
   CAND=[]; under(W/2-(W/2-fx)*late,H/2-(H/2-fy)*late,fs*late); b=CAND; dry=false; CAND=[]; LK=[]; SPOTS=[]; g.clearRect(0,0,W,H);
   a.forEach(function(C){C.n.hs=-9;});
-  for(var round=0;round<2;round++)PAGES.forEach(function(p,i){
+  for(var round=0;round<2;round++)LONGEST.forEach(function(p){
     var top=-1, best=null;
     a.forEach(function(C){
-      if(C.n.lk||C.st<0.95||C.h<LH||C.iw<headW(C.n,i)*(round?1:0.85)||!inView(C.x+70,C.y))return;
+      if(C.n.lk||C.st<0.95||C.h<LH||C.iw<headW(C.n,p)*(round?1:0.85)||!inView(C.x+70,C.y))return;
       var l=b.filter(function(B){return B.n===C.n&&B.st>0.6;}).length, d=300;
       put.forEach(function(q){d=Math.min(d,Math.abs(q.y-C.y)+Math.abs(q.x-C.x)*0.3);});
       if(d<30||round&&d<90)return;
-      var sc=(whole(C,i)?2:0)+(l?1.5:0)+d/200+Math.random(); if(sc>top){top=sc;best=C;}
+      var sc=(whole(C,p)?2:0)+(l?1.5:0)+d/200+Math.random(); if(sc>top){top=sc;best=C;}
     });
-    if(best){give(best.n,i,0);put.push(best);}
+    if(best){give(best.n,p,0);put.push(best);}
   });
 }
 
@@ -1231,9 +1240,9 @@ function drawNode(n,ox,oy,s,t,rev){
       K=n.lk; A=K&&K.how==='link'; if(!A)x0=ix;
       if(!A&&K&&!SET[K.how])K=null;
       if(K)show=A?st:smoother(0.1,0.5,rev)*(1-smoother(0.5,0.75,o));
-      if(K&&!A)kw=vwidth(WORDS[K.p].t,LH)+lh*2;
+      if(K&&!A)kw=vwidth(K.w.t,LH)+lh*2;
       var left=n.id+'  '+n.v.type+' / '+n.v.sub, right=n.me==='tag'?NAME:String(n.read||n.v.tag);
-      if(A)left=prefix(n,'sub')+WORDS[K.p].t;
+      if(A)left=prefix(n,'sub')+K.w.t;
       else if(K&&K.how!=='tag')left=prefix(n,K.how); else if(K&&vwidth(left,lh)+kw>iw)left=n.id;
       if(K&&K.how==='tag'||A&&(lh<LH||st<1))right='';                          // no reading beside a link that is short of room
       if(!A&&!K)left=left.slice(0,Math.max(0,Math.floor((iw+lh/6)/(lh*5/6))));   // never run into the next panel
@@ -1243,7 +1252,7 @@ function drawNode(n,ox,oy,s,t,rev){
       if(nr>0&&vwidth(right,lh)<ix+iw-x0-vwidth(left,lh)-lh*2-kw)vtext(right.slice(right.length-nr),ix+iw,iy+head*0.3,lh,'right');
     }
     var wipe=smoother(0.25,1,rev), box={x:ix,y:iy+head,w:iw,h:ih-head,n:n,ly:iy+head*0.3+7};
-    if(n.lk&&n.lk.how==='row')box.inrow={t:WORDS[n.lk.p].t,h:WORDS[n.lk.p].h,ph:n.lk.ph};
+    if(n.lk&&n.lk.how==='row')box.inrow={t:n.lk.w.t,h:n.lk.w.h,ph:n.lk.ph};
     if(wipe>0&&box.w>=14&&box.h>=10){
       g.save(); g.beginPath(); g.rect(ix-2,iy+head-4,iw+4,(ih-head+8)*wipe); g.clip();
       if(!dry)D[n.v.type](box,n.v,t);
@@ -1388,8 +1397,8 @@ function frame(now){
   g.beginPath(); ln(0,H-25.5,W,H-25.5); g.stroke();
   g.globalAlpha=0.75;
   var mag=Math.log(fs*UW/W)/Math.LN10;
-  if(focusP>=0)focusLabel();
-  if(focusP<0||W>620){
+  if(focusW)focusLabel();
+  if(!focusW||W>620){
     var say=(autoPause&&Math.abs(autoV)<AUTO*0.01?'PAUSED':(autoV>=0?'IN ':'OUT ')+(Math.abs(autoV*brake)/AUTO*100).toFixed(0)+'%')+'   DEPTH '+pad(depth,3), more='   SCALE 10^'+(mag>=0?'+':'')+mag.toFixed(2), last='   V '+pad(Math.round(vel),4);
     vtext(say+(vwidth(say+more+last,7)<W-24?more:'')+last,W-12,H-17,7,'right');
   }
