@@ -1,0 +1,238 @@
+---
+// The bar at the top of a page, white on black: MINDER SINGH, and <- HOME < THE PAGE'S TITLE, in the homepage's letters (letters.ts).
+// It waits above the screen, comes in on scrolling up, and on scrolling down is left behind on the page.
+// A page that jumps by itself (arrows, a picker) sends window the event 'topbar:jump' first, so the bar keeps out of the way.
+import { word } from '../letters';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+
+const name = word('MINDER SINGH');
+const home = word('~ HOME', 0, 4);
+const here = word(`< ${title}`, 7);
+---
+
+<header class="top">
+  <svg role="img" aria-label="Minder Singh" width={name.w} height="7" viewBox={`0 0 ${name.w} 7`}>
+    {name.letters.map((l) => <path style={`--i:${l.i}`} d={l.d} />)}
+  </svg>
+  <nav aria-label="Site">
+    <a href="/" aria-label="Home">
+      <svg aria-hidden="true" width={home.w} height="7" viewBox={`0 0 ${home.w} 7`}>
+        {home.letters.map((l) => <path style={`--i:${l.i}`} d={l.d} />)}
+        <path class="more" d={home.more} />
+      </svg>
+    </a>
+    <svg role="img" aria-label={title} width={here.w} height="7" viewBox={`0 0 ${here.w} 7`}>
+      {here.letters.map((l) => <path style={`--i:${l.i}`} d={l.d} />)}
+    </svg>
+  </nav>
+</header>
+
+<script is:inline>
+  {
+    const top = document.querySelector('.top');
+    // without the bounce at either end
+    const place = () => Math.min(Math.max(scrollY, 0), Math.max(document.documentElement.scrollHeight - innerHeight, 0));
+    let mode = '';
+    let mark = place(); // the lowest point since the bar left, the highest since it came, or where it was left behind
+    let carried = false;
+    let until = 0; // a jump counts as one for at least this long, even if the scrolling stutters on a slow phone
+    let typed = false; // it has been and gone once, so its letters are simply there
+    let idle;
+    const put = (to, at) => {
+      mode = to;
+      mark = at ?? place();
+      typed ||= !to;
+      top.classList.remove('on', 'leave', 'gone');
+      if (to) top.classList.add(to);
+      top.classList.toggle('typed', typed);
+      top.style.top = at ? `${at}px` : '';
+    };
+    const slide = () => {
+      const y = place();
+      if (carried) {
+        mark = y;
+        clearTimeout(idle);
+        idle = setTimeout(() => { carried = false; }, Math.max(150, until - performance.now()));
+        return;
+      }
+      if (mode === 'on') {
+        if (y > mark + 2) put('leave', mark);
+        else mark = Math.min(mark, y);
+      } else if (mode !== 'leave') {
+        if (y < mark - 8) put('on');
+        else mark = Math.max(mark, y);
+      }
+      if (mode === 'leave') {
+        if (y <= mark) put('on');
+        else if (y >= mark + top.offsetHeight) put('');
+      }
+    };
+    // A jump the page makes, up or down, is not scrolling.
+    addEventListener('topbar:jump', () => {
+      carried = true;
+      until = performance.now() + 1000;
+      clearTimeout(idle);
+      idle = setTimeout(() => { carried = false; }, 1000);
+      if (mode === 'on' || mode === 'leave') {
+        put('gone');
+        setTimeout(() => { if (mode === 'gone') put(''); }, 250);
+      }
+    });
+    for (const type of ['wheel', 'touchmove'])
+      addEventListener(type, () => {
+        if (!carried) return;
+        carried = false;
+        clearTimeout(idle);
+        mark = place();
+      }, { passive: true });
+    top.addEventListener('focusin', () => { if (mode !== 'on') put('on'); });
+    let queued = false;
+    const onMove = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; slide(); });
+    };
+    addEventListener('scroll', onMove, { passive: true });
+    addEventListener('resize', () => { if (!mode) mark = place(); onMove(); });
+  }
+</script>
+
+<style>
+  /* white on black in either color scheme. the line at its foot sets it off from a dark page */
+  .top {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: calc(2.75rem + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 1rem 0;
+    background: #000;
+    color: #fff;
+    color-scheme: dark;
+    transform: translateY(calc(-100% - 1px));
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .top::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 8rem;
+    background: #000;
+  }
+  .top::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: #fff;
+    transform: scaleX(0);
+    transform-origin: 0;
+  }
+  .top.on,
+  .top.leave {
+    transform: none;
+    pointer-events: auto;
+  }
+  .top.on,
+  .top.gone {
+    transition: transform 0.2s ease-out;
+  }
+  .top.leave {
+    position: absolute;
+  }
+  .top svg {
+    display: block;
+    flex: none;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+  }
+  .top nav {
+    display: flex;
+    align-items: center;
+  }
+  /* the space after HOME is one letter wide */
+  .top a {
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0 7px 0 1rem;
+    color: inherit;
+    touch-action: manipulation;
+  }
+  .top a:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: -4px;
+  }
+  /* the first time, one letter at a time, never fading, as the name does on the homepage. after that (.typed) it is just there */
+  .top path {
+    visibility: hidden;
+  }
+  .top:is(.on, .leave, .gone) path {
+    animation: type 1ms calc(0.12s + var(--i, 0) * 54ms) forwards;
+  }
+  .top:is(.on, .leave, .gone)::after {
+    animation: sweep 0.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+  .top.typed path {
+    animation: none;
+    visibility: visible;
+  }
+  .top.typed::after {
+    animation: none;
+    transform: none;
+  }
+  @keyframes type {
+    to {
+      visibility: visible;
+    }
+  }
+  @keyframes sweep {
+    to {
+      transform: none;
+    }
+  }
+  /* a second line runs out under the link when it is pointed at */
+  .top .more {
+    transform: scaleX(0);
+    transform-box: fill-box;
+    transform-origin: 0;
+    transition: transform 0.2s ease-out;
+  }
+  @media (hover: hover) {
+    .top a:hover .more {
+      transform: none;
+    }
+  }
+  @media print {
+    .top {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .top.on,
+    .top.gone,
+    .top .more {
+      transition: none;
+    }
+    .top:is(.on, .leave) path {
+      animation: none;
+      visibility: visible;
+    }
+    .top:is(.on, .leave)::after {
+      animation: none;
+      transform: none;
+    }
+  }
+</style>

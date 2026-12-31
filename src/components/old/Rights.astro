@@ -1,0 +1,37 @@
+---
+// The copyright line at the foot of a page, black on white, in the homepage's letters (letters.ts), 9px tall.
+// A page with a bar fixed to the bottom sets --rights-below to the height of that bar, so the line stays clear of it.
+import { word } from '../letters';
+
+const text = '© 2027 Minder Singh, All Rights Reserved';
+const line = word(text);
+const d = line.letters.map((l) => l.d).join('');
+---
+
+<footer class="rights">
+  <svg role="img" aria-label={text} viewBox={`0 0 ${line.w} 7`}><path d={d} /></svg>
+</footer>
+
+<style>
+  /* the full width of the page and white in either color scheme: on a dark page it is a white band */
+  .rights {
+    width: 100%;
+    padding: 2rem 1rem calc(2rem + var(--rights-below, 0px) + env(safe-area-inset-bottom));
+    background: #fff;
+    color: #000;
+  }
+  /* one line. a screen under 334px wide gets it a little smaller */
+  .rights svg {
+    display: block;
+    width: 301.5px;
+    max-width: 100%;
+    margin: 0 auto;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+  }
+  .rights path {
+    vector-effect: non-scaling-stroke;
+  }
+</style>

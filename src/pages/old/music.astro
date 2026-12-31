@@ -1,0 +1,132 @@
+---
+import BaseHead from '../../components/old/BaseHead.astro';
+import TopBar from '../../components/old/TopBar.astro';
+import Rights from '../../components/old/Rights.astro';
+import albums from '../../data/music.json';
+
+// Music: the albums on Spotify, newest first, then the ones on SoundCloud. Each is a cover (public/music/art), its name and year, and
+// that service's own player. An album in src/data/music.json has either the Spotify album id, or the SoundCloud playlist id.
+const player = (a: { spotify?: string; soundcloud?: string }) =>
+  a.spotify
+    ? `https://open.spotify.com/embed/album/${a.spotify}?utm_source=generator&theme=0`
+    : `https://w.soundcloud.com/player/?url=${encodeURIComponent(`https://api.soundcloud.com/playlists/${a.soundcloud}`)}&color=%23000000&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false`;
+
+// Amazon Music goes to one album, Binser, Vol. 4, until there is a link to the artist page.
+const links = [
+  ['Spotify', 'https://open.spotify.com/artist/1EJMqiPxjeAx0GQurb6Hbw'],
+  ['Apple Music', 'https://music.apple.com/us/artist/minder-singh/1594389064'],
+  ['YouTube', 'https://youtube.com/channel/UCpTJUyweiu8XWD1SIVkUYCg'],
+  ['SoundCloud', 'https://soundcloud.com/mindersingh'],
+  ['Amazon Music', 'https://music.amazon.com/albums/B0D855D5KH'],
+  ['Tidal', 'https://tidal.com/artist/minder-singh/29201905'],
+  ['Deezer', 'https://www.deezer.com/us/artist/150971122'],
+  ['Pandora', 'https://www.pandora.com/artist/minder-singh/ARh3957grncxvvZ'],
+  ['Qobuz', 'https://www.qobuz.com/us-en/interpreter/minder-singh/5594456'],
+];
+const pen = 'M1.5 5.35C22 4.4 41 4.8 63 5.15C92 5.7 112 4.25 141 4.55C168 4.9 187 5.95 214 5.55C240 5.15 262 4.1 298.5 4.85';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title="Music"
+      description="Music by Minder Singh: fourteen albums to play from Spotify and SoundCloud."
+      image={{
+        url: 'https://www.mindersingh.com/music/share.jpg',
+        alt: 'The covers of Brown Noise, Binser, Vol. 5 and Binser, Vol. 3',
+      }}
+    />
+    <style is:inline>
+/* Georgia isn't on Android: Gelasio has the same widths, and loads only where Georgia is missing */
+@font-face{font-family:Gelasio;src:url(/world-leaders/gelasio.woff2) format('woff2');font-display:swap;ascent-override:91.7%;descent-override:21.9%;line-gap-override:0%}
+/* the look of At the Wharf, 9-Letter Words, World Leaders and Monuments to Mediocrity */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131316);--text:light-dark(#1a1a1a,#ececec);--text-muted:light-dark(#6b6b6b,#9a9aa2);--screen:100vh}
+@supports(height:100svh){:root{--screen:100svh}}
+/* --col: the title, the pen line, the note, the covers and the players all share this one column. on a low screen it narrows, so the first cover still fits */
+:root{--col:min(520px,100vw - 5rem,max(18rem,var(--screen) - 15rem));--fs:calc(var(--col)*.098);--gap:clamp(1.5rem,(var(--screen) - var(--col) - var(--fs)*.7 - 23px - 10rem)/3,4.5rem)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Georgia,Gelasio,'Times New Roman',serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:18px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+main{width:var(--col);margin:0 auto;padding:var(--gap) 0 2rem}
+
+h1{font-weight:400;font-size:var(--fs);line-height:.7;white-space:nowrap}
+.rule{display:block;width:100%;height:10px;margin:18px 0 var(--gap);overflow:visible;fill:none;stroke:var(--text);stroke-width:1.5;stroke-linecap:round}
+.rule path{vector-effect:non-scaling-stroke}
+
+/* the note, set as on Monuments to Mediocrity: small. flush left, with the name, place and date as on World Leaders */
+.note{margin:calc(1.25rem - var(--gap)) 0 var(--gap);color:light-dark(#000,#fff);font-size:.6875rem;line-height:1.2;text-align:left;-webkit-hyphens:manual;hyphens:manual}
+.note p+p{margin-top:.75em}
+
+/* one album: the cover, its name and year, and the player */
+article{scroll-margin-top:3.75rem}
+/* the same pen line between every two albums, and before the links */
+article+.rule{margin:3.75rem 0}
+article img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:12px}
+.name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:1rem 0 .9rem}
+h2{min-width:0;font-size:1.5rem;font-weight:400;line-height:1.25;overflow-wrap:anywhere}
+.year{color:var(--text-muted)}
+@media(hover:hover){h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
+/* the players stay as their services draw them. color-scheme: without it a dark page puts white corners behind them */
+iframe{display:block;width:100%;height:352px;border:0;border-radius:12px;color-scheme:light}
+/* where else to listen. each line is tall enough for a thumb */
+.links{padding-left:1.15em;line-height:1.65}
+.links li{padding:.45rem 0}
+.links a{padding:.7rem .5rem .7rem 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+
+.end{display:flex;justify-content:center;gap:0 2.25rem;margin-top:3.5rem;font-size:.9rem;color:var(--text-muted)}
+.end a{padding:.55rem .25rem}
+@media(hover:hover){.end a:hover{color:var(--text)}}
+a:focus-visible{outline:1.5px solid currentColor;outline-offset:2px}
+@media(max-width:480px){body{font-size:17px}article+.rule{margin:3rem 0}}
+    </style>
+  </head>
+  <body>
+    <TopBar title="Music" />
+    <main id="top">
+      <h1>Music that I’ve made…</h1>
+      <svg class="rule" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path d={pen} /></svg>
+      <div class="note">
+        <p>Music is a thing I do on the side. I have no knowledge of music theory, and I don’t know how to play an instrument. So far, neither has stopped me.</p>
+        <p>I do it to wind down, relax, and zone out. It works like therapy, only louder.</p>
+        <p>What follows is the result.</p>
+        <p><b>— Minder Singh</b><br>Brooklyn, New York<br>December 31, 2026</p>
+      </div>
+      {
+        albums.map((a, i) => (
+          <>
+            <article id={a.id}>
+              <img
+                src={`/music/art/${a.id}.webp`}
+                width={a.spotify ? 640 : 500}
+                height={a.spotify ? 640 : 500}
+                alt={a.alt}
+                decoding="async"
+                loading={i ? 'lazy' : undefined}
+              />
+              <div class="name">
+                <h2><a href={`#${a.id}`}>{a.name}</a></h2>
+                <p class="year">{a.date.slice(0, 4)}</p>
+              </div>
+              <iframe
+                title={`${a.name}, ${a.spotify ? 'Spotify' : 'SoundCloud'} player`}
+                src={player(a)}
+                height="352"
+                allow={a.spotify ? 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' : 'autoplay; encrypted-media'}
+                loading="lazy"
+              />
+            </article>
+            <svg class="rule" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path d={pen} /></svg>
+          </>
+        ))
+      }
+      <ul class="links">
+        {links.map(([name, url]) => <li><a href={url}>{name}</a></li>)}
+      </ul>
+      <p class="end"><a href="#top">Back to the top</a></p>
+    </main>
+    <Rights />
+  </body>
+</html>

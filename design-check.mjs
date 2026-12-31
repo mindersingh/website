@@ -15,7 +15,7 @@ export const designSystem = () => ({
       const wrong = [];
       for (const { pathname } of pages) {
         const page = pathname.replace(/\/$/, '');
-        if (APART.includes(page)) continue;
+        if (page.startsWith('old') || APART.includes(page)) continue;
         const file = page === '404' || !page ? `${page || 'index'}.html` : `${page}/index.html`;
         const html = await readFile(fileURLToPath(new URL(file, dir)), 'utf8').catch(() => '');
         if (!html) continue; // not a page, like the feed

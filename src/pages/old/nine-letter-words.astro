@@ -1,0 +1,354 @@
+---
+import BaseHead from '../../components/old/BaseHead.astro';
+import TopBar from '../../components/old/TopBar.astro';
+import Rights from '../../components/old/Rights.astro';
+import words from '../../data/nine-letter-words.json';
+
+// 9-Letter Words, one under another in the order they were made. A word is a drawing (.webp) or a video (.mp4) in
+// public/nine-letter-words/art. A video has a still in public/nine-letter-words/stills: the very frame it starts on.
+// In src/data/nine-letter-words.json, ratio is the width of the piece over its height with the space down to the line,
+// gap is that space less the white already in the picture, and from is the second a video starts at the first time.
+const art = (file: string) => `/nine-letter-words/art/${file}`;
+const still = (id: string) => `/nine-letter-words/stills/${id}.jpg`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title="9-Letter Words"
+      description="9-Letter Words by Minder Singh: nine-letter words, each made as a three by three square of letters, from ink on paper to motion graphics."
+      image={{
+        url: 'https://www.mindersingh.com/nine-letter-words/share.jpg',
+        alt: 'The word Bubblegum, drawn in ink as a square of nine block letters',
+      }}
+    />
+    <style is:inline>
+/* Georgia isn't on Android: Gelasio has the same widths, and loads only where Georgia is missing */
+@font-face{font-family:Gelasio;src:url(/world-leaders/gelasio.woff2) format('woff2');font-display:swap;ascent-override:91.7%;descent-override:21.9%;line-gap-override:0%}
+@font-face{font-family:Gelasio;src:url(/world-leaders/gelasio-italic.woff2) format('woff2');font-style:italic;font-display:swap;ascent-override:91.7%;descent-override:21.9%;line-gap-override:0%}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131316);--text:light-dark(#1a1a1a,#ececec);--text-muted:light-dark(#6b6b6b,#9a9aa2);--accent:light-dark(#3b5bdb,#8aa2f2);--note:light-dark(#000,#fff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:3.25rem;--rights-below:3.25rem} /* the copyright line stays clear of the bar at the bottom */
+body{font-family:Georgia,Gelasio,'Times New Roman',serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:18px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video{display:block;width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+main{width:100%;max-width:calc(724px + 3rem);margin:0 auto;padding:0 1.5rem 2rem}
+
+/* the title page: one full screen, set as on the World Leaders page. title in row 2, pen line in 3, words in 4, and the arrow in 6, in the middle of the space under the words */
+.intro{min-height:100vh;min-height:100svh;margin-bottom:2rem;margin-bottom:calc(100lvh - 100svh + 2rem);display:grid;grid-template-rows:minmax(3.5rem,1.2fr) auto auto auto minmax(1.25rem,1fr) auto minmax(1.25rem,1fr);justify-items:center}
+/* the title starts where the line and the words under it do: the indent takes up the air at the left of the 9 */
+h1{--measure:min(100vw - 8rem,520px);grid-row:2;width:min(100% - 5rem,520px);font-size:max(1.875rem,var(--measure)*.104);font-weight:400;line-height:.7;white-space:nowrap;text-indent:-.045em}
+.rule{display:block;grid-row:3;width:min(100% - 5rem,520px);height:10px;margin:1.125rem 0 .875rem;overflow:visible;fill:none;stroke:var(--text);stroke-width:1.5;stroke-linecap:round}
+.rule path{vector-effect:non-scaling-stroke}
+/* the words and the signature: the same as on the World Leaders page */
+.note{grid-row:4;width:100%;max-width:600px;padding:0 2.5rem;color:var(--note);font-size:.6875rem;line-height:1.2;text-align:left}
+.note p+p{margin-top:.75em}
+.note .signed{margin-top:1rem;font-size:.625rem;line-height:1.3}
+/* medium: Georgia has only regular and bold, so a hairline stroke thickens the regular a little */
+.signed b{font-weight:500;-webkit-text-stroke:.2px currentColor}
+.down{grid-row:6;margin:-.5rem 0;padding:.5rem 1.5rem}
+.down svg{display:block;width:44px;overflow:visible;fill:none;stroke:var(--text);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* one word: its pieces, a thin line, then the word in the middle.
+   --r is a piece's width over its height, with the space down to the line. a piece never gets taller than the screen above the bar, less its line and word */
+figure{margin-top:6.125rem}
+.intro+figure{margin-top:0}
+figure>*{--tall:100vh;--w:min(100% - 3rem,max(7rem,(var(--tall) - 11rem)*var(--r)));width:var(--w);margin-inline:auto}
+@supports(height:100svh){figure>*{--tall:100svh}}
+figure>:is(img,video)~:is(img,video){margin-top:3rem}
+video{cursor:pointer;background:0/100% 100% no-repeat}
+/* the line: the thinnest the screen can draw, 66% as wide as the piece, in the middle, and always as far under the drawing itself. --g is that distance, less
+   the white already in the picture; below 0 the line sits on that white */
+hr{position:relative;height:0;border:0;border-top:1px solid var(--note);width:calc(var(--w)*.66);margin-top:calc(var(--w)*var(--g))}
+@media(min-resolution:1.5dppx){hr{border-top-width:.5px}}
+@media(min-resolution:2.5dppx){hr{border-top-width:.34px}}
+/* on black the white of a picture ends in an edge, so there the line keeps its distance from that */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) hr{margin-top:.75rem}}
+:root[data-theme=dark] hr{margin-top:.75rem}
+/* two pictures on light gray, lifted to the white of the page */
+#education img,#supernova img{filter:brightness(1.045)}
+figcaption{position:relative;min-width:12rem;height:44px;margin-top:.5rem;line-height:44px;text-align:center}
+figcaption a{display:inline-block;color:var(--note);font-size:.8125rem;font-style:italic;white-space:nowrap}
+figcaption a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.sound{display:block;height:44px;padding:0;border:0;background:none;color:var(--text-muted);font:inherit;font-size:.6875rem;line-height:44px;text-align:left;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+figcaption .sound{position:absolute;top:0;left:0}
+.sound:hover{color:var(--text)}
+.end{margin-top:5rem;font-size:.9rem;text-align:center;color:var(--text-muted)}
+figcaption :focus-visible,.sound:focus-visible{outline:1.5px solid currentColor;outline-offset:-2px;border-radius:6px}
+
+/* the World Leaders bar: stuck to the bottom, the full width of the screen, solid white with black marks in either color scheme */
+.pager{position:fixed;z-index:1;inset:auto 0 0;padding-bottom:env(safe-area-inset-bottom);background:#fff;color:#111;color-scheme:light;border-top:1px solid #d4d4d0;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;transition:transform .25s ease,visibility .25s}
+/* and the same white goes on below it, so nothing of the page shows through under a phone browser's own see-through bar */
+.pager::after{content:'';position:absolute;inset:100% 0 auto;height:8rem;background:#fff}
+@media(min-resolution:2dppx){.pager{border-top-width:.5px;border-top-color:#bcbcb8}}
+.pager.away{transform:translateY(100%);visibility:hidden}
+.pager[hidden]{display:none}
+.pager div{display:flex;justify-content:space-between;height:3.25rem;max-width:calc(724px + 3rem);margin:0 auto;padding:0 .5rem}
+.pager button{width:3.25rem;padding:0;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+.pager button:disabled{opacity:.25;cursor:default}
+.pager svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+/* the arrow for the order that shows is the dark one; in the order they were made and after a shuffle neither is */
+.sort path{opacity:.3}
+.sort[data-order=az] path:last-child,.sort[data-order=za] path:first-child{opacity:1}
+.dice svg{width:33px}
+.dice path{stroke-width:3}
+.dice .front{fill:#fff}
+.pager label{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;cursor:pointer}
+.where{display:grid;justify-items:center;max-width:100%;line-height:1.25}
+.where b{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:1rem;font-weight:400}
+.where span{color:#6b6b6b;font-size:.75rem}
+.where i{font-style:normal}
+.pager select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer}
+.pager button:focus-visible,.pager label:has(:focus-visible){outline:2px solid #3b5bdb;outline-offset:-4px}
+
+@media print{.pager{display:none}}
+@media(max-width:600px){h1{--measure:min(100vw - 7rem,520px)}main{padding-left:1rem;padding-right:1rem}figure{margin-top:5.375rem}}
+@media(max-width:480px){body{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.pager{transition:none}}
+    </style>
+  </head>
+  <body>
+    <TopBar title="9-Letter Words" />
+    <main>
+<div class="intro" id="top">
+<h1>9-Letter Words</h1>
+<svg class="rule" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1.5 5.35C22 4.4 41 4.8 63 5.15C92 5.7 112 4.25 141 4.55C168 4.9 187 5.95 214 5.55C240 5.15 262 4.1 298.5 4.85"/></svg>
+<div class="note">
+<p>Take any word with nine letters, stack it three by three, and it makes a square. I made the words on this page that way between February and September&nbsp;2022, to explore typography and&nbsp;grids.</p>
+<p>They started as ink on paper, grew into digital illustration, and ended up as motion&nbsp;graphics.</p>
+<p class="signed"><b>— Minder Singh</b><br>Brooklyn, New York<br>December 30, 2026</p>
+</div>
+<a class="down" href="#machinery" aria-label="Scroll down to the words"><svg viewBox="0 0 48 76" aria-hidden="true"><path d="M25.5 3.5C23.2 14 26.6 24.5 24.6 36.5C23.3 45 25 57 23.9 71"/><path d="M6.5 51.5C12.8 56.6 18.6 63.4 23.6 72.3C28.4 63.2 34.6 55.4 42.3 49.2"/></svg></a>
+</div>
+{
+  words.map((w, i) => (
+    <figure id={w.id}>
+      {w.file.endsWith('.mp4') ? (
+        <video
+          style={`background-image:url(${still(w.file.slice(0, -4))});--r:${w.ratio}`}
+          data-src={art(w.file)}
+          data-from={w.from}
+          poster={still(w.file.slice(0, -4))}
+          width={w.width}
+          height={w.height}
+          aria-label={`${w.name}, moving`}
+          muted
+          loop
+          playsinline
+          preload="none"
+        />
+      ) : (
+        <img
+          style={`--r:${w.ratio}`}
+          src={art(w.file)}
+          width={w.width}
+          height={w.height}
+          alt={w.name}
+          loading={i < 2 ? 'eager' : 'lazy'}
+          decoding="sync"
+        />
+      )}
+      <hr style={`--r:${w.ratio};--g:${w.gap}`} />
+      <figcaption style={`--r:${w.ratio}`}>
+        {w.sound && <button type="button" class="sound" data-for={art(w.file)} aria-pressed="false">Sound on</button>}
+        <a href={`#${w.id}`}>{w.name}</a>
+      </figcaption>
+    </figure>
+  ))
+}
+<p class="end"><a href="#top">Back to the top</a></p>
+    </main>
+<nav class="pager" aria-label="Words" hidden><div>
+<button type="button" data-step="-1" aria-label="Previous word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button type="button" class="sort" data-order="made" aria-label="Sort from A to Z" title="Sort from A to Z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19V5M3 9l4-4 4 4" /><path d="M17 5v14M13 15l4 4 4-4" /></svg></button>
+<label><span class="where"><b>{words[0].name}</b><span><i>01</i> / {words.length}</span></span><select aria-label="Go to word">{words.map((w) => <option value={w.id}>{w.name}</option>)}</select></label>
+<button type="button" class="dice" aria-label="Shuffle the words" title="Shuffle the words"><svg viewBox="0 0 33 28" aria-hidden="true"><g transform="rotate(14 22.5 9.5)"><rect x="16" y="3" width="13.5" height="13.5" rx="2.75" /></g><path d="M24.6 7.7h0" /><rect class="front" x="3" y="10" width="14.5" height="14.5" rx="2.75" /><path d="M7.6 14.6h0M12.9 19.9h0" /></svg></button>
+<button type="button" data-step="1" aria-label="Next word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div></nav>
+    <Rights />
+    <script is:inline>
+{
+  const made=[...document.querySelectorAll('figure')]; // in the order they were made
+  const name=f=>f.querySelector('figcaption a').textContent;
+  const sorted=[...made].sort((a,b)=>name(a).localeCompare(name(b),'en',{ignorePunctuation:true}));
+  let figures=made; // in the order they show
+  const pager=document.querySelector('.pager'),word=pager.querySelector('b'),count=pager.querySelector('i'),select=pager.querySelector('select');
+  const [prev,next]=pager.querySelectorAll('[data-step]'),sort=pager.querySelector('.sort'),last=made.length-1,still=matchMedia('(prefers-reduced-motion: reduce)');
+  const glide=()=>still.matches?'instant':'smooth';
+  let now=0,goal=null,timer; // goal: where a tap is heading, so quick taps add up
+
+  // Every word has a still: a drawing, or for a video the very frame it starts on, which also lies behind the video,
+  // so there is never an empty box or a jump when it begins to move. Stills load for all words, the nearest first.
+  const media=new Map(made.map(f=>[f,f.querySelector('img,video')])),videos=[...media.values()].filter(m=>m.matches('video'));
+  const thrifty=!!navigator.connection?.saveData; // the reader has asked for less data: only what is near
+  let ahead=1,busy=0; // ahead: 1 when heading down the page, -1 when heading up
+  const here=()=>goal??now;
+  const inView=new Set(); // videos at least half on the screen
+  let first=null; // the video now streaming in front of the reader: the rest waits until it moves
+  const brought=new Map();
+  const bring=f=>{
+    if(!brought.has(f)){
+      const m=media.get(f);let p=m;
+      if(m.matches('video')){p=new Image;p.src=m.poster}else m.loading='eager';
+      brought.set(f,new Promise(done=>{if(p.complete)done();else p.onload=p.onerror=done}));
+    }
+    return brought.get(f);
+  };
+  // Unpacks a drawing just before it is seen, so it doesn't show up a moment late. Not all of them: a phone would run out of memory.
+  const unpack=f=>bring(f).then(()=>{const m=media.get(f);if(m.matches('img'))return m.decode().catch(()=>{})});
+  const nearest=()=>{ // two words the way the reader is heading for each one behind
+    const out=[figures[here()]],reach=thrifty?4:last;
+    for(let k=1;k<=reach;k++){const on=[2*k-1,2*k].map(d=>figures[here()+ahead*d]);out.push(...on,figures[here()-ahead*k])}
+    return out.filter(Boolean);
+  };
+  const feed=()=>{
+    bring(figures[here()]);
+    if(busy<3)for(const f of inView.has(first)?nearest().slice(0,3):nearest())if(!brought.has(f)){busy++;bring(f).then(()=>{busy--;feed()});if(busy===3)break}
+  };
+  // Holds a jump for a moment, if it must, so the picture is there when the word is.
+  const wait=(...list)=>Promise.race([Promise.all(list.filter(Boolean).map(unpack)),new Promise(done=>setTimeout(done,700))]);
+
+  // Videos: fetched whole, one after the other, several words before they are reached, because a phone may ignore a
+  // video's own preload. One that is reached before it's all there plays as it comes in, from the still it shows.
+  // They play in place while at least half in view. Tap to pause. Only one has sound at a time.
+  const clips=new Map(); // what is fetched or on its way, by video
+  const along=(from,step,count,words)=>{
+    const out=[];
+    for(let i=from;words-->0&&out.length<count&&figures[i];i+=step){const m=media.get(figures[i]);if(m.matches('video'))out.push(m)}
+    return out;
+  };
+  const moves=v=>!v.dataset.held&&(!still.matches||v.dataset.asked);
+  const load=v=>{ // gives the video its file, set to the frame its still shows
+    if(v.src||!clips.get(v)?.url)return;
+    v.preload='auto';v.src=clips.get(v).url;
+    if(v.dataset.from)v.addEventListener('loadedmetadata',()=>{v.currentTime=+v.dataset.from},{once:true});
+  };
+  const unload=v=>{if(v.src){v.pause();v.removeAttribute('src');v.load()}};
+  // Reached too early: it streams, and has the connection to itself until it moves.
+  const whole=new WeakSet(); // videos that wouldn't stream: they wait for the whole file
+  let speed=0; // of the last whole file, in bytes a millisecond
+  const stream=v=>{
+    for(const [o,c] of [...clips])if(!c.url){c.stop.abort();clips.delete(o)}
+    clips.set(v,{url:v.dataset.src.replace('/art/','/stream/')});first=v; // from functions/, because an iPhone plays only what can be asked for in parts
+  };
+  const start=v=>{
+    if(!moves(v)||!inView.has(v))return;
+    const c=clips.get(v);
+    if(c&&!c.url){ // all but here: it starts when it is. if that takes too long after all, it streams
+      const left=c.size/speed-(performance.now()-c.from);
+      if(c.size&&left<400&&left>-800){setTimeout(start,left+850,v);return}
+    }
+    if(!c?.url){if(whole.has(v)){if(!c)fetchClip(v);return}stream(v)}
+    load(v);v.play().catch(()=>{if(first===v){first=null;feed();tend()}});
+  };
+  const fetchClip=v=>{
+    const c={stop:new AbortController,from:performance.now()};clips.set(v,c);
+    fetch(v.dataset.src,{signal:c.stop.signal}).then(r=>{if(!r.ok)throw r;c.size=+r.headers.get('content-length');return r.blob()})
+      .then(b=>{speed=b.size/(performance.now()-c.from);return b})
+      .then(b=>URL.createObjectURL(b.type==='video/mp4'?b:new Blob([b],{type:'video/mp4'})),()=>v.dataset.src)
+      .then(url=>{if(clips.get(v)!==c)return url.startsWith('blob:')&&URL.revokeObjectURL(url);c.url=url;tend()});
+  };
+  const forget=v=>{const c=clips.get(v);unload(v);clips.delete(v);if(c.url){if(c.url.startsWith('blob:'))URL.revokeObjectURL(c.url)}else c.stop.abort()};
+  const tend=()=>{
+    const at=here(),on=[...inView].filter(moves),quiet=still.matches;
+    const next=quiet?[]:along(at,ahead,thrifty?2:7,14),back=quiet||thrifty?[]:along(at-ahead,-ahead,2,6);
+    const want=[...new Set([...on,...next.slice(0,3),...back.slice(0,1),...next.slice(3),...back.slice(1)])];
+    const close=new Set([...inView,...next.slice(0,4),...back.slice(0,1)]); // a phone holds only so many videos at once
+    for(const [v,c] of [...clips]){
+      const far=Math.abs(figures.indexOf(v.closest('figure'))-at)>7;
+      if(!want.includes(v)&&!inView.has(v)&&(!c.url||far))forget(v);else if(!close.has(v))unload(v);
+    }
+    let going=[...clips.values()].filter(c=>!c.url).length;
+    on.forEach(v=>{if(v.paused)start(v)});
+    for(const v of want)if(!clips.has(v)&&!going&&!inView.has(first)){fetchClip(v);going++}
+    for(const v of close)load(v);
+  };
+  const watch=(v,isIn)=>{if(isIn){inView.add(v);start(v)}else{inView.delete(v);v.pause()}};
+  const seen=new IntersectionObserver(es=>{es.forEach(x=>watch(x.target,x.isIntersecting));feed();tend()},{threshold:.5});
+  // After a new order: a video that was moved may have stopped on the way, so look at each one again.
+  const settle=()=>{
+    videos.forEach(v=>{const r=v.getBoundingClientRect();watch(v,Math.min(r.bottom,innerHeight)-Math.max(r.top,0)>=r.height/2)});
+    feed();tend();
+  };
+  const ask=v=>{delete v.dataset.held;v.dataset.asked=1;start(v);tend()};
+  const buttonOf=v=>document.querySelector(`.sound[data-for="${v.dataset.src}"]`);
+  const sound=(v,on)=>{v.muted=!on;const b=buttonOf(v);if(b){b.textContent=on?'Sound off':'Sound on';b.setAttribute('aria-pressed',on)}};
+  videos.forEach(v=>{
+    seen.observe(v);
+    v.addEventListener('error',()=>{
+      if(!v.src.includes('/stream/'))return;
+      whole.add(v);unload(v);clips.delete(v);if(first===v)first=null;
+      if(inView.has(v))fetchClip(v);
+    });
+    v.addEventListener('playing',()=>{if(first===v){first=null;feed();tend()}});
+    v.addEventListener('click',()=>{if(v.paused)ask(v);else{v.dataset.held=1;v.pause()}});
+    buttonOf(v)?.addEventListener('click',()=>{const on=v.muted;videos.forEach(o=>o.muted||sound(o,false));sound(v,on);if(on)ask(v)});
+  });
+  let reached=null;
+  const prepare=()=>{ // when the reader reaches another word
+    const f=figures[here()];if(f===reached)return;
+    if(reached){const d=here()-figures.indexOf(reached);if(d)ahead=d>0?1:-1}
+    reached=f;[0,1,2,-1].map(d=>figures[here()+ahead*d]).filter(Boolean).forEach(unpack);feed();tend();
+  };
+
+  let jump=0;
+
+  // Names the word being looked at, a little above the middle of the screen. Stays away from the title page.
+  const update=()=>{
+    const eye=innerHeight*.4;let lo=0,hi=last;
+    while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(figures[mid].getBoundingClientRect().top<=eye)lo=mid;else hi=mid-1}
+    now=lo;const at=goal??now;
+    word.textContent=name(figures[at]);count.textContent=String(at+1).padStart(2,'0');select.selectedIndex=at;prev.disabled=at===0;next.disabled=at===last;
+    const away=figures[0].getBoundingClientRect().top>innerHeight*.6;
+    pager.classList.toggle('away',away);prepare();
+  };
+  // Where the page rests with a whole word above the bar, in the middle. One with several pieces starts at the top.
+  const home=f=>scrollY+f.getBoundingClientRect().top-Math.max((innerHeight-pager.offsetHeight-f.offsetHeight)/2,12);
+  const go=(i,behavior)=>{
+    dispatchEvent(new Event('topbar:jump')); // not scrolling: the bar at the top gets out of the way of the word
+    goal=Math.min(Math.max(i,0),last);scrollTo({top:home(figures[goal]),behavior});
+    clearTimeout(timer);timer=setTimeout(()=>{goal=null;update()},900);update();
+  };
+  pager.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.step){jump++;go((goal??now)+Number(b.dataset.step),glide())}});
+
+  // Puts the words in a new order, and starts again from the first.
+  const choices=new Map(made.map((f,i)=>[f,select.options[i]])),end=document.querySelector('.end');
+  const label={made:'Sort from A to Z',az:'Sort from Z to A',za:'Back to the order they were made',mixed:'Sort from A to Z'};
+  const arrange=async(list,order)=>{
+    sort.dataset.order=order;sort.title=label[order];sort.setAttribute('aria-label',label[order]);
+    const mine=++jump;await wait(list[0],list[1]);if(mine!==jump)return;
+    figures=list;end.before(...list);select.append(...list.map(f=>choices.get(f)));
+    go(0,'instant');requestAnimationFrame(settle);
+  };
+  sort.addEventListener('click',()=>{
+    const order=sort.dataset.order;
+    if(order==='az')arrange([...sorted].reverse(),'za');else if(order==='za')arrange(made,'made');else arrange(sorted,'az');
+  });
+  pager.querySelector('.dice').addEventListener('click',()=>{
+    const list=[...made];
+    for(let i=last;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+    arrange(list,'mixed');
+  });
+  select.addEventListener('change',async()=>{const i=select.selectedIndex,mine=++jump;await wait(figures[i]);if(mine===jump)go(i,'instant')});
+  let queued=false;
+  const onMove=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;update()})};
+  addEventListener('scroll',onMove,{passive:true});addEventListener('resize',onMove);
+  document.querySelector('.down').addEventListener('click',e=>{e.preventDefault();go(0,glide())});
+  // A link straight to one word.
+  const toHash=()=>{const i=figures.findIndex(f=>`#${f.id}`===location.hash);if(i>=0)go(i,'instant')};
+  addEventListener('hashchange',toHash);
+
+  pager.hidden=false;update();toHash();
+  // The browser does its own landing on a link's word once the page is loaded: land again, whole and centered,
+  // unless a hand is already on the page.
+  if(location.hash){
+    let mine=true;const land=()=>mine&&toHash();
+    for(const type of ['wheel','touchstart','pointerdown','keydown'])addEventListener(type,()=>{mine=false},{once:true,passive:true});
+    addEventListener('load',()=>requestAnimationFrame(land));setTimeout(()=>{mine=false},4000);
+  }
+}
+    </script>
+  </body>
+</html>

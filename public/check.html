@@ -15,32 +15,52 @@ async function act(f,a){
   if(a==='foot')await go(1e7);
   if(a==='piece'){await go(d.querySelector('figure').offsetTop-20)}
   if(a==='test'){
-    const ok=(c,t)=>say((c?'ok   ':'FAIL ')+f.dataset.p+' '+w.innerWidth+' '+t),open=()=>top.classList.contains('open'),state=()=>top.className.replace(/ ?astro-\S+/g,'');
+    const ok=(c,t)=>say((c?'ok   ':'FAIL ')+f.dataset.p+' '+w.innerWidth+' '+t),open=()=>top.classList.contains('menu-open'),state=()=>top.className.replace(/ ?astro-\S+/g,'');
     await go(0);if(!top.classList.contains('rest')){ok(!/on|leave/.test(state()),'hidden at the start: '+state());await go(900);await go(840)}
     ok(/ on/.test(state()),'bar in: '+state());
     const box=e=>e.getBoundingClientRect();ok(box(b).right===d.documentElement.clientWidth&&box(b).height===44,'button reaches the edge '+box(b).width);
-    ok(box(top.querySelector('.name')).right<box(top.querySelector('.here')).left,'name and title apart by '+(box(top.querySelector('.here')).left-box(top.querySelector('.name svg')).right));
+    ok(box(top.querySelector('.home')).right<box(top.querySelector('.here')).left,'name and title apart by '+(box(top.querySelector('.here')).left-box(top.querySelector('.home svg')).right));
     ok(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'no sideways scroll');
     b.click();await sleep(500);ok(open()&&b.getAttribute('aria-expanded')==='true','opens');
-    const dr=top.querySelector('.drawer');ok(Math.round(box(dr).top)===44,'drawer under the bar at '+box(dr).top+' to '+box(dr).bottom+' of '+w.innerHeight);
+    const dr=top.querySelector('.menu-drawer');ok(Math.round(box(dr).top)===44,'drawer under the bar at '+box(dr).top+' to '+box(dr).bottom+' of '+w.innerHeight);
     const links=[...dr.querySelectorAll('a')];ok(links.length>=7,'links: '+links.map(l=>l.getAttribute('href')).join(' '));
     say('     here: '+dr.querySelector('[aria-current]')?.ariaLabel);
-    const wh=new w.WheelEvent('wheel',{deltaY:200,bubbles:true,cancelable:true});top.querySelector('.behind').dispatchEvent(wh);ok(wh.defaultPrevented,'wheel on the page is held');
+    const wh=new w.WheelEvent('wheel',{deltaY:200,bubbles:true,cancelable:true});top.querySelector('.menu-cover').dispatchEvent(wh);ok(wh.defaultPrevented,'wheel on the page is held');
     const wh2=new w.WheelEvent('wheel',{deltaY:200,bubbles:true,cancelable:true});links[0].dispatchEvent(wh2);ok(wh2.defaultPrevented===(dr.scrollHeight<=dr.clientHeight+1),'wheel on the list: '+(wh2.defaultPrevented?'held':'scrolls it'));
-    ok(d.elementFromPoint(w.innerWidth/2,Math.min(box(dr).bottom+20,w.innerHeight-10))?.className.includes('behind')||box(dr).bottom>w.innerHeight-20,'the page is covered');
+    ok(d.elementFromPoint(w.innerWidth/2,Math.min(box(dr).bottom+20,w.innerHeight-10))?.className.includes('menu-cover')||box(dr).bottom>w.innerHeight-20,'the page is covered');
     const key=k=>{const e=new w.KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true});(d.activeElement||d.body).dispatchEvent(e);return e};
     f.focus();w.focus();key('ArrowDown');ok(d.activeElement===links[0],'arrow down to the first');key('ArrowUp');ok(d.activeElement===links.at(-1),'arrow up to the last');key('Home');ok(d.activeElement===links[0],'Home');
     key('Escape');ok(!open()&&d.activeElement===b,'Escape closes, back on MENU');await sleep(500);ok(w.getComputedStyle(dr).visibility==='hidden','drawer gone');
-    b.click();await sleep(60);b.click();ok(!open(),'pressed twice');b.click();await sleep(480);top.querySelector('.behind').click();ok(!open(),'a tap on the page closes');
+    b.click();await sleep(60);b.click();ok(!open(),'pressed twice');b.click();await sleep(480);top.querySelector('.menu-cover').click();ok(!open(),'a tap on the page closes');
     b.click();await sleep(480);
     const T=(y,t)=>{const p=new w.Touch({identifier:1,target:links[3],clientX:50,clientY:y});return links[3].dispatchEvent(new w.TouchEvent(t,{touches:t==='touchend'?[]:[p],changedTouches:[p],bubbles:true,cancelable:true}))};
-    try{T(200,'touchstart');const held=!T(180,'touchmove');ok(held&&open(),'a small move is held');T(120,'touchmove');ok(!open(),'a swipe up closes')}catch(e){say('     no touch here: '+e.message);top.querySelector('.behind').click()}
-    await sleep(450);b.click();await sleep(480);const cur=dr.querySelector('[aria-current]');if(cur){const at=w.location.href;cur.click();await sleep(200);ok(!open()&&w.location.href===at,'the page you are on: closes')}else top.querySelector('.behind').click();
+    try{T(200,'touchstart');const held=!T(180,'touchmove');ok(held&&open(),'a small move is held');T(120,'touchmove');ok(!open(),'a swipe up closes')}catch(e){say('     no touch here: '+e.message);top.querySelector('.menu-cover').click()}
+    await sleep(450);b.click();await sleep(480);const cur=dr.querySelector('[aria-current]');if(cur){const at=w.location.href;cur.click();await sleep(200);ok(!open()&&w.location.href===at,'the page you are on: closes')}else top.querySelector('.menu-cover').click();
     b.click();await sleep(480);w.dispatchEvent(new w.Event('topbar:jump'));ok(!open(),'a jump closes it');await sleep(1200);
     const y=w.scrollY;await go(y+400);ok(!/ on/.test(state()),'bar leaves on the way down: '+state());await go(y+300);ok(/ on/.test(state()),'and comes back');
   }
 }
+// #cmp|w|h: every page against its old self
+const P=['color','font-family','font-size','font-weight','font-style','line-height','letter-spacing','text-align','white-space','text-decoration-line','background-color','border-top-width','opacity','stroke','stroke-width','text-indent','display','visibility'];
+async function compare(p,W,H){
+  const load=src=>new Promise(r=>{const f=document.createElement('iframe');f.width=W;f.height=H;f.src=src;f.onload=()=>r(f);document.getElementById('f').append(f)});
+  const [a,b]=await Promise.all([load('/old/'+p+'/'),load('/'+p+'/')]);await sleep(1500);
+  for(const f of [a,b])f.contentWindow.scrollTo({top:0,behavior:'instant'});await sleep(200);
+  const list=f=>[...f.contentDocument.querySelectorAll('main,main *,.pager,.pager *,.rights,.rights *,.copied,body')].filter(e=>!e.matches('option,script,style'));
+  const A=list(a),B=list(b);let n=0;const seen=new Set;
+  if(A.length!==B.length)say(`${p} ${W}: ${A.length} parts before, ${B.length} now`);
+  const at=e=>e.tagName.toLowerCase()+(e.className.baseVal??e.className?'.'+String(e.className.baseVal??e.className).replace(/ ?astro-\S+/g,'').split(' ')[0]:'');
+  for(let i=0;i<Math.min(A.length,B.length);i++){
+    if(at(A[i])!==at(B[i])){say(`${p} ${W}: order ${at(A[i])} / ${at(B[i])}`);break}
+    const r=A[i].getBoundingClientRect(),q=B[i].getBoundingClientRect(),c=a.contentWindow.getComputedStyle(A[i]),d=b.contentWindow.getComputedStyle(B[i]),bad=[];
+    for(const k of ['x','y','width','height'])if(Math.abs(r[k]-q[k])>.05)bad.push(k+' '+r[k].toFixed(1)+'>'+q[k].toFixed(1));
+    for(const k of P){const x=c.getPropertyValue(k).replace(/['"]/g,''),y=d.getPropertyValue(k).replace(/['"]/g,'');if(x!==y)bad.push(k+' '+x+'>'+y)}
+    if(bad.length){n++;const key=at(A[i])+bad.map(t=>t.split(' ')[0]).join();if(!seen.has(key)&&seen.size<14){seen.add(key);say(`   ${at(A[i])}: ${bad.join('; ')}`)}}
+  }
+  say(`${p} ${W}x${H}: ${A.length} parts, ${n} differ`);a.remove();b.remove();
+}
 addEventListener('load',async()=>{
+  if(location.hash.startsWith('#cmp')){const [,W,H,only]=location.hash.split('|');for(const p of ['nine-letter-words','at-the-wharf','music','monuments-to-mediocrity','world-leaders'])if(!only||p===only)await compare(p,W,H);say('done');return}
   const list=decodeURIComponent(location.hash.slice(1)).split(',').map(s=>s.split('|'));
   await Promise.all(list.map(([p,W,H,a])=>new Promise(r=>{const f=document.createElement('iframe');f.width=W;f.height=H;f.dataset.p=p;f.src=p;f.onload=()=>act(f,a).catch(e=>say('ERR '+p+' '+e.message)).then(r);document.getElementById('f').append(f)})));
   say('done');

@@ -1,0 +1,1367 @@
+---
+import BaseHead from '../../components/old/BaseHead.astro';
+import Rights from '../../components/old/Rights.astro';
+import TopBar from '../../components/old/TopBar.astro';
+import '../../styles/old.css';
+import leaders from '../../data/world-leaders.json';
+import places from '../../data/world-places.json';
+import photos from '../../data/leader-photos.json';
+
+// Drawings live in public/world-leaders/720 and /1280, one file per portrait, in
+// two widths. Order, names and descriptions come from src/data/world-leaders.json,
+// where "was" is the original file's name.
+const EAGER = 2;
+// "Congo, Republic of the" sorts under C in the list, and reads "Republic of the Congo" as a title.
+const title = (country: string) => country.replace(/^(.*), (.*)$/, '$2 $1');
+// What a post's drawer shows of its country, and whose photo the leader's is.
+const placeOf = (l: { globe: string }) => places[l.globe as keyof typeof places];
+const creditOf = (l: { id: string }) => (photos as Record<string, { by: string; license: string; licenseUrl: string; page: string }>)[l.id];
+// "5,172,836" reads "5.2M" and "1,438,069,596" reads "1.4B". Under a million the number stays whole.
+const people = (pop: string) => {
+  const n = Number(pop.replaceAll(',', ''));
+  if (n >= 999_950_000) return `${Number((n / 1e9).toFixed(1))} Billion`;
+  return n >= 1e6 ? `${Number((n / 1e6).toFixed(1))} Million` : pop;
+};
+// Capitals as tall as Georgia's numbers: the letters go in <small>.
+const pieces = (line: string) => line.split(/([A-Za-z]+)/);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title="World Leaders 2019–2020"
+      description="World Leaders, hand-drawn caricatures by Minder Singh. One for every country, in alphabetical order."
+      image={{
+        url: 'https://www.mindersingh.com/world-leaders/share.jpg',
+        alt: 'A crowd of hand-drawn world leaders, with the title World Leaders 2019–2020',
+      }}
+    />
+  </head>
+  <body>
+    <TopBar title="World Leaders" />
+    <main lang="en" class="leaders">
+      <div class="intro" id="top">
+        <h1>World Leaders <span>2019–2020</span></h1>
+        <!-- the pen line, drawn once here and used again in every post -->
+        <svg class="rule" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true">
+          <path id="pen" vector-effect="non-scaling-stroke" d="M1.5 5.35C22 4.4 41 4.8 63 5.15C92 5.7 112 4.25 141 4.55C168 4.9 187 5.95 214 5.55C240 5.15 262 4.1 298.5 4.85" />
+        </svg>
+        <div class="note">
+          <p>
+            The portraits on this page were drawn by hand between June 2019 and June 2020, one for every country,
+            arranged in alphabetical order from Abkhazia to&nbsp;Zimbabwe.
+          </p>
+          <p>
+            The project began with a simple question: who is running the world? It was an effort to
+            learn who these people are and put faces to the names of those in&nbsp;power.
+          </p>
+          <p>
+            Names, ages, and titles reflect the date each portrait was drawn. Together, they offer a
+            record of the people leading the world’s countries during that&nbsp;year.
+          </p>
+          <p class="signed">
+            <b>— Minder Singh</b><br />
+            Brooklyn, New York<br />
+            December 29, 2026
+          </p>
+        </div>
+        <a class="down" href={`#${leaders[0].id}`} aria-label="Scroll down to the drawings">
+          <svg viewBox="0 0 48 76" aria-hidden="true">
+            <path d="M25.5 3.5C23.2 14 26.6 24.5 24.6 36.5C23.3 45 25 57 23.9 71" />
+            <path d="M6.5 51.5C12.8 56.6 18.6 63.4 23.6 72.3C28.4 63.2 34.6 55.4 42.3 49.2" />
+          </svg>
+        </a>
+      </div>
+
+      {
+        leaders.map((l, i) => (
+          <>
+          <figure id={l.id} style={`--rows: ${l.terms.length + (l.office.length > 36 ? 1.25 : 0) + (l.name.length > 24 ? 1.75 : 0)}; --story: ${l.fate.length}; --shape: ${(l.w / l.h).toFixed(3)}`}>
+            <figcaption style={`--letters: ${title(l.country).length}`}>
+              <a href={`#${l.id}`}>{title(l.country)}</a>
+              <button type="button" class="share" aria-label={`Share ${title(l.country)}`} title="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#share" /></svg></button>
+              <p class="drawn">{l.drawn}</p>
+            </figcaption>
+            <a href={`/world-leaders/1280/${l.id}.webp`}>
+              <picture>
+                <img
+                  src={`/world-leaders/720/${l.id}.webp`}
+                  srcset={`/world-leaders/720/${l.id}.webp 720w, /world-leaders/1280/${l.id}.webp 1280w`}
+                  sizes="(max-width: 600px) 100vw, 720px"
+                  width={l.w}
+                  height={l.h}
+                  alt={l.alt}
+                  loading={i < EAGER ? 'eager' : 'lazy'}
+                  decoding="sync"
+                />
+              </picture>
+            </a>
+            <div class="about">
+              <div class="who">
+                <p>{l.name.replace(/, (?=\d)/, ',\u00a0')}</p>
+                <p>{l.office}</p>
+                {l.terms.map((term) => (
+                  <p>{pieces(term).map((part, n) => (n % 2 ? <small>{part}</small> : part))}</p>
+                ))}
+                {creditOf(l) && <img class="photo" src={`/world-leaders/photos/${l.id}.webp`} width="288" height="288" alt={l.name.replace(/, \d.*/, '')} loading="lazy" decoding="sync" />}
+              </div>
+              <p class="fate">{l.fate}</p>
+            </div>
+            <details data-place={l.globe} data-flag={l.flag}>
+              <summary aria-label={`More about ${title(l.country)}`}>
+                <svg class="across" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg>
+                <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron" /></svg>
+              </summary>
+              <div class="drawer">
+                <div class="place">
+                  <div class="line"><span class="mark" style={`width: ${((l.flag * 15) / 78).toFixed(1)}px`}></span><h3>{title(l.country)}</h3></div>
+                  <p class="pop"><small>Population</small>: {people(placeOf(l).pop)}</p>
+                  <p class="est">{placeOf(l).est}</p>
+                  <div class="globe"></div>
+                </div>
+                <div class="facts">
+                  <div>
+                    <h4>Facts:</h4>
+                    <ul role="list">{placeOf(l).facts.map((fact) => <li>{fact}</li>)}</ul>
+                  </div>
+                </div>
+                {creditOf(l) && (
+                  <p class="credit">
+                    Photo: <a href={creditOf(l).page}>{creditOf(l).by}</a>{creditOf(l).license && ', '}{creditOf(l).licenseUrl ? <a href={creditOf(l).licenseUrl}>{creditOf(l).license}</a> : creditOf(l).license}, cropped, black and white
+                  </p>
+                )}
+                <button type="button" class="shut" aria-label="Close"><svg class="across" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><use href="#pen" /></svg><svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><use href="#cross" /></svg></button>
+              </div>
+            </details>
+          </figure>
+          </>
+        ))
+      }
+
+      <div class="sources">
+        <p>
+          Population, under each country's name, is the United Nations estimate for July 1, 2023, from World Population
+          Prospects 2024, rounded from one million up. The UN works these out from censuses, surveys and records of births, deaths
+          and migration. China is the mainland only, and France leaves out its overseas regions.
+        </p>
+        <p>
+          Ten places use their own latest count or a local estimate instead: Abkhazia (2022), Artsakh
+          (2015), Cook Islands (2021), Kosovo (2024), Niue (2022), Northern Cyprus (2023), Somaliland
+          (2024), South Ossetia (2022), Transnistria (2024) and Vatican City (2024). The UN also counts
+          Abkhazia and South Ossetia in Georgia, Northern Cyprus in Cyprus, Somaliland in Somalia and
+          Transnistria in Moldova.
+        </p>
+        <p>
+          Maps are drawn from Natural Earth data. Time in office adds up every term in the
+          same post. It and the notes on what became of each leader are as of December 30, 2026.
+          The descriptions and facts about each country come mostly from Wikipedia. Photos of the leaders
+          are from Wikimedia Commons, each credited under its country's facts, cropped to the head and
+          shown in black and white.
+        </p>
+      </div>
+      <p class="end"><a href="#top">Back to the top</a></p>
+    </main>
+    <nav class="pager" aria-label="Drawings" hidden>
+      <div>
+        <button type="button" data-step="-1" aria-label="Previous drawing">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button type="button" class="sort" data-order="az" aria-label="Sort from Z to A" title="Sort from Z to A">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19V5M3 9l4-4 4 4" /><path d="M17 5v14M13 15l4 4 4-4" /></svg>
+        </button>
+        <label>
+          <span class="where">
+            <b>{leaders[0].country}</b>
+            <span><i>01</i> / {leaders.length}</span>
+          </span>
+          <select aria-label="Go to country">
+            {leaders.map((l, i) => <option value={l.id}>{l.country}{leaders[i - 1]?.country === l.country ? ' (2)' : ''}</option>)}
+          </select>
+        </label>
+        <button type="button" class="dice" aria-label="Shuffle the drawings" title="Shuffle the drawings">
+          <svg viewBox="0 0 33 28" aria-hidden="true">
+            <g transform="rotate(14 22.5 9.5)"><rect x="16" y="3" width="13.5" height="13.5" rx="2.75" /></g><path d="M24.6 7.7h0" />
+            <rect class="front" x="3" y="10" width="14.5" height="14.5" rx="2.75" /><path d="M7.6 14.6h0M12.9 19.9h0" />
+          </svg>
+        </button>
+        <button type="button" data-step="1" aria-label="Next drawing">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+    </nav>
+    <svg class="shapes" aria-hidden="true"><path id="share" d="M12 15V3M8 7l4-4 4 4M7.5 10.5H5V21h14V10.5h-2.5" /><path id="chevron" d="M19 9l-7 7-7-7" /><path id="cross" d="M6 6l12 12M18 6L6 18" /></svg>
+    <span class="copied" role="status"></span>
+    <Rights />
+    <script is:inline>
+      {
+        const sorted = [...document.querySelectorAll('.leaders figure')];
+        let figures = sorted; // in the order they show
+        const pager = document.querySelector('.pager');
+        const country = pager.querySelector('b');
+        const count = pager.querySelector('i');
+        const select = pager.querySelector('select');
+        const [prev, next] = pager.querySelectorAll('[data-step]');
+        const sort = pager.querySelector('.sort');
+        const last = figures.length - 1;
+        const name = (figure) => figure.querySelector('figcaption a').textContent.trim();
+        const glide = () =>
+          matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+        let now = 0;
+        let goal = null; // where a tap is heading, so quick taps add up
+        let timer;
+
+        // Drawings load well before they are needed: the ones around the post being looked at first, then all
+        // the rest quietly, nearest first in the order that shows. Only the next few are kept unpacked, since 206
+        // open drawings would be too much for a phone.
+        const art = (figure) => figure.querySelector('picture img');
+        const photoOf = (figure) => figure.querySelector('.photo');
+        const load = (img) => (img.loading = 'eager');
+        const loadPhoto = (img) => (img.loading = 'eager');
+        const loads = new Map();
+        const loaded = (img, start) =>
+          new Promise((done) => {
+            if (!img || img.naturalWidth) return done();
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+            start(img);
+          });
+        const bring = (figure) => {
+          if (!loads.has(figure)) {
+            loads.set(figure, Promise.all([loaded(art(figure), load), loaded(photoOf(figure), loadPhoto)]));
+          }
+          return loads.get(figure);
+        };
+        const unpack = (figure) => bring(figure).then(() => Promise.all([art(figure).decode(), photoOf(figure)?.decode()])).catch(() => {});
+        let warmed;
+        const warm = (at) => {
+          if (warmed === figures[at]) return;
+          warmed = figures[at];
+          for (const step of [0, 1, -1, 2, 3, -2, 4]) if (figures[at + step]) unpack(figures[at + step]);
+          // and what their drawers show, so a tap opens on finished pictures
+          for (const step of [0, 1, -1, 2, -2]) if (figures[at + step]) kitOf(figures[at + step]).unpack();
+        };
+        const nearest = () => {
+          const at = goal ?? now;
+          for (let d = 0; d <= last * 3; d++) {
+            for (const i of [at + d, at - d / 3]) if (figures[i] && !loads.has(figures[i])) return figures[i];
+          }
+        };
+        const fill = async () => {
+          for (let figure = nearest(); figure; figure = nearest()) await bring(figure);
+          // the drawings are in: now the drawers' pictures for every other post
+          for (const figure of figures) if (!kits.has(figure)) await kitOf(figure).ready;
+        };
+        // Holds a jump for a moment, if it must, so the drawing is there when the post is.
+        const wait = (...list) =>
+          Promise.race([Promise.all(list.filter(Boolean).map(unpack)), new Promise((done) => setTimeout(done, 700))]);
+        let jump = 0;
+
+        // Counts the drawing being looked at, a little above the middle of the screen. Stays away from the title page.
+        const update = () => {
+          const eye = innerHeight * 0.4;
+          let lo = 0;
+          let hi = last;
+          while (lo < hi) {
+            const mid = Math.ceil((lo + hi) / 2);
+            if (figures[mid].getBoundingClientRect().top <= eye) lo = mid;
+            else hi = mid - 1;
+          }
+          now = lo;
+          const at = goal ?? now;
+          country.textContent = name(figures[at]);
+          count.textContent = String(at + 1).padStart(2, '0');
+          select.selectedIndex = at;
+          prev.disabled = at === 0;
+          next.disabled = at === last;
+          warm(at);
+          pager.classList.toggle('away', figures[0].getBoundingClientRect().top > innerHeight * 0.6);
+        };
+        // When the page moves by itself, up or down, the bar at the top keeps out of the way.
+        const quiet = () => dispatchEvent(new Event('topbar:jump'));
+        const go = (i, behavior) => {
+          quiet();
+          goal = Math.min(Math.max(i, 0), last);
+          const figure = figures[goal];
+          stop();
+          shut(behavior === 'instant' ? sorted : [figure]);
+          scrollTo({ top: home(figure), behavior });
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            goal = null;
+            // there: the drawers left open elsewhere close out of sight. not if a hand has moved the page meanwhile
+            if (Math.abs(scrollY - home(figure)) < 3) shut(sorted.filter((f) => f !== figure));
+            update();
+          }, 900);
+          update();
+        };
+        // Where the page rests with a whole post, closed, centered above the bar.
+        const home = (figure) => {
+          const spare = innerHeight - pager.offsetHeight - figure.offsetHeight;
+          return scrollY + figure.getBoundingClientRect().top - Math.max(spare / 2, 12);
+        };
+
+        // Each post has a drawer about the country: its population, founding, map and facts.
+        // It is a plain <details>, so it also opens by keyboard, for a screen reader and without this script.
+        const drawerOf = (figure) => figure.querySelector('details');
+        // While a drawer is open its post stays put under the line it started from, instead of centering again.
+        const pin = (figure) => {
+          const top = figure.querySelector('figcaption').getBoundingClientRect().top - figure.getBoundingClientRect().top;
+          figure.style.paddingTop = `${top}px`;
+          figure.classList.add('open');
+        };
+        const unpin = (figure) => {
+          drawerOf(figure).open = false;
+          figure.classList.remove('open', 'closing');
+          figure.style.paddingTop = '';
+        };
+        // Closes drawers at once, without the post on screen moving.
+        const shut = (list) => {
+          const open = list.filter((f) => drawerOf(f).open);
+          if (!open.length) return;
+          const here = figures[now];
+          const before = here.getBoundingClientRect().top;
+          open.forEach(unpin);
+          const moved = here.getBoundingClientRect().top - before;
+          if (!moved) return;
+          quiet();
+          scrollBy({ top: moved, behavior: 'instant' });
+        };
+        const leadersEl = document.querySelector('.leaders');
+        let moving = null; // the drawer on its way
+        const stop = () => moving?.end();
+        // Opens or closes a drawer, and brings along the page: an opening drawer comes up into view, as far as
+        // its arrow at the top of the screen. A closing one folds up where it is: what is above it stays still, and
+        // the rest of the page pulls up under it, with no scrolling.
+        // The page is laid out open for the whole way: the drawer is uncovered or covered, and the posts after it
+        // slide, by the same clock. A tap on the way turns the clock around.
+        const slide = (figure, opening) => {
+          if (moving?.figure === figure) return moving.turn(opening);
+          stop();
+          clearTimeout(timer);
+          goal = null;
+          const details = drawerOf(figure);
+          const root = document.documentElement;
+          const bar = innerHeight - pager.offsetHeight;
+          const from = scrollY;
+          root.style.overflowAnchor = 'none';
+          if (opening) {
+            kitOf(figure);
+            figure.closed = figure.offsetHeight;
+            pin(figure);
+            details.open = true;
+          } else figure.classList.add('closing');
+          const grown = figure.offsetHeight - figure.closed;
+          const arrow = details.getBoundingClientRect();
+          // Only two things move the page for a closing drawer: its arrow is at or above the top of the screen, so the end of
+          // the story has to come back into view, or the page is about to get too short for where it stands.
+          const back = arrow.top < 19 ? from + arrow.top - 48 : from;
+          const shutAt = opening ? from : Math.max(0, Math.min(back, root.scrollHeight - grown - innerHeight));
+          const openAt = opening ? from + Math.max(0, Math.min(arrow.bottom + 12 - bar, arrow.top - 20)) : from;
+          // the top bar leaves if the page is about to move, or if it would lie over the arrow this ends at
+          if (Math.abs((opening ? openAt : shutAt) - from) > 0.5 || arrow.top < 64) quiet();
+          const moves = [];
+          let hands = false; // a finger or a wheel takes the page over
+          const take = () => (hands = true);
+          const signs = ['wheel', 'touchmove'];
+          signs.forEach((type) => addEventListener(type, take, { passive: true }));
+          const done = () => signs.forEach((type) => removeEventListener(type, take));
+          const scroll = (top) => {
+            if (!hands && Math.abs(scrollY - top) > 0.5) scrollTo({ top, behavior: 'instant' });
+          };
+          const me = (moving = {
+            figure,
+            opening,
+            turn(way) {
+              if (way === me.opening) return;
+              me.opening = way;
+              figure.classList.toggle('closing', !way);
+              moves.forEach((move) => move.reverse());
+            },
+            end() {
+              if (moving !== me) return;
+              moving = null;
+              const to = me.opening ? openAt : shutAt;
+              scroll(to);
+              // a hand may have taken the page past the drawer: then what it looks at stays put
+              const seen = figures.find((f) => f.getBoundingClientRect().bottom > 0) ?? figure;
+              const before = seen.getBoundingClientRect().top;
+              if (!me.opening) unpin(figure);
+              moves.forEach((move) => move.cancel());
+              const moved = seen.getBoundingClientRect().top - before;
+              if (Math.abs(moved) > 0.5) {
+                quiet();
+                scrollBy({ top: moved, behavior: 'instant' });
+              }
+              update();
+              root.style.overflowAnchor = '';
+              if (to === from) return done();
+              // and once more a little later, should the browser have lost the last step of the scroll
+              const check = () => moving || goal !== null || scroll(to);
+              setTimeout(check, 60);
+              setTimeout(() => {
+                check();
+                done();
+              }, 250);
+            },
+          });
+          if (glide() === 'instant') return me.end();
+          const timing = { duration: opening ? 480 : 420, easing: 'cubic-bezier(0.4, 0, 0.1, 1)', fill: 'both' };
+          // frames run from closed to open
+          const run = (el, ...frames) => {
+            if (!opening) frames = frames.map((f) => ({ ...f, offset: 1 - f.offset })).reverse();
+            moves.push(el.animate(frames, timing));
+          };
+          const drawer = details.querySelector('.drawer');
+          const full = drawer.offsetHeight;
+          run(drawer, { offset: 0, clipPath: `inset(-4px -20px ${full}px -20px)` }, { offset: 1, clipPath: 'inset(-4px -20px 0px -20px)' });
+          run(drawer.querySelector('.cross'), { offset: 0, opacity: 0 }, { offset: 0.7, opacity: 0 }, { offset: 1, opacity: 1 });
+          const after = [];
+          for (let el = figure.nextElementSibling; el && after.length < 3; el = el.nextElementSibling) after.push(el);
+          if (after.length < 3) after.push(document.querySelector('.rights'));
+          for (const el of after.filter(Boolean)) {
+            run(el, { offset: 0, translate: `0 ${-grown}px` }, { offset: 1, translate: '0 0' });
+          }
+          const step = () => {
+            if (moving !== me) return;
+            const p = moves[0].effect.getComputedTiming().progress ?? 0;
+            scroll(from + ((opening ? openAt : shutAt) - from) * p);
+            requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+          moves[0].onfinish = () => me.end();
+        };
+        leadersEl.addEventListener('click', (e) => {
+          const summary = e.target.closest('summary');
+          const close = e.target.closest('.shut');
+          if (!summary && !close) return;
+          e.preventDefault();
+          const figure = e.target.closest('figure');
+          slide(figure, !close && (!drawerOf(figure).open || figure.classList.contains('closing')));
+          if (close) figure.querySelector('summary').focus({ preventScroll: true });
+        });
+        // opened some other way, like the browser's own search on the page
+        leadersEl.addEventListener('toggle', (e) => e.target.open && kitOf(e.target.closest('figure')), true);
+
+        pager.addEventListener('click', (e) => {
+          const button = e.target.closest('button');
+          if (button?.dataset.step) go((goal ?? now) + Number(button.dataset.step), glide());
+        });
+
+        // Puts the posts in a new order, and starts again from the first.
+        const choices = new Map(sorted.map((f, i) => [f, select.options[i]]));
+        const arrange = async (list, order) => {
+          sort.dataset.order = order;
+          const mine = ++jump;
+          await wait(list[0], list[1]);
+          if (mine !== jump) return;
+          figures = list;
+          document.querySelector('.sources').before(...list);
+          select.append(...list.map((f) => choices.get(f)));
+          sort.title = order === 'az' ? 'Sort from Z to A' : 'Sort from A to Z';
+          sort.setAttribute('aria-label', sort.title);
+          go(0, 'instant');
+        };
+        sort.addEventListener('click', () => {
+          if (sort.dataset.order === 'az') arrange([...sorted].reverse(), 'za');
+          else arrange(sorted, 'az');
+        });
+        pager.querySelector('.dice').addEventListener('click', () => {
+          const list = [...sorted];
+          for (let i = last; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [list[i], list[j]] = [list[j], list[i]];
+          }
+          arrange(list, 'mixed');
+        });
+        select.addEventListener('change', async () => {
+          const i = select.selectedIndex;
+          const mine = ++jump;
+          await wait(figures[i]);
+          if (mine === jump) go(i, 'instant');
+        });
+        let queued = false;
+        const onMove = () => {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(() => {
+            queued = false;
+            update();
+          });
+        };
+        addEventListener('scroll', onMove, { passive: true });
+        addEventListener('resize', onMove);
+
+        // The arrow on the title page glides down to the first drawing.
+        document.querySelector('.down').addEventListener('click', (e) => {
+          e.preventDefault();
+          go(0, glide());
+        });
+        // Links within the page jump too: a country's name, and the way back to the top.
+        document.addEventListener('click', (e) => e.target.closest('a[href^="#"]') && quiet());
+        // So does a link straight to one drawing.
+        const toHash = () => {
+          const i = figures.findIndex((f) => `#${f.id}` === location.hash);
+          if (i >= 0) go(i, 'instant');
+        };
+        addEventListener('hashchange', toHash);
+
+        // Each post shares a link to its own place on the page: the phone's share sheet, or a copied link on a computer.
+        // The link is /world-leaders/<id>/, a small page in public/world-leaders that carries that leader's drawing for
+        // the link preview and goes straight on to #<id> here. A preview never sees what follows a #.
+        const page = `${location.origin}/world-leaders/`;
+        const copied = document.querySelector('.copied');
+        let hush;
+        const copy = async (text) => {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch {
+            const box = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+            box.style.cssText = 'position:fixed;top:0;opacity:0';
+            document.body.append(box);
+            box.select();
+            const done = document.execCommand('copy');
+            box.remove();
+            return done;
+          }
+        };
+        leadersEl.addEventListener('click', async (e) => {
+          const button = e.target.closest('.share');
+          if (!button) return;
+          const figure = button.closest('figure');
+          const url = `${page}${figure.id}/`;
+          if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+            try {
+              return await navigator.share({ title: `${name(figure)} | World Leaders`, url });
+            } catch (error) {
+              if (error.name === 'AbortError') return; // they closed the share sheet
+            }
+          }
+          const done = await copy(url);
+          button.after(copied);
+          copied.textContent = done ? 'Link copied' : 'Couldn’t copy the link';
+          clearTimeout(hush);
+          hush = setTimeout(() => (copied.textContent = ''), 2000);
+        });
+
+        // Each drawer's map and flag, loaded ahead of the tap and put in place while it is closed.
+        const mapOf = (place) => `/world-leaders/maps/${place}.webp`;
+        const flagOf = (place) => `/world-leaders/flags/${place}.webp`;
+        const kits = new Map();
+        const picture = (src, props) => {
+          const img = Object.assign(new Image(), { decoding: 'sync', alt: '', ...props });
+          img.classList.add('soon');
+          img.ready = Promise.resolve(src)
+            .then((url) => {
+              img.src = url;
+              return img.decode();
+            })
+            .then(
+              () => img.classList.remove('soon'),
+              () => {},
+            );
+          return img;
+        };
+        const kitOf = (figure) => {
+          if (kits.has(figure)) return kits.get(figure);
+          const details = drawerOf(figure);
+          const { place, flag } = details.dataset;
+          const all = [
+            picture(mapOf(place), { className: 'map', width: 480, height: 480, alt: `Map: where ${name(figure)} is in the world` }),
+            picture(flagOf(place), { className: place === 'nepal' ? 'flag nepal' : 'flag', width: flag, height: 78 }),
+          ];
+          const [map, banner] = all;
+          details.querySelectorAll('.map, .flag').forEach((img) => img.remove()); // from a try that failed
+          details.querySelector('.globe').append(map);
+          details.querySelector('.mark').append(banner);
+          const kit = { all, done: false, unpack: () => all.forEach((img) => img.complete && img.decode().catch(() => {})) };
+          kit.ready = Promise.all(all.map((img) => img.ready)).then(() => {
+            kit.done = all.every((img) => img.naturalWidth);
+            if (!kit.done) kits.delete(figure); // a lost connection: try again next time
+          });
+          kits.set(figure, kit);
+          return kit;
+        };
+        pager.hidden = false;
+        update();
+        toHash();
+        // The browser does its own landing on a link's post once the page is loaded, and a late picture can nudge it:
+        // land again, whole and centered, unless a hand is already on the page.
+        if (location.hash) {
+          let mine = true;
+          const land = () => mine && toHash();
+          for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+            addEventListener(type, () => (mine = false), { once: true, passive: true });
+          }
+          addEventListener('load', () => requestAnimationFrame(land));
+          // no hand on the page: whatever scrolls now is the landing
+          addEventListener('scroll', () => mine && quiet(), { passive: true });
+          const target = figures.find((f) => `#${f.id}` === location.hash);
+          if (target) unpack(target).then(land);
+          setTimeout(() => (mine = false), 4000);
+        }
+        const fillAll = () => {
+          if (!navigator.connection?.saveData) for (let n = 0; n < 4; n++) fill();
+        };
+        if (document.readyState === 'complete') fillAll();
+        else addEventListener('load', fillAll);
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  :global(html) {
+    scroll-behavior: auto;
+    scroll-padding-bottom: 3.25rem; /* the bar */
+  }
+  .leaders {
+    max-width: calc(724px + 3rem);
+  }
+  .leaders {
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 1.5rem 2rem;
+    flex: 1 0 auto;
+  }
+  /* the title page: one full screen, with nothing of the first drawing showing at the foot */
+  .intro {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    /* phone browsers show a little more of the page as their bars fold away or let it through */
+    margin-bottom: 2rem;
+    margin-bottom: calc(100lvh - 100svh + 2rem);
+    display: grid;
+    /* title in row 2, its line in 3, words in 4, and the arrow in 6, in the middle of the space under the words */
+    grid-template-rows: minmax(1.25rem, 1.2fr) auto auto auto minmax(1.25rem, 1fr) auto minmax(1.25rem, 1fr);
+    justify-items: center;
+    text-align: left;
+  }
+  /* the letters start where the line and the words under them do */
+  .intro h1 {
+    --measure: min(100vw - 8rem, 520px);
+    grid-row: 2;
+    margin: 0;
+    font-family: Georgia, 'Gelasio', 'Times New Roman', serif;
+    width: min(100% - 5rem, 520px);
+    font-size: max(1.875rem, var(--measure) * 0.104); /* always a step above the country names */
+    font-weight: 400;
+    line-height: 0.7; /* the height of the capitals, so the space around them is true */
+    white-space: nowrap;
+    letter-spacing: 0;
+    font-kerning: auto; /* Georgia's own spacing */
+    color: var(--text);
+  }
+  /* the years, on a line of their own */
+  .intro h1 span {
+    display: block;
+    font-size: 0.6em;
+    margin: 0.5em 0 0 -0.05em; /* the 2 has more air at its left than the W above it */
+  }
+  /* Georgia isn't on Android: Gelasio has the same widths, and loads only where Georgia is missing */
+  @font-face {
+    font-family: 'Gelasio';
+    src: url('/world-leaders/gelasio.woff2') format('woff2');
+    font-display: swap;
+    /* Georgia's own line metrics, so nothing sits higher or lower than it would in Georgia */
+    ascent-override: 91.7%;
+    descent-override: 21.9%;
+    line-gap-override: 0%;
+  }
+  @font-face {
+    font-family: 'Gelasio';
+    src: url('/world-leaders/gelasio-italic.woff2') format('woff2');
+    font-style: italic;
+    font-display: swap;
+    ascent-override: 91.7%;
+    descent-override: 21.9%;
+    line-gap-override: 0%;
+  }
+  /* a thin pen line as wide as the text */
+  .rule {
+    display: block;
+    grid-row: 3;
+    width: min(100% - 5rem, 520px);
+    height: 10px;
+    margin: 1.125rem 0 0.875rem;
+    overflow: visible;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .down {
+    grid-row: 6;
+    margin: -0.5rem 0;
+    padding: 0.5rem 1.5rem;
+  }
+  .down svg {
+    display: block;
+    width: 44px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .note {
+    grid-row: 4;
+    padding: 0 2.5rem;
+    max-width: 600px;
+    color: #000;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    text-align: left;
+    text-wrap: wrap;
+  }
+  .note p {
+    margin: 0;
+  }
+  .note p + p {
+    margin-top: 0.75em;
+  }
+  .note .signed {
+    margin-top: 1rem;
+    font-size: 0.625rem;
+    line-height: 1.3;
+  }
+  /* medium: Georgia has only regular and bold, so a hairline stroke thickens the regular a little */
+  .signed b {
+    font-weight: 500;
+    -webkit-text-stroke: 0.2px currentColor;
+  }
+  .note,
+  figcaption,
+  .about,
+  details,
+  .drawn,
+  .sources,
+  .pager,
+  .end {
+    font-family: Georgia, 'Gelasio', 'Times New Roman', serif;
+  }
+  figcaption {
+    --name: 1.75rem;
+    position: relative;
+  }
+  figcaption a {
+    color: #000;
+    font-size: var(--name);
+  }
+  /* a quiet icon at the end of the country's line, centered on its capitals, with a finger's width around it */
+  .share {
+    --edge: 0px;
+    position: absolute;
+    top: calc(var(--name) * 0.6 - 22px);
+    right: calc(var(--edge) - 16px); /* the drawn part ends at the column's edge */
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #b4b4b4;
+    cursor: pointer;
+  }
+  .share svg {
+    display: block;
+    width: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (hover: hover) {
+    .share:hover {
+      color: #555;
+    }
+  }
+  .shapes {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  /* on the date's line, under the icon */
+  .copied {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font-family: Georgia, 'Gelasio', 'Times New Roman', serif;
+    font-size: 0.6875rem;
+    color: #767676;
+  }
+  figcaption a:hover {
+    color: #000;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  figure {
+    margin: 0;
+    scroll-margin-top: 1.5rem;
+  }
+  /* each post fills the screen above the bar, so an arrow or a shuffle lands on one whole post */
+  .leaders figure {
+    --bar: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+    /* what the words take: the country, the lines and the arrow, the name or its photo, whichever is taller, and the story */
+    --text: calc(var(--fixed) + 3.1rem + var(--rows, 1) * 0.875rem + var(--story, 200) * var(--char));
+    --char: 0.2px;
+    --photo: clamp(4rem, 19vw, 5.75rem);
+    --lead: 0.47rem;
+    --fixed: 8.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100vh - var(--bar) - 4rem);
+    min-height: calc(100lvh - var(--bar) - 4rem);
+  }
+  /* one left edge for all the words: the pen line's on a phone, the title page's on a computer */
+  figcaption,
+  .about,
+  details,
+  .sources,
+  .end {
+    width: min(90vw, 520px);
+    margin-inline: auto;
+    text-align: left;
+    text-wrap: wrap;
+  }
+  .leaders figure + figure {
+    margin-top: 4rem;
+  }
+  .leaders figure.open {
+    justify-content: flex-start;
+  }
+  /* under each drawing: the lettering as text, then the leader's photo and story */
+  .about {
+    margin-top: 1.25rem;
+    color: #000;
+  }
+  /* the arrow at the right under them opens the drawer */
+  details {
+    margin-top: 0.25rem;
+    color: #000;
+  }
+  summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+    height: 44px;
+    list-style: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:focus {
+    outline: none;
+  }
+  summary:focus-visible {
+    outline: 1.5px solid currentColor;
+    outline-offset: -2px;
+    border-radius: 6px;
+  }
+  /* drawn like the bottom bar's icons */
+  .arrow,
+  .cross {
+    display: block;
+    width: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* at the right, its tip under the edge of the photo */
+  .arrow {
+    margin-right: -3.875px;
+    transition: transform 0.45s cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  figure.open:not(.closing) .arrow {
+    transform: rotate(180deg);
+  }
+  .who > p {
+    display: block;
+    margin: 1px 0 0;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    text-wrap: wrap;
+  }
+  /* the leader's name: Georgia has no weight between regular and bold, so a hairline stroke thickens it a little */
+  .who > p:first-child {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    -webkit-text-stroke: 0.3px currentColor;
+  }
+  /* the office, a step up from the lines under it, and tucked in close to the name */
+  .who > p:nth-child(2) {
+    margin: -0.1rem 0 0.25rem;
+    font-size: 0.875rem;
+  }
+  /* the dates and time in office: capitals as tall as Georgia's numbers. in px, because Safari won't
+     draw a size set in rem under 9px */
+  .who > p:nth-child(n + 3) {
+    font-size: 10.5px;
+    text-transform: uppercase;
+  }
+  .who small {
+    font-size: 8px;
+  }
+  /* the country */
+  .drawer {
+    display: flow-root;
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+  /* a thin pen line from the edge of the text to the arrow, there whether the drawer is open or not */
+  .across {
+    display: block;
+    width: 100%;
+    height: 10px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+  }
+  .drawer p,
+  .drawer h3,
+  .drawer h4 {
+    margin: 0;
+    font-weight: 400;
+  }
+  .who {
+    position: relative;
+    padding-right: calc(var(--photo) + 1.125rem);
+  }
+  .fate {
+    margin: var(--lead) 0 0;
+    font-style: italic;
+    font-size: 0.6875rem;
+    line-height: 1.22;
+  }
+  /* the leader's photo at the right edge, from the top of the name to the foot of the dates, however many lines they
+     take, up to the globe's size. a plain disc until the picture is here */
+  .photo {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    width: auto;
+    height: calc(100% - 6px);
+    max-height: var(--photo);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #dcdcdc;
+    filter: grayscale(1);
+  }
+  /* the country, population and founding line, with the globe at their right */
+  .place {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--photo);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 1.125rem;
+    margin-top: 0.125rem;
+  }
+  /* the flag, as tall as the letters, then the country. the flag's place is kept before its picture is in */
+  .line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .mark {
+    flex: none;
+    height: 15px;
+    margin-top: 4px;
+  }
+  /* as large as the leader's name */
+  .place h3 {
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+  .mark :global(.flag) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14);
+  }
+  .mark :global(.flag.nepal) {
+    box-shadow: none;
+  }
+  /* like the dates under the leader's name */
+  .drawer .pop {
+    margin-top: -0.1875rem;
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+  .pop small {
+    text-transform: uppercase;
+    font-size: 8px;
+  }
+  .drawer .est {
+    margin: calc(0.4rem + 0.5px) 0 0.5px;
+    line-height: 1.26;
+  }
+  .facts {
+    margin-top: 1rem;
+  }
+  .place > .globe {
+    grid-area: 1 / 2 / 4;
+    margin-top: 4px;
+    aspect-ratio: 1;
+  }
+  .globe :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* a plain disc until the picture is here */
+  .drawer :global(.map.soon) {
+    border-radius: 50%;
+    background: #dcdcdc;
+  }
+  .drawer h4 {
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .drawer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.6875rem;
+    line-height: 1.22;
+    font-style: italic;
+  }
+  .drawer li {
+    position: relative;
+    margin-top: 0.375rem;
+  }
+  /* the bullets hang in the margin */
+  .drawer li::before {
+    content: '•';
+    position: absolute;
+    left: -0.8em;
+    font-style: normal;
+  }
+  .drawer .credit {
+    margin-top: 1.25rem;
+    font-size: 0.625rem;
+    opacity: 0.65;
+  }
+  .credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 0.5px;
+    text-underline-offset: 0.2em;
+  }
+  /* the same line and place as the arrow that opened the drawer */
+  .shut {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+    width: 100%;
+    height: 44px;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cross {
+    margin-right: -3.875px;
+  }
+  .shut:focus {
+    outline: none;
+  }
+  .shut:focus-visible {
+    outline: 1.5px solid currentColor;
+    outline-offset: -4px;
+    border-radius: 6px;
+  }
+  @media (min-width: 900px) {
+    .drawer {
+      font-size: 0.875rem;
+    }
+    .fate,
+    .drawer ul {
+      font-size: 0.8125rem;
+    }
+    .drawer h4 {
+      font-size: 0.875rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arrow {
+      transition: none;
+    }
+  }
+  /* the day it was drawn, under the country */
+  .drawn {
+    margin: 0.125rem 0 0;
+    color: #999;
+    font-size: 0.625rem;
+    font-style: italic;
+    line-height: 1.3;
+  }
+  .sources {
+    margin-top: 5rem;
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+  .sources p {
+    margin: 0;
+    text-wrap: wrap;
+  }
+  .sources p + p {
+    margin-top: 0.75em;
+  }
+  /* the copyright line stays clear of the bar below */
+  :global(html) {
+    --rights-below: 3.25rem;
+  }
+  /* stuck to the bottom, the full width of the screen: black on white in either color scheme */
+  .pager {
+    position: fixed;
+    inset: auto 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #fff;
+    color: #111;
+    border-top: 1px solid #d4d4d0;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.25s ease, visibility 0.25s;
+  }
+  @media (min-resolution: 2dppx) {
+    .pager {
+      border-top-width: 0.5px;
+      border-top-color: #bcbcb8;
+    }
+  }
+  .pager.away {
+    transform: translateY(100%);
+    visibility: hidden;
+  }
+  .pager[hidden] {
+    display: none;
+  }
+  .pager div {
+    display: flex;
+    justify-content: space-between;
+    height: 3.25rem;
+    max-width: calc(724px + 3rem);
+    margin: 0 auto;
+    padding: 0 0.5rem;
+  }
+  .pager button {
+    width: 3.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    touch-action: manipulation;
+  }
+  .pager button:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+  .pager svg {
+    width: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* the arrow for the order that shows is the dark one; after a shuffle neither is */
+  .sort path {
+    opacity: 0.3;
+  }
+  .sort[data-order='az'] path:last-child,
+  .sort[data-order='za'] path:first-child {
+    opacity: 1;
+  }
+  /* the same stroke as the arrows at either end */
+  .dice svg {
+    width: 33px;
+  }
+  .dice path {
+    stroke-width: 3;
+  }
+  .dice .front {
+    fill: #fff;
+  }
+  .pager label {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    cursor: pointer;
+  }
+  .where {
+    display: grid;
+    justify-items: center;
+    max-width: 100%;
+    line-height: 1.25;
+  }
+  .where b {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+  .where span {
+    color: #6b6b6b;
+    font-size: 0.75rem;
+  }
+  .where i {
+    font-style: normal;
+  }
+  .pager select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .pager button:focus-visible,
+  .pager label:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+  }
+  @media print {
+    .pager {
+      display: none;
+    }
+  }
+  figure picture {
+    display: block;
+  }
+  @media (min-width: 480px) {
+    .leaders figure {
+      --fixed: 8.875rem;
+    }
+  }
+  @media (max-width: 360px) {
+    .leaders figure {
+      --char: 0.32px;
+      --fixed: 8.375rem;
+    }
+  }
+  /* smaller where the window is too short for the whole post */
+  figure picture img {
+    width: min(100%, max(8rem, (100vh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
+    width: min(100%, max(8rem, (100svh - var(--bar) - 1.5rem - var(--text)) * var(--shape, 1)));
+    margin: 0 auto;
+    background: #fff;
+  }
+  /* the drawings carry white paper above the head, which does most of the spacing here */
+  figcaption {
+    margin-bottom: 0;
+    line-height: 1.2;
+  }
+  .end {
+    margin-top: 5rem;
+    font-size: 0.9rem;
+  }
+  .end a {
+    color: var(--text-muted);
+  }
+  /* pure white, so the edges of the drawings' paper never show */
+  @media (prefers-color-scheme: light) {
+    body {
+      background: #fff;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    .share {
+      color: rgb(255 255 255 / 0.4);
+    }
+    .copied {
+      color: rgb(255 255 255 / 0.6);
+    }
+    .note,
+    figcaption a,
+    figcaption a:hover,
+    .about,
+    details {
+      color: #fff;
+    }
+    .place :global(.flag) {
+      box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+    }
+    /* the artwork is black ink on white paper, so give it a paper edge */
+    figure picture {
+      display: block;
+      padding: 10px;
+      background: #fff;
+    }
+    .leaders figure {
+      --fixed: 10.875rem;
+    }
+  }
+  @media (max-width: 600px) {
+    .leaders {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+    .intro h1 {
+      --measure: min(100vw - 7rem, 520px);
+    }
+    /* to the right margin, so the longest name keeps to one line */
+    figcaption {
+      width: auto;
+      margin: 0 max(0px, (100% - 90vw) / 2); /* the same edge as the words below, scroll bar or not */
+    }
+    figcaption {
+      /* the longest names shrink a little, so each keeps to one line beside its icon */
+      --name: min(1.5rem, (90vw - 2rem) / (var(--letters) * 0.49));
+    }
+    .share,
+    .copied {
+      --edge: 0px;
+    }
+    .copied {
+      right: var(--edge);
+    }
+    /* the drawings carry their own white margins, so they run edge to edge on a phone */
+    figure picture {
+      margin: 0 -1rem;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    figcaption {
+      margin-bottom: 1.25rem;
+    }
+  }
+  @media (prefers-color-scheme: dark) and (min-width: 900px) {
+    .leaders figure {
+      --fixed: 11.625rem;
+    }
+  }
+  @media (prefers-color-scheme: dark) and (max-width: 600px) {
+    figcaption {
+      margin-bottom: 1rem;
+    }
+  }
+</style>
