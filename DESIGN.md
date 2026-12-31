@@ -152,6 +152,6 @@ These are Minder's own choices, or older than this file. Don't "fix" them withou
 | At the Wharf | `src/pages/at-the-wharf.astro` | Yes, with exceptions |
 | Music | `src/pages/music.astro` | Yes, with exceptions |
 | New York Kathak Festival | `src/pages/new-york-kathak-festival.astro` | Yes, with exceptions |
-| Photography | `src/pages/photography.astro` | Yes, with exceptions. Not in the menu yet |
+| Photography | `src/pages/photography.astro` | Yes, with exceptions |
 | Projects, About, Blog, 404 | `src/pages/`, through `src/layouts/BaseLayout.astro` | Yes. Not in the menu |
 | Ocean archive, 3D ocean terrain | `src/pages/ocean-archive.astro`, `public/ocean.html` | No |
