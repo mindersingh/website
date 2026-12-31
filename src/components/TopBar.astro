@@ -128,7 +128,12 @@ const close = word('Close', 0, 5);
     };
     addEventListener('scroll', onMove, { passive: true });
     addEventListener('resize', () => { if (!mode) mark = place(); onMove(); });
-    if (top.classList.contains('rest')) put('on');
+    if (top.classList.contains('rest')) {
+      top.style.transition = 'none'; // simply there, not sliding in
+      put('on');
+      top.offsetHeight;
+      top.style.transition = '';
+    }
   }
 </script>
 
