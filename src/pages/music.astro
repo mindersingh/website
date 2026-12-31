@@ -4,7 +4,7 @@ import PenLine from '../components/PenLine.astro';
 import albums from '../data/music.json';
 
 // Music: the albums on Spotify, newest first, then the ones on SoundCloud. Each is a cover (public/music/art), its name and year, and
-// that service's own player. An album in src/data/music.json has either the Spotify album id, or the SoundCloud playlist id.
+// that service's own player, on a field of color from the cover. An album in src/data/music.json has either the Spotify album id, or the SoundCloud playlist id.
 const player = (a: { spotify?: string; soundcloud?: string }) =>
   a.spotify
     ? `https://open.spotify.com/embed/album/${a.spotify}?utm_source=generator&theme=0`
@@ -22,6 +22,24 @@ const links = [
   ['Pandora', 'https://www.pandora.com/artist/minder-singh/ARh3957grncxvvZ'],
   ['Qobuz', 'https://www.qobuz.com/us-en/interpreter/minder-singh/5594456'],
 ];
+
+// each album's two colors, read off its cover: the ground, and the letters on it. every pair is at least 4.5:1
+const colors: Record<string, [string, string]> = {
+  'brown-noise': ['#d03020', '#fff'], // the red planet
+  'binser-vol-5': ['#fffaee', '#111'], // the cream frame
+  'binser-vol-4': ['#f0c030', '#181c1d'], // the gold name
+  'binser-vol-3': ['#252913', '#d0f010'], // the olive frame, the lime name
+  'binser-vol-2': ['#ebe6c1', '#161616'], // the pale frame
+  'binser-vol-1': ['#33312e', '#f7f5e3'], // the wall, the frame
+  yo: ['#f04040', '#0a0c14'], // the red Yo!, the night
+  'noise-for-the-ride': ['#246038', '#ffd030'], // the ship, the yellow title
+  'new-tracks-static': ['#020202', '#d0d070'], // the black, the stem
+  plex: ['#8030b0', '#fff'], // the sky
+  squaresville: ['#535353', '#fff'], // the gray
+  'collabos-remixes': ['#dad4cf', '#111'], // the stone, the brush
+  temporary: ['#80e8f8', '#100518'], // the light blue, the darkest violet
+  demons: ['#ff2030', '#120810'], // the red, the spikes
+};
 ---
 
 <Page
@@ -33,57 +51,67 @@ const links = [
   }}
 >
   <style is:inline slot="head">
-/* what this page has beside the design system (src/styles/system.css) */
-:root{--screen:100vh}
-@supports(height:100svh){:root{--screen:100svh}}
-/* --col: the title, the pen line, the note, the covers and the players all share this one column. on a low screen it narrows, so the first cover still fits */
-:root{--col:min(520px,100vw - 5rem,max(18rem,var(--screen) - 15rem));--fs:calc(var(--col)*.098);--gap:clamp(1.5rem,(var(--screen) - var(--col) - var(--fs)*.7 - 21px - 10rem)/3,4.5rem)}
-main{width:var(--col);padding:var(--gap) 0 2rem}
+/* what this page has beside the design system (src/styles/system.css): a full-width field of color for each album, from its own cover */
+main{max-width:none;padding:0}
+.in{width:min(100% - 3rem,1120px);margin:0 auto}
 
-/* too long for the title's size: it is as wide as the column */
-h1{width:auto;font-size:var(--fs);line-height:.7}
-.rule{width:100%;margin:1rem 0 var(--gap)}
+/* the title, the pen line and the note, as on a title page, but above the first cover instead of filling the screen.
+   the title is too long for the title's size, so it is as wide as the pen line */
+.opening{padding:5.5rem 0 3rem}
+.opening>.in>*{max-width:var(--words)}
+h1{width:auto;font-size:min((100vw - 3rem)*.0965,var(--words)*.0965);line-height:.75}
+.rule{width:100%}
+.note{padding:0}
 
-/* the note, set as on Monuments to Mediocrity: small. flush left, with the name, place and date as on World Leaders */
-.note{margin:calc(1rem - var(--gap)) 0 var(--gap);padding:0}
-
-/* one album: the cover, its name and year, and the player */
-article{scroll-margin-top:4rem}
-/* the same pen line between every two albums, and before the links */
-article+.rule{margin:4rem 0}
-article img{aspect-ratio:1;border-radius:12px}
-.name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:1rem 0}
-h2{min-width:0;font-size:1.5rem;font-weight:400;line-height:1.25;overflow-wrap:anywhere}
-.year{color:var(--text-muted)}
+/* one album: the cover, its name and year, and the player, on --g with letters in --k */
+.field{padding:3rem 0;background:var(--g);color:var(--k)}
+.field img{aspect-ratio:1;border-radius:4px}
+.name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:.75rem 0}
+h2{min-width:0;font-size:var(--size-2);font-weight:400;line-height:1.5rem;overflow-wrap:anywhere}
+.year{font-size:var(--size-1);line-height:1.5rem}
 @media(hover:hover){h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
 /* the players stay as their services draw them, only smaller, so more tracks fit in the same box: each is laid out larger than its box, then
    scaled down by --s. SoundCloud's lines are lower than Spotify's, so it shrinks less and can still be tapped.
+   the corners they draw themselves are rounder than these, so the player's own color goes on behind them.
    color-scheme: without it a dark page puts white corners behind them */
-.player{height:352px;overflow:hidden;border-radius:12px}
-.spotify{--s:.65}.soundcloud{--s:.8}
+.player{height:352px;overflow:hidden;border-radius:4px}
+.spotify{--s:.65;background:linear-gradient(#1f1f1f 130px,#121212 0)}.soundcloud{--s:.8;background:#f2f2f2}
 iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border:0;transform:scale(var(--s));transform-origin:0 0;color-scheme:light}
+
 /* where else to listen. each line is tall enough for a thumb */
+.after{padding:2.5rem 0 2rem}
 .links{padding-left:1.15em;line-height:1.65}
 .links li{padding:.5rem 0}
 .links a{padding:.7rem .5rem .7rem 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
-
-.end{display:flex;justify-content:center;gap:0 2.25rem;margin-top:3.5rem}
-.end a{padding:.55rem .25rem}
+.end{margin-top:3rem}
+.end a{padding:1rem}
 @media(hover:hover){.end a:hover{color:var(--text)}}
-@media(max-width:480px){article+.rule{margin:3rem 0}}
+
+/* on a computer the player stands beside the cover, under the name. Spotify's ends where the cover ends; SoundCloud's stays short, because it is
+   white below the last track and most of those albums have only a few */
+@media(min-width:900px){
+  .opening{padding:7rem 0 5rem}
+  .field{padding:5rem 0}
+  .field .in{display:grid;grid-template:auto minmax(352px,1fr)/minmax(0,560fr) minmax(0,500fr);gap:0 60px}
+  .field img{grid-row:1/3}
+  .name{margin:-.3rem 0 .75rem}
+  .spotify{height:auto}
+}
       </style>
-  <h1>Music that I’ve made…</h1>
-  <PenLine />
-  <div class="note">
-    <p>Music is a thing I do on the side. I have no knowledge of music theory, and I don’t know how to play an instrument. So far, neither has stopped me.</p>
-    <p>I do it to wind down, relax, and zone out. It works like therapy, only louder.</p>
-    <p>What follows is the result.</p>
-    <p class="signed"><b>— Minder Singh</b><br>Brooklyn, New York<br>December 2026</p>
-  </div>
+  <div class="opening"><div class="in">
+    <h1>Music that I’ve made…</h1>
+    <PenLine />
+    <div class="note">
+      <p>Music is a thing I do on the side. I have no knowledge of music theory, and I don’t know how to play an instrument. So far, neither has stopped me.</p>
+      <p>I do it to wind down, relax, and zone out. It works like therapy, only louder.</p>
+      <p>What follows is the result.</p>
+      <p class="signed"><b>— Minder Singh</b><br>Brooklyn, New York<br>December 2026</p>
+    </div>
+  </div></div>
   {
     albums.map((a, i) => (
-      <>
-        <article id={a.id}>
+      <article class="field" id={a.id} style={`--g:${colors[a.id][0]};--k:${colors[a.id][1]}`}>
+        <div class="in">
           <img
             src={`/music/art/${a.id}.webp`}
             width={a.spotify ? 640 : 500}
@@ -104,13 +132,14 @@ iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border
               loading="lazy"
             />
           </div>
-        </article>
-        <PenLine />
-      </>
+        </div>
+      </article>
     ))
   }
-  <ul class="links">
-    {links.map(([name, url]) => <li><a href={url}>{name}</a></li>)}
-  </ul>
-  <p class="end"><a href="#top">Back to the top</a></p>
+  <div class="after"><div class="in">
+    <ul class="links">
+      {links.map(([name, url]) => <li><a href={url}>{name}</a></li>)}
+    </ul>
+    <p class="end"><a href="#top">Back to the top</a></p>
+  </div></div>
 </Page>

@@ -136,7 +136,7 @@ These are Minder's own choices, or older than this file. Don't "fix" them withou
 - **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title. The country's name and the words under a drawing have sizes of their own.
 - **Monuments to Mediocrity**: the title is a drawing, and each comic has its number above it.
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.
-- **Music**: the title and note stand above the first cover instead of filling the screen, covers and players have rounded corners, a pen line stands between two albums, and the year is beside the name. The title is too long for the title's size, so it is as wide as the column.
+- **Music**: each album stands on a full-width field of color taken from its own cover, with its name and year in a second color from the cover (both are listed in `music.astro`, at least 4.5:1). The fields are the same in light and in dark. Covers and players have 4px corners, the year is beside the name, and on a computer the player stands beside the cover. The title and note stand above the first cover instead of filling the screen, and the title, too long for the title's size, is as wide as the pen line.
 - **Ocean archive** and **3D ocean terrain**: full-screen works with no bar, menu or title page. Minder took them out of the menu on December 31, 2026. The pages stay.
 
 ## The pages
