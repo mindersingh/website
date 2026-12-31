@@ -130,7 +130,7 @@ These are Minder's own choices, or older than this file. Don't "fix" them withou
 - **Monuments to Mediocrity**: the title is a drawing, the note is set with both edges straight, and each comic has its number above it.
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.
 - **Music**: the title and note stand above the first cover instead of filling the screen, covers and players have rounded corners, a pen line stands between two albums, and the year is beside the name.
-- **Ocean archive** and **3D ocean terrain**: full-screen works with no bar, menu or title page.
+- **Ocean archive** and **3D ocean terrain**: full-screen works with no bar, menu or title page. Minder took them out of the menu on December 31, 2026. The pages stay.
 
 ## The pages
 
