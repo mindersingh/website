@@ -45,7 +45,7 @@ async function act(f,a){
   }
 }
 // #cmp|w|h: every page against its old self
-const P=['color','font-family','font-size','font-weight','font-style','line-height','letter-spacing','text-align','white-space','text-decoration-line','background-color','border-top-width','opacity','stroke','stroke-width','text-indent','display','visibility'];
+const P=['margin-top','margin-bottom','padding-top','color','font-family','font-size','font-weight','font-style','line-height','letter-spacing','text-align','white-space','text-decoration-line','background-color','border-top-width','opacity','stroke','stroke-width','text-indent','display','visibility'];
 async function compare(p,W,H){
   const load=src=>new Promise(r=>{const f=document.createElement('iframe');f.width=W;f.height=H;f.src=src;f.onload=()=>r(f);document.getElementById('f').append(f)});
   const [a,b]=await Promise.all([load('/old/'+p+'/'),load('/'+p+'/')]);await sleep(1500);
@@ -60,7 +60,7 @@ async function compare(p,W,H){
     const r=A[i].getBoundingClientRect(),q=B[i].getBoundingClientRect(),c=a.contentWindow.getComputedStyle(A[i]),d=b.contentWindow.getComputedStyle(B[i]),bad=[];
     for(const k of ['x','y','width','height'])if(Math.abs(r[k]-q[k])>.05)bad.push(k+' '+r[k].toFixed(1)+'>'+q[k].toFixed(1));
     const own=[...A[i].childNodes].some(n=>n.nodeType===3&&n.data.trim());const T=/^(color|font|line|letter|text|white)/;for(const k of P){if(!own&&T.test(k))continue;const x=c.getPropertyValue(k).replace(/['"]/g,''),y=d.getPropertyValue(k).replace(/['"]/g,'');if(x.replace('left','start').replace('Georgia, Gelasio, ','Georgia, ')!==y.replace('left','start').replace('Georgia, Gelasio, ','Georgia, '))bad.push(k+' '+x+'>'+y)}
-    if(bad.length){n++;const key=at(A[i])+bad.map(t=>t.split(' ')[0]).join();if(!seen.has(key)&&seen.size<26){seen.add(key);say(`   ${at(A[i])}: ${bad.join('; ')}`.slice(0,170)+'  '+(own?A[i].textContent.trim().slice(0,24):''))}}
+    if(bad.length){n++;const key=at(A[i])+(own?i%7:'')+bad.map(t=>t.split(' ')[0]).join();if(!seen.has(key)&&seen.size<26){seen.add(key);say(`   ${at(A[i])}: ${bad.join('; ')}`.slice(0,170)+'  '+(own?A[i].textContent.trim().slice(0,24):''))}}
   }
   say(`${p} ${W}x${H}: ${A.length} parts, ${n} differ`);a.remove();b.remove();
 }
