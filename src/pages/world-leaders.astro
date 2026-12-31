@@ -116,7 +116,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
               </summary>
               <div class="drawer">
                 <div class="place">
-                  <div class="line"><h3>{title(l.country)}</h3></div>
+                  <div class="line"><span class="mark" style={`width: ${((l.flag * 15) / 78).toFixed(1)}px`}></span><h3>{title(l.country)}</h3></div>
                   <p class="pop"><small>Population</small>: {people(placeOf(l).pop)}</p>
                   <p class="est">{placeOf(l).est}</p>
                   <div class="globe"></div>
@@ -565,7 +565,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           const [map, banner] = all;
           details.querySelectorAll('.map, .flag').forEach((img) => img.remove()); // from a try that failed
           details.querySelector('.globe').append(map);
-          details.querySelector('.line').append(banner);
+          details.querySelector('.mark').append(banner);
           const kit = { all, done: false, unpack: () => all.forEach((img) => img.complete && img.decode().catch(() => {})) };
           kit.ready = Promise.all(all.map((img) => img.ready)).then(() => {
             kit.done = all.every((img) => img.naturalWidth);
@@ -970,26 +970,29 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     column-gap: 1.125rem;
     margin-top: 0.125rem;
   }
-  /* the country, and its flag on the same line, just left of the globe and as tall as the letters */
+  /* the flag, as tall as the letters, then the country. the flag's place is kept before its picture is in */
   .line {
     display: flex;
     align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
+    gap: 0.5rem;
+  }
+  .mark {
+    flex: none;
+    height: 15px;
+    margin-top: 4px;
   }
   /* as large as the leader's name */
   .place h3 {
     font-size: 1.25rem;
     line-height: 1.2;
   }
-  .line :global(.flag) {
-    flex: none;
-    width: auto;
-    height: 15px;
-    margin-top: 4px;
+  .mark :global(.flag) {
+    display: block;
+    width: 100%;
+    height: 100%;
     box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14);
   }
-  .line :global(.flag.nepal) {
+  .mark :global(.flag.nepal) {
     box-shadow: none;
   }
   /* like the dates under the leader's name */
