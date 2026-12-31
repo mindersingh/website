@@ -104,13 +104,13 @@ Two kinds of lettering, and nothing else.
 **Caption** (`<figcaption>`). The piece's name in small italics, centered, and a link to the piece. No numbers.
 
 **Top bar** (`TopBar.astro`, in every page).
-- Left: MINDER SINGH, the link to the homepage. Right: THE PAGE'S NAME < MENU and an arrow down, the way the menu comes. Only MENU has a line under it.
-- White on black, 44px tall, with a white hairline at its foot. A name of up to 25 letters fits on the narrowest phone.
+- Left: MINDER SINGH / CREATIVE DESIGN, all of it the link to the homepage. Right: THE PAGE'S NAME < MENU and an arrow down, the way the menu comes. Only MENU has a line under it.
+- White on black, 44px tall, with a white hairline at its foot. Up to 600px wide the page's name and its < give way, and MENU stands alone at the right. Above that a name of up to 40 letters fits.
 - On a page of work it comes in on scrolling up and stays behind on scrolling down. On a page of text it is there from the start. It types itself in the first time only.
 - A page that moves by itself (arrows, a picker) first runs `dispatchEvent(new Event('topbar:jump'))`, so the bar keeps out of the way.
 
 **Menu** (`src/menu`, one for the whole site).
-- One list of pages, in alphabetical order, numbers first, and one drawer. It opens from the top down, out from under the bar, on every page, the homepage included. There is no Home in it: MINDER SINGH in the bar is the link to the homepage.
+- One list of pages, in alphabetical order, numbers first, and one drawer. It opens from the top down, out from under the bar, on every page, the homepage included. There is no Home in it: MINDER SINGH / CREATIVE DESIGN in the bar is the link to the homepage.
 - Black, in the homepage's letters, rows 44px tall with white hairlines between them. From 700px wide the rows stand in three columns. It slides for 0.42 seconds.
 - MENU and its arrow down read CLOSE and an arrow up while it is open. It closes on CLOSE, a tap on the page, a swipe back to its edge, or Escape. The page behind it holds still.
 - A page made with `<Page>` has it already. A plain HTML page, like the homepage, loads it with `<script src="/site-menu.js"></script>` and calls `siteMenu({ host, button, from: 'top', edge: '26px' })`. The settings are explained at the top of `src/menu/drawer.js`.

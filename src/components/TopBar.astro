@@ -1,6 +1,6 @@
 ---
-// The bar at the top of a page, white on black, in the homepage's letters (letters.ts): MINDER SINGH, the link to the homepage,
-// and THE PAGE'S TITLE < MENU, with an arrow down, the way the menu comes. It waits above the screen, comes in on scrolling up, and on scrolling down is left behind on the page.
+// The bar at the top of a page, white on black, in the homepage's letters (letters.ts): MINDER SINGH / CREATIVE DESIGN, the link to the homepage,
+// and THE PAGE'S TITLE < MENU, with an arrow down, the way the menu comes. On a phone the title gives way, and MENU stands alone. It waits above the screen, comes in on scrolling up, and on scrolling down is left behind on the page.
 // On a page of text (rest) it is there from the start, at the top of the page.
 // MENU opens the site's menu (src/menu), here from the top down, out from under the bar.
 // A page that jumps by itself (arrows, a picker) sends window the event 'topbar:jump' first, so the bar keeps out of the way.
@@ -8,30 +8,30 @@ import { word } from './letters';
 import { siteMenu } from '../menu';
 
 interface Props {
-  /** The page's name. Up to 25 letters fit on the narrowest phone. */
+  /** The page's name. It shows from 601px wide, where up to 40 letters fit. */
   title: string;
   /** For a page of text: the bar shows before any scrolling. Leave 2.75rem free for it at the top of the page. */
   rest?: boolean;
 }
 const { title, rest = false } = Astro.props;
 
-const name = word('Minder Singh');
+const name = word('Minder Singh / Creative Design');
 const here = word(`${title} <`);
-const menu = word('Menu', title.length + 3, 4);
-const down = word('↓', title.length + 8);
+const menu = word('Menu', 0, 4);
+const down = word('↓', 5);
 const close = word('Close', 0, 5);
 const up = word('↑');
 ---
 
 <header class:list={['top', { rest }]}>
-  <a class="home" href="/" aria-label="Minder Singh, home">
+  <a class="home" href="/" aria-label="Minder Singh, Creative Design: home">
     <svg class="type" aria-hidden="true" width={name.w} height="7" viewBox={`0 0 ${name.w} 7`}>
       {name.letters.map((l) => <path style={`--i:${l.i}`} d={l.d} />)}
       <path class="more" d={`M0 9.5H${name.w}`} />
     </svg>
   </a>
-  <div class="here">
-    <svg class="type" role="img" aria-label={title} width={here.w} height="7" viewBox={`0 0 ${here.w} 7`}>
+  <div class="here" style={`--name:${title.length + 3}`}>
+    <svg class="type name" role="img" aria-label={title} width={here.w} height="7" viewBox={`0 0 ${here.w} 7`}>
       {here.letters.map((l) => <path style={`--i:${l.i}`} d={l.d} />)}
     </svg>
     <button type="button" aria-label="Menu">
@@ -226,9 +226,18 @@ const up = word('↑');
   }
   /* the space before MENU is one letter wide, and so is the one before its arrow. the button reaches the edge of the screen */
   .top button {
+    --after: var(--name); /* it types once the page's name is there */
     gap: 7px;
     margin-right: -1rem;
     padding: 0 1rem 0 7px;
+  }
+  @media (max-width: 600px) {
+    .top .name {
+      display: none;
+    }
+    .top button {
+      --after: 0;
+    }
   }
   .home:focus-visible,
   .top button:focus-visible {
@@ -240,7 +249,7 @@ const up = word('↑');
     visibility: hidden;
   }
   .top:is(.on, .leave, .gone) .type path {
-    animation: type 1ms calc(0.12s + var(--i, 0) * 54ms) forwards;
+    animation: type 1ms calc(0.12s + (var(--i, 0) + var(--after, 0)) * 54ms) forwards;
   }
   .top:is(.on, .leave, .gone)::after {
     animation: sweep 0.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
