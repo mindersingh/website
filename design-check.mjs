@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 // full-screen works with a look of their own. add a page here only when Minder asks for one that stands outside the system
 const APART = ['ocean-archive'];
-// pages outside the menu whose one-line note isn't signed yet. a new page never goes here
-const UNSIGNED = ['projects', 'blog'];
+// where the line under the title needs no signature: a blog post has only its date there, and Projects and Blog, two pages outside the
+// menu, aren't signed yet. a new page never goes here
+const UNSIGNED = /^(projects|blog)(\/|$)/;
 
 /** @returns {import('astro').AstroIntegration} */
 export const designSystem = () => ({
@@ -24,7 +25,7 @@ export const designSystem = () => ({
         const missing = [
           !/<header class="top[ "]/.test(html) && 'the bar and menu (TopBar.astro)',
           !/<footer class="rights[ "]/.test(html) && 'the copyright line (Rights.astro)',
-          /<div class="note[ "]/.test(html) && !/<p class="signed[ "]/.test(html) && !UNSIGNED.includes(page) && 'signature under its note (<p class="signed">)',
+          /<div class="note[ "]/.test(html) && !/<p class="signed[ "]/.test(html) && !UNSIGNED.test(page) && 'signature under its note (<p class="signed">)',
         ].filter(Boolean);
         if (missing.length) wrong.push(`/${page} has no ${missing.join(' and no ')}`);
       }
