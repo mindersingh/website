@@ -1,12 +1,16 @@
 <!doctype html><meta charset="utf-8"><title>check</title>
-<style>body{margin:0;background:#888;font:12px monospace}#f{display:flex;gap:16px;padding:16px}iframe{border:0;background:#fff;flex:none}pre{margin:0 16px}</style>
-<div id="f"></div><pre id="o">…</pre>
+<style>body{margin:0;background:#888;font:12px monospace}#f{display:flex;gap:16px;padding:16px}iframe{border:0;background:#fff;flex:none}pre{margin:0;padding:8px 16px;background:#fff;font:13px/1.35 monospace;white-space:pre-wrap}</style>
+<pre id="o">…</pre><div id="f"></div>
 <script>
+const darken=f=>{const d=f.contentDocument;d.documentElement.style.colorScheme='dark';
+  const walk=rs=>{for(const r of rs){if(r.media&&/prefers-color-scheme/.test(r.media.mediaText))r.media.mediaText=r.media.mediaText.replace(/\(prefers-color-scheme: ?dark\)/g,'(min-width: 0px)').replace(/\(prefers-color-scheme: ?light\)/g,'(max-width: 0px)');if(r.cssRules)walk(r.cssRules)}};
+  for(const s of d.styleSheets)walk(s.cssRules)};
+const dark=/\bdark\b/.test(location.hash);
 // #page|w|h|act,page|w|h|act   act: top, bar, menu, foot, piece, test
 const out=document.getElementById('o'),sleep=ms=>new Promise(r=>setTimeout(r,ms));out.textContent='';
 const say=t=>out.textContent+=t+'\n';
 async function act(f,a){
-  const w=f.contentWindow,d=w.document;await sleep(300);
+  const w=f.contentWindow,d=w.document;await sleep(300);if(dark)darken(f);a=a.replace(' dark','');
   const go=async y=>{w.scrollTo({top:y,behavior:'instant'});await sleep(120)};
   const up=async()=>{await go(w.innerHeight*1.6);await go(w.innerHeight*1.6-60);await sleep(2200)};
   const top=d.querySelector('.top'),b=top?.querySelector('button');
@@ -45,6 +49,7 @@ const P=['color','font-family','font-size','font-weight','font-style','line-heig
 async function compare(p,W,H){
   const load=src=>new Promise(r=>{const f=document.createElement('iframe');f.width=W;f.height=H;f.src=src;f.onload=()=>r(f);document.getElementById('f').append(f)});
   const [a,b]=await Promise.all([load('/old/'+p+'/'),load('/'+p+'/')]);await sleep(1500);
+  if(dark)[a,b].forEach(darken);
   for(const f of [a,b])f.contentWindow.scrollTo({top:0,behavior:'instant'});await sleep(200);
   const list=f=>[...f.contentDocument.querySelectorAll('main,main *,.pager,.pager *,.rights,.rights *,.copied,body')].filter(e=>!e.matches('option,script,style'));
   const A=list(a),B=list(b);let n=0;const seen=new Set;
