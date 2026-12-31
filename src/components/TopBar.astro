@@ -63,6 +63,7 @@ const here = word(`< ${title.toUpperCase()}`, 7);
     let mode = '';
     let mark = place(); // the lowest point since the bar left, the highest since it came, or where it was left behind
     let carried = false;
+    let until = 0; // a jump counts as one for at least this long, even if the scrolling stutters on a slow phone
     let typed = false; // it has been and gone once, so its letters are simply there
     let idle;
     const put = (to, at) => {
@@ -79,7 +80,7 @@ const here = word(`< ${title.toUpperCase()}`, 7);
       if (carried) {
         mark = y;
         clearTimeout(idle);
-        idle = setTimeout(() => { carried = false; }, 150);
+        idle = setTimeout(() => { carried = false; }, Math.max(150, until - performance.now()));
         return;
       }
       if (mode === 'on') {
@@ -97,6 +98,7 @@ const here = word(`< ${title.toUpperCase()}`, 7);
     // A jump the page makes, up or down, is not scrolling.
     addEventListener('topbar:jump', () => {
       carried = true;
+      until = performance.now() + 1000;
       clearTimeout(idle);
       idle = setTimeout(() => { carried = false; }, 1000);
       if (mode === 'on' || mode === 'leave') {
