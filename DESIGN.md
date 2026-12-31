@@ -125,7 +125,7 @@ Two kinds of lettering, and nothing else.
 
 These are Minder's own choices, or older than this file. Don't "fix" them without asking, and don't copy them to a new page.
 
-- **Homepage** (`public/index.html`): the full-screen drawing. Its bar at the top is 26px tall, as its status line at the bottom is, and has only MENU in it. The bar is always there.
+- **Homepage** (`public/index.html`): the full-screen drawing. Its bar at the top is 26px tall, as its status line at the bottom is, and reads MINDER SINGH / CREATIVE DESIGN at the left and MENU at the right. The name is no link there. The bar is always there.
 - **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title.
 - **Monuments to Mediocrity**: the title is a drawing, the note is set with both edges straight, and each comic has its number above it.
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.

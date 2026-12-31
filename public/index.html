@@ -1371,8 +1371,9 @@ function frame(now){
   followWords(dt);
   g.globalAlpha=1; FA=1; g.strokeStyle=WH; g.fillStyle=WH; g.lineWidth=1;
 
-  // the bar at the top, for MENU
+  // the bar at the top: whose site this is, and MENU
   g.fillStyle='#000'; g.fillRect(0,0,W,BAR); g.beginPath(); ln(0,BAR-0.5,W,BAR-0.5); g.stroke();
+  vtext('MINDER SINGH / CREATIVE DESIGN',12,9.5,7);
 
   // status bar
   g.fillStyle='#000'; g.fillRect(0,H-26,W,26); g.fillStyle=WH;
