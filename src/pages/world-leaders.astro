@@ -1,5 +1,6 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import TopBar from '../components/TopBar.astro';
 import '../styles/global.css';
 import leaders from '../data/world-leaders.json';
 import places from '../data/world-places.json';
@@ -38,6 +39,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     />
   </head>
   <body>
+    <TopBar title="World Leaders" />
     <main lang="en" class="leaders">
       <div class="intro" id="top">
         <h1>World Leaders <span>2019–2020</span></h1>
@@ -277,7 +279,10 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           warm(at);
           pager.classList.toggle('away', figures[0].getBoundingClientRect().top > innerHeight * 0.6);
         };
+        // When the page moves by itself, up or down, the bar at the top keeps out of the way.
+        const quiet = () => dispatchEvent(new Event('topbar:jump'));
         const go = (i, behavior) => {
+          quiet();
           goal = Math.min(Math.max(i, 0), last);
           const figure = figures[goal];
           stop();
@@ -320,7 +325,9 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           const before = here.getBoundingClientRect().top;
           open.forEach(unpin);
           const moved = here.getBoundingClientRect().top - before;
-          if (moved) scrollBy({ top: moved, behavior: 'instant' });
+          if (!moved) return;
+          quiet();
+          scrollBy({ top: moved, behavior: 'instant' });
         };
         const leadersEl = document.querySelector('.leaders');
         let moving = null; // the drawer on its way
@@ -353,6 +360,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           const back = arrow.top < 19 ? from + arrow.top - 48 : from;
           const shutAt = opening ? from : Math.max(0, Math.min(back, root.scrollHeight - grown - innerHeight));
           const openAt = opening ? from + Math.max(0, Math.min(arrow.bottom + 12 - bar, arrow.top - 20)) : from;
+          // the top bar leaves if the page is about to move, or if it would lie over the arrow this ends at
+          if (Math.abs((opening ? openAt : shutAt) - from) > 0.5 || arrow.top < 64) quiet();
           const moves = [];
           let hands = false; // a finger or a wheel takes the page over
           const take = () => (hands = true);
@@ -382,7 +391,10 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
               if (!me.opening) unpin(figure);
               moves.forEach((move) => move.cancel());
               const moved = seen.getBoundingClientRect().top - before;
-              if (Math.abs(moved) > 0.5) scrollBy({ top: moved, behavior: 'instant' });
+              if (Math.abs(moved) > 0.5) {
+                quiet();
+                scrollBy({ top: moved, behavior: 'instant' });
+              }
               update();
               root.style.overflowAnchor = '';
               if (to === from) return done();
@@ -487,6 +499,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           e.preventDefault();
           go(0, glide());
         });
+        // Links within the page jump too: a country's name, and the way back to the top.
+        document.addEventListener('click', (e) => e.target.closest('a[href^="#"]') && quiet());
         // So does a link straight to one drawing.
         const toHash = () => {
           const i = figures.findIndex((f) => `#${f.id}` === location.hash);
@@ -583,6 +597,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
             addEventListener(type, () => (mine = false), { once: true, passive: true });
           }
           addEventListener('load', () => requestAnimationFrame(land));
+          // no hand on the page: whatever scrolls now is the landing
+          addEventListener('scroll', () => mine && quiet(), { passive: true });
           const target = figures.find((f) => `#${f.id}` === location.hash);
           if (target) unpack(target).then(land);
           setTimeout(() => (mine = false), 4000);
