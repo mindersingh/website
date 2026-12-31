@@ -1,0 +1,99 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import TopBar from '../components/TopBar.astro';
+import { SITE_TITLE } from '../consts';
+
+// At the Wharf, a ten-page comic. The pictures in public/at-the-wharf are the pages of the comic at 1600 px, without
+// their drawn page numbers and without the handle on the last one.
+const pages = [
+  'Page 1. A guy in a wool cap sits on a rock by the water. Caption: I was at the wharf last Saturday…',
+  'Page 2. Across the water a seal sits on a rock, looking his way. Caption: There was a seal staring at me.',
+  'Page 3. The guy, closer, with tired eyes. Caption: For hours…',
+  'Page 4. The seal, face on, with heavy eyelids. Caption: He just watched.',
+  'Page 5. The guy stands up and points at the seal. Caption: I finally asked if there was a problem.',
+  'Page 6. The seal answers from its rock while the guy stands still. Caption: He said there wasn’t.',
+  'Page 7. The guy walks off, with the seal small behind him. Caption: I left without saying a word.',
+  'Page 8. The seal, alone, stares straight ahead. No caption.',
+  'Page 9. Large hand-drawn letters: Many years later.',
+  'Page 10. The seal sits at a bar with a beer, a pool table and a jukebox behind him, and says: What was that guy’s problem? The end.',
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title="At the Wharf"
+      description="At the Wharf, a ten-page comic by Minder Singh about a guy and a seal."
+      image={{
+        url: 'https://www.mindersingh.com/at-the-wharf/share.jpg',
+        alt: 'A guy on a rock points at a seal across the water',
+      }}
+    />
+    <style is:inline>
+/* Georgia isn't on Android: Gelasio has the same widths, and loads only where Georgia is missing */
+@font-face{font-family:Gelasio;src:url(/world-leaders/gelasio.woff2) format('woff2');font-display:swap;ascent-override:91.7%;descent-override:21.9%;line-gap-override:0%}
+/* the look of 9-Letter Words, World Leaders and Monuments to Mediocrity */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131316);--text:light-dark(#1a1a1a,#ececec);--text-muted:light-dark(#6b6b6b,#9a9aa2);--screen:100vh;--w:min(724px,100vw - 3rem,max(18rem,var(--screen)))}
+@supports(height:100svh){:root{--screen:100svh}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Georgia,Gelasio,'Times New Roman',serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:18px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+main{padding-bottom:4rem}
+
+/* the first screen: the title over a pen line, and the drawing of page 1, with the same space (--gap) above the title, between the two, and
+   under the drawing. in the picture the drawing starts at 20.5% and its caption ends at 92.2%, so the picture's own white is taken off */
+:root{--fs:max(1.875rem,min(100vw - 8rem,520px)*.104);--between:0px;--seen:.717;--white:.205;--gap:max(1.5rem,(var(--screen) - var(--fs)*.7 - 23px - var(--w)*var(--seen))/3)}
+.intro{position:relative;z-index:1;width:min(100% - 3rem,724px);margin:0 auto;padding-top:var(--gap);pointer-events:none}
+h1{width:min(100% - 5rem,520px);margin:0 auto;font-size:var(--fs);font-weight:400;line-height:.7;white-space:nowrap}
+.rule{display:block;width:min(100% - 5rem,520px);height:10px;margin:18px auto 0;overflow:visible;fill:none;stroke:var(--text);stroke-width:1.5;stroke-linecap:round}
+.rule path{vector-effect:non-scaling-stroke}
+
+/* one page of the comic. it brings its own white margins, so it needs no space of ours */
+figure{width:var(--w);margin:0 auto}
+figure+figure{margin-top:var(--between)}
+.intro+figure{margin-top:calc(var(--gap) - var(--w)*var(--white) - 5px)}
+/* page 2 starts below the first screen, so nothing of it shows at the foot */
+.intro+figure+figure{margin-top:max(var(--between),var(--gap) - var(--w)*.27 + 2rem)}
+figure img{display:block;width:100%;height:auto;background:#fff}
+.end{margin-top:3rem;font-size:.9rem;text-align:center;color:var(--text-muted)}
+footer{padding-bottom:4rem;text-align:center;font-size:.9rem;color:var(--text-muted)}
+a:focus-visible{outline:1.5px solid currentColor;outline-offset:2px}
+
+/* on a phone a page runs from edge to edge: its lettering is as large as the screen allows */
+@media(max-width:600px){:root{--w:100vw;--between:2rem;--fs:max(1.875rem,min(100vw - 7rem,520px)*.104)}.intro{width:calc(100% - 2rem)}}
+@media(max-width:480px){body{font-size:17px}}
+/* on black the white of the picture ends in an edge, so there the whole sheet is what gets the even space */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--seen:1;--white:0}}
+:root[data-theme=dark]{--seen:1;--white:0}
+    </style>
+  </head>
+  <body>
+    <TopBar title="At the Wharf" />
+    <main>
+      <div class="intro" id="top">
+        <h1>At the Wharf</h1>
+        <svg class="rule" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M1.5 5.35C22 4.4 41 4.8 63 5.15C92 5.7 112 4.25 141 4.55C168 4.9 187 5.95 214 5.55C240 5.15 262 4.1 298.5 4.85" />
+        </svg>
+      </div>
+      {
+        pages.map((alt, i) => (
+          <figure id={`page-${i + 1}`}>
+            <img
+              src={`/at-the-wharf/${String(i + 1).padStart(2, '0')}.webp`}
+              width="1600"
+              height="1600"
+              alt={alt}
+              decoding="async"
+            />
+          </figure>
+        ))
+      }
+      <p class="end"><a href="#top">Back to the top</a></p>
+    </main>
+    <footer><p>© {new Date().getFullYear()} {SITE_TITLE}</p></footer>
+  </body>
+</html>
