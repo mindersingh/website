@@ -71,15 +71,18 @@ Two kinds of lettering, and nothing else.
 
 **Georgia**, regular and italic (`--serif`). Android has no Georgia, so Gelasio, which has the same widths, takes its place there. Never bold: a name in the signature gets a 0.2px stroke instead. Sentence case.
 
-Six sizes, and no others. Each is the one before it times 4/3, counted from the 18px of the text. 43px, the step between the two titles, is left out. They are set once, at the top of `system.css`.
+Five sizes, and beside them only the intro note's own small one. Each is the one before it times 4/3, counted from the 18px of the text. 43px, the step between the two titles, is left out. They are set once, at the top of `system.css`.
 
 | Part | Size | Line | Notes |
 | --- | --- | --- | --- |
-| Title | 57px (`--size-6`), 32px up to 600px wide (`--size-5`) | 40px, 24px | Regular, on one line |
-| Name in a list, heading in text | 24px (`--size-4`) | 32px | Text pages only |
-| Text to read, name in the bottom bar | 18px (`--size-3`) | 28px, 24px in the bar | A smaller heading in text is this size in italics |
-| Every small word: caption, note, date, count, "Back to the top" | 13.5px (`--size-2`) | 16px | A caption is italic, centered under the piece and 48px tall, so a finger can hit it. The note is flush left, with 8px between paragraphs |
-| Signature | 10px (`--size-1`) | 12px | Name, place, date, a line each |
+| Title | 57px (`--size-5`), 32px up to 600px wide (`--size-4`) | 40px, 24px | Regular, on one line |
+| Name in a list, heading in text | 24px (`--size-3`) | 32px | Text pages only |
+| Text to read, name in the bottom bar | 18px (`--size-2`) | 28px, 24px in the bar | A smaller heading in text is this size in italics |
+| Every other small word: caption, date, count, "Back to the top" | 13.5px (`--size-1`) | 16px | A caption is italic, centered under the piece and 48px tall, so a finger can hit it |
+| Intro note, under the title | 11px (`.6875rem`) | 1.2 | Always flush left, `.75em` between paragraphs |
+| Signature, under the note | 10px (`.625rem`) | 1.3 | Always flush left. Name, place, date, a line each |
+
+**The intro note** (Minder's rule, December 31, 2026). On every page it keeps this small size, outside the steps of 4/3, and it is always flush left with a ragged right edge, on the same left edge as the title and the pen line. Never set it with both edges straight, centered or hyphenated, and never enlarge it. `.note` in `system.css` does this by itself: a page doesn't set its note's size or alignment.
 
 **The homepage's stroke letters** (`src/components/letters.ts`): capitals of 1px lines, 7px tall in the bar, 10.5px (phone) or 12px in the menu, 9px in the copyright line. They are only for the bar, the menu and the copyright line, never for a title or text.
 
@@ -126,8 +129,8 @@ Six sizes, and no others. Each is the one before it times 4/3, counted from the 
 These are Minder's own choices, or older than this file. Don't "fix" them without asking, and don't copy them to a new page.
 
 - **Homepage** (`public/index.html`): the full-screen drawing. Its bar at the top is 26px tall, as its status line at the bottom is, and reads MINDER SINGH at the left, no link there, and MENU at the right. The page's name, MINDER SINGH / Creative Design, is only in its code, for the browser tab and shared links, never on the screen. The bar is always there.
-- **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title. The country's name and the words under a drawing have sizes of their own, not the six.
-- **Monuments to Mediocrity**: the title is a drawing, the note is set with both edges straight, and each comic has its number above it.
+- **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title. The country's name and the words under a drawing have sizes of their own.
+- **Monuments to Mediocrity**: the title is a drawing, and each comic has its number above it.
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.
 - **Music**: the title and note stand above the first cover instead of filling the screen, covers and players have rounded corners, a pen line stands between two albums, and the year is beside the name. The title is too long for the title's size, so it is as wide as the column.
 - **Ocean archive** and **3D ocean terrain**: full-screen works with no bar, menu or title page. Minder took them out of the menu on December 31, 2026. The pages stay.

@@ -33,19 +33,16 @@ const EAGER = 2;
     <PenLine />
     <div class="note">
       <p>
-        The com&shy;ics col&shy;lected here were drawn be&shy;tween Oct 2008 and
-        Feb 2011 in Bucks County, PA, dur&shy;ing a period of pro&shy;found ex&shy;is&shy;ten&shy;tial drift, sus&shy;tained
-        psy&shy;cho&shy;log&shy;ical un&shy;rest, and a re&shy;gret&shy;table lack
-        of adult super&shy;vi&shy;sion. They sur&shy;vive in&shy;tact, de&shy;spite ample op&shy;por&shy;tu&shy;nity to prevent this.
+        The comics collected here were drawn between Oct 2008 and Feb 2011 in Bucks County, PA, during a period of
+        profound existential drift, sustained psychological unrest, and a regrettable lack of adult supervision. They
+        survive intact, despite ample opportunity to prevent&nbsp;this.
       </p>
       <p>
-        No at&shy;tempt has
-        been made to im&shy;prove the draw&shy;ings, clar&shy;ify the jokes, or estab&shy;lish why the work con&shy;tin&shy;ued
-        for over two years.
+        No attempt has been made to improve the drawings, clarify the jokes, or establish why the work continued for
+        over two&nbsp;years.
       </p>
       <p>
-        They are pre&shy;sented in full ac&shy;cor&shy;dance with ar&shy;chi&shy;val stan&shy;dards that no&shy;body was asked
-        to&nbsp;uphold.
+        They are presented in full accordance with archival standards that nobody was asked to&nbsp;uphold.
       </p>
     </div>
     <a class="down" href="#1" aria-label="Scroll down to read">
@@ -254,11 +251,7 @@ const EAGER = 2;
   }
   .note {
     grid-row: 5;
-    /* set like a book: both edges straight, the last line short, and hyphens (marked in the text) to keep the gaps even */
-    text-align: justify;
-    text-align-last: left;
-    -webkit-hyphens: manual;
-    hyphens: manual;
+    text-wrap: pretty; /* no word or two left alone on a last line */
   }
   /* a thin pen line as wide as the text */
   .rule {
@@ -269,7 +262,7 @@ const EAGER = 2;
   figcaption a {
     display: inline;
     color: var(--text-muted);
-    font-size: var(--size-2);
+    font-size: var(--size-1);
     font-style: normal;
     font-variant-numeric: tabular-nums;
   }

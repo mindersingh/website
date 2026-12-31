@@ -37,12 +37,11 @@
     --column: 724px; /* the widest a drawing gets */
     --words: 520px; /* the widest a line of words gets, and the pen line */
     /* type: every size is the one before it times 4/3, counted from 18px. 43px, between the two titles, is left out */
-    --size-1: 0.6328rem; /* 10px: the signature */
-    --size-2: 0.8438rem; /* 13.5px: every small word */
-    --size-3: 1.125rem; /* 18px: text to read, the name in the bottom bar */
-    --size-4: 1.5rem; /* 24px: a name in a list, a heading */
-    --size-5: 2rem; /* 32px: the title on a phone */
-    --size-6: 3.5556rem; /* 57px: the title on anything wider */
+    --size-1: 0.8438rem; /* 13.5px: every small word but the intro note */
+    --size-2: 1.125rem; /* 18px: text to read, the name in the bottom bar */
+    --size-3: 1.5rem; /* 24px: a name in a list, a heading */
+    --size-4: 2rem; /* 32px: the title on a phone */
+    --size-5: 3.5556rem; /* 57px: the title on anything wider */
     --bar-tall: 3rem; /* whatever a finger hits: both bars, a caption, a row of the menu */
   }
   :root[data-theme='light'] {
@@ -64,7 +63,7 @@
   }
   body {
     font-family: var(--serif);
-    font-size: var(--size-3);
+    font-size: var(--size-2);
     line-height: 1.75rem;
     background: var(--bg);
     color: var(--text);
@@ -102,7 +101,7 @@
   h1 {
     grid-row: 2;
     width: min(100% - 5rem, var(--words));
-    font-size: var(--size-6);
+    font-size: var(--size-5);
     font-weight: 400;
     line-height: 2.5rem; /* the height of the capitals, so the space around them is true */
     white-space: nowrap;
@@ -122,23 +121,25 @@
   .rule path {
     vector-effect: non-scaling-stroke;
   }
+  /* the intro note. Minder's rule: it keeps this small size of its own, outside the sizes above, and is flush left on every page,
+     never with both edges straight or centered */
   .note {
     grid-row: 4;
     width: 100%;
     max-width: calc(var(--words) + 5rem);
     padding: 0 2.5rem;
     color: var(--note);
-    font-size: var(--size-2);
-    line-height: 1rem;
+    font-size: 0.6875rem;
+    line-height: 1.2;
     text-align: left;
   }
   .note p + p {
-    margin-top: 0.5rem;
+    margin-top: 0.75em;
   }
   .note .signed {
     margin-top: 1rem;
-    font-size: var(--size-1);
-    line-height: 0.75rem;
+    font-size: 0.625rem;
+    line-height: 1.3;
   }
   /* medium: Georgia has only regular and bold, so a hairline stroke thickens the regular a little */
   .signed b {
@@ -198,7 +199,7 @@
   figcaption a {
     display: inline-block;
     color: var(--note);
-    font-size: var(--size-2);
+    font-size: var(--size-1);
     font-style: italic;
     white-space: nowrap;
   }
@@ -209,7 +210,7 @@
   }
   .end {
     margin-top: 5rem;
-    font-size: var(--size-2);
+    font-size: var(--size-1);
     text-align: center;
     color: var(--text-muted);
   }
@@ -324,13 +325,13 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: var(--size-3);
+    font-size: var(--size-2);
     font-weight: 400;
     line-height: 1.5rem;
   }
   .where span {
     color: #6b6b6b;
-    font-size: var(--size-2);
+    font-size: var(--size-1);
   }
   .where i {
     font-style: normal;
@@ -376,10 +377,10 @@
     line-height: 2rem;
   }
   .text h2 {
-    font-size: var(--size-4);
+    font-size: var(--size-3);
   }
   .text h3 {
-    font-size: var(--size-3);
+    font-size: var(--size-2);
     font-style: italic;
   }
   .text > * + :is(h2, h3) {
@@ -402,7 +403,7 @@
   .text small {
     display: block;
     color: var(--text-muted);
-    font-size: var(--size-2);
+    font-size: var(--size-1);
     font-style: italic;
     line-height: 1rem;
   }
@@ -441,7 +442,7 @@
     margin-top: 3rem;
   }
   .text .list :is(h2, h3) {
-    font-size: var(--size-4);
+    font-size: var(--size-3);
     font-style: normal;
   }
   .text .list small {
@@ -479,7 +480,7 @@
   }
   @media (max-width: 600px) {
     h1 {
-      font-size: var(--size-5);
+      font-size: var(--size-4);
       line-height: 1.5rem;
     }
     main {
