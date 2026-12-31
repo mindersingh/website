@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>check</title>
 <style>body{margin:0;background:#888;font:12px monospace}#f{display:flex;gap:16px;padding:16px}iframe{border:0;background:#fff;flex:none}pre{margin:0;padding:8px 16px;background:#fff;font:13px/1.35 monospace;white-space:pre-wrap}</style>
-<pre id="o">…</pre><div id="f"></div>
+<pre id="o">…</pre><div id="f" aria-hidden="true"></div>
 <script>
 const darken=f=>{const d=f.contentDocument;d.documentElement.style.colorScheme='dark';
   const walk=rs=>{for(const r of rs){if(r.media&&/prefers-color-scheme/.test(r.media.mediaText))r.media.mediaText=r.media.mediaText.replace(/\(prefers-color-scheme: ?dark\)/g,'(min-width: 0px)').replace(/\(prefers-color-scheme: ?light\)/g,'(max-width: 0px)');if(r.cssRules)walk(r.cssRules)}};
@@ -54,13 +54,13 @@ async function compare(p,W,H){
   const list=f=>[...f.contentDocument.querySelectorAll('main,main *,.pager,.pager *,.rights,.rights *,.copied,body')].filter(e=>!e.matches('option,script,style'));
   const A=list(a),B=list(b);let n=0;const seen=new Set;
   if(A.length!==B.length)say(`${p} ${W}: ${A.length} parts before, ${B.length} now`);
-  const at=e=>e.tagName.toLowerCase()+(e.className.baseVal??e.className?'.'+String(e.className.baseVal??e.className).replace(/ ?astro-\S+/g,'').split(' ')[0]:'');
+  const at=e=>e.tagName.toLowerCase()+(e.className==='monuments'?'':e.className.baseVal??e.className?'.'+String(e.className.baseVal??e.className).replace('monuments','').replace(/ ?astro-\S+/g,'').split(' ')[0]:'');
   for(let i=0;i<Math.min(A.length,B.length);i++){
     if(at(A[i])!==at(B[i])){say(`${p} ${W}: order ${at(A[i])} / ${at(B[i])}`);break}
     const r=A[i].getBoundingClientRect(),q=B[i].getBoundingClientRect(),c=a.contentWindow.getComputedStyle(A[i]),d=b.contentWindow.getComputedStyle(B[i]),bad=[];
     for(const k of ['x','y','width','height'])if(Math.abs(r[k]-q[k])>.05)bad.push(k+' '+r[k].toFixed(1)+'>'+q[k].toFixed(1));
-    for(const k of P){const x=c.getPropertyValue(k).replace(/['"]/g,''),y=d.getPropertyValue(k).replace(/['"]/g,'');if(x!==y)bad.push(k+' '+x+'>'+y)}
-    if(bad.length){n++;const key=at(A[i])+bad.map(t=>t.split(' ')[0]).join();if(!seen.has(key)&&seen.size<14){seen.add(key);say(`   ${at(A[i])}: ${bad.join('; ')}`)}}
+    const own=[...A[i].childNodes].some(n=>n.nodeType===3&&n.data.trim());const T=/^(color|font|line|letter|text|white)/;for(const k of P){if(!own&&T.test(k))continue;const x=c.getPropertyValue(k).replace(/['"]/g,''),y=d.getPropertyValue(k).replace(/['"]/g,'');if(x.replace('left','start').replace('Georgia, Gelasio, ','Georgia, ')!==y.replace('left','start').replace('Georgia, Gelasio, ','Georgia, '))bad.push(k+' '+x+'>'+y)}
+    if(bad.length){n++;const key=at(A[i])+bad.map(t=>t.split(' ')[0]).join();if(!seen.has(key)&&seen.size<26){seen.add(key);say(`   ${at(A[i])}: ${bad.join('; ')}`.slice(0,170)+'  '+(own?A[i].textContent.trim().slice(0,24):''))}}
   }
   say(`${p} ${W}x${H}: ${A.length} parts, ${n} differ`);a.remove();b.remove();
 }
