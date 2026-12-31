@@ -1,11 +1,13 @@
 // @ts-check
-// Runs at the end of every build. It stops one that has a page without the site's bar and menu or its copyright line,
-// so a new page can't go live outside the design system (DESIGN.md) by accident. While it stops, the site stays as it was.
+// Runs at the end of every build. It stops one that has a page without the site's bar and menu, its copyright line,
+// or the signature under its intro note, so a new page can't go live outside the design system (DESIGN.md) by accident. While it stops, the site stays as it was.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 // full-screen works with a look of their own. add a page here only when Minder asks for one that stands outside the system
 const APART = ['ocean-archive'];
+// pages outside the menu whose one-line note isn't signed yet. a new page never goes here
+const UNSIGNED = ['projects', 'blog'];
 
 /** @returns {import('astro').AstroIntegration} */
 export const designSystem = () => ({
@@ -22,6 +24,7 @@ export const designSystem = () => ({
         const missing = [
           !/<header class="top[ "]/.test(html) && 'the bar and menu (TopBar.astro)',
           !/<footer class="rights[ "]/.test(html) && 'the copyright line (Rights.astro)',
+          /<div class="note[ "]/.test(html) && !/<p class="signed[ "]/.test(html) && !UNSIGNED.includes(page) && 'signature under its note (<p class="signed">)',
         ].filter(Boolean);
         if (missing.length) wrong.push(`/${page} has no ${missing.join(' and no ')}`);
       }

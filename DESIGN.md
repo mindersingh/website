@@ -50,7 +50,9 @@ Then:
 2. Give it a share picture, 1200 by 630: `image={{ url, alt }}` on `<Page>`.
 3. Look at it 320, 390 and 1440 pixels wide, in light and in dark.
 
-`<Page>` brings the type, the colors, the bar, the menu and the copyright line. The build stops if a page has no bar or no copyright line (`design-check.mjs`).
+`<Page>` brings the type, the colors, the bar, the menu and the copyright line. The build stops if a page has no bar, no copyright line, or an intro note that isn't signed (`design-check.mjs`).
+
+Always sign the intro note with Minder's name, location and date, as above. The date is the day the page goes up.
 
 For a page of words, like a blog post, start from `src/layouts/BaseLayout.astro` instead: `title`, `note` (the words under the title) and the text inside.
 
@@ -80,9 +82,11 @@ Five sizes, and beside them only the intro note's own small one. Each is the one
 | Text to read, name in the bottom bar | 18px (`--size-2`) | 28px, 24px in the bar | A smaller heading in text is this size in italics |
 | Every other small word: caption, date, count, "Back to the top" | 13.5px (`--size-1`) | 16px | A caption is italic, centered under the piece and 48px tall, so a finger can hit it |
 | Intro note, under the title | 11px (`.6875rem`) | 1.2 | Always flush left, `.75em` between paragraphs |
-| Signature, under the note | 10px (`.625rem`) | 1.3 | Always flush left. Name, place, date, a line each |
+| Signature, under the note | 10px (`.625rem`) | 1.3 | Always there, always flush left. Name, place, date, a line each |
 
 **The intro note** (Minder's rule, December 31, 2026). On every page it keeps this small size, outside the steps of 4/3, and it is always flush left with a ragged right edge, on the same left edge as the title and the pen line. Never set it with both edges straight, centered or hyphenated, and never enlarge it. `.note` in `system.css` does this by itself: a page doesn't set its note's size or alignment.
+
+**Always sign it** (Minder's rule, December 31, 2026). Every intro note ends with Minder's name, location and date, as `<p class="signed">`: — Minder Singh / Brooklyn, New York / the date, a line each. The build stops if a page has a note and no signature (`design-check.mjs`). The one-line notes on Projects and Blog, two pages outside the menu, aren't signed yet.
 
 **The homepage's stroke letters** (`src/components/letters.ts`): capitals of 1px lines, 7px tall in the bar, 10.5px (phone) or 12px in the menu, 9px in the copyright line. They are only for the bar, the menu and the copyright line, never for a title or text.
 

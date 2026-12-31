@@ -44,6 +44,7 @@ const EAGER = 2;
       <p>
         They are presented in full accordance with archival standards that nobody was asked to&nbsp;uphold.
       </p>
+      <p class="signed"><b>— Minder Singh</b><br />Brooklyn, New York<br />December 31, 2026</p>
     </div>
     <a class="down" href="#1" aria-label="Scroll down to read">
       <svg viewBox="0 0 48 76" aria-hidden="true">
@@ -235,8 +236,9 @@ const EAGER = 2;
     min-height: calc(100vh - 7rem);
     min-height: calc(100svh - 7rem);
     margin-bottom: 0;
-    /* title in row 2, words in 5, arrow in 7; the pen line sits in the middle of rows 3 and 4 */
-    grid-template-rows: 3.055fr auto 1.645fr 1rem auto 1.3fr auto 1fr;
+    /* title in row 2, words in 5, arrow in 7; the pen line sits in the middle of rows 3 and 4. on a small phone the spaces stop at
+       their least, and less of the first comic shows */
+    grid-template-rows: minmax(1.5rem, 3.055fr) auto minmax(0.75rem, 1.645fr) 1rem auto minmax(1rem, 1.3fr) auto minmax(1rem, 1fr);
   }
   .intro h1 {
     width: auto;
