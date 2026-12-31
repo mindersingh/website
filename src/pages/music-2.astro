@@ -46,22 +46,20 @@ iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border
 
 /* --- look 2: covers edge to edge. on a phone one under another, on a computer a checkerboard of covers and words --- */
 .opening{padding:5.5rem 1rem 2.5rem}
-h1{font-size:min(3.5556rem,(100vw - 2rem)*.098)}
+h1{font-size:min(3.5556rem,(100vw - 2rem)*.0965)}
 .cover img{aspect-ratio:1;object-fit:cover}
 .panel{padding:1.25rem 1rem 3.5rem}
 .name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 1.25rem}
 .after{padding:0 1rem 2rem}
 @media(min-width:900px){
-  .board{display:grid;grid-template-columns:50vw 50vw;width:100vw}
+  .board{display:grid;grid-template-columns:1fr 1fr}
   .opening,.panel,.after{display:grid;align-content:center;padding:2rem max(2rem,(50vw - 520px)/2)}
   .opening>div,.panel>div,.after>div{width:100%}
-  h1{font-size:min(3.5556rem,(50vw - 4rem)*.098)}
+  h1{font-size:min(3.5556rem,(50vw - 4rem)*.0965)}
   .cover,.panel{grid-row:var(--r);grid-column:var(--c)}
   .panel{grid-row:calc(var(--r) + 1)}
   .opening{grid-area:1/1}
   .after{grid-area:15/2}
-  .cover{height:50vw}
-  .cover img{height:100%}
   h2{font-size:var(--size-5)}
 }
 @media(min-width:900px) and (max-width:1200px){h2{font-size:var(--size-4)}}
@@ -100,4 +98,8 @@ h1{font-size:min(3.5556rem,(100vw - 2rem)*.098)}
     <p class="end"><a href="#top">Back to the top</a></p>
   </div></div>
   </div>
+  <script is:inline slot="foot">
+    // a jump the page makes isn't scrolling, so the bar keeps out of the way
+    addEventListener('click', (e) => { if (e.target.closest('main a[href^="#"]')) dispatchEvent(new Event('topbar:jump')); }, true);
+  </script>
 </Page>

@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Compare</title>
+<style>*{margin:0;box-sizing:border-box}body{width:970px;padding:0 5px;display:flex;gap:12px;background:#fff;font:17px Georgia,serif}
+div{width:312px}p{height:30px;line-height:30px}section{width:312px;height:950px;overflow:hidden;outline:1px solid #bbb}iframe{width:390px;height:1188px;border:0;transform:scale(.8);transform-origin:0 0}</style>
+<div><p>4. Wall and color</p><section><iframe src="/music-4/"></iframe></section></div>
+<div><p>Farther down</p><section><iframe src="/music-4/"></iframe></section></div>
+<div><p>And farther</p><section><iframe src="/music-4/"></iframe></section></div>
+<script>const q=new URLSearchParams(location.search);const y=+q.get('y')||0;document.querySelectorAll('iframe').forEach((f,i)=>f.onload=()=>{const d=f.contentDocument;d.documentElement.style.scrollbarWidth='none';const at=['',q.get('a')||'binser-vol-4',q.get('b')||'plex'][i];if(at)d.getElementById(at).scrollIntoView();f.contentWindow.scrollBy(0,+q.get('by')||0)})</script>

@@ -52,7 +52,7 @@ iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border
 .in{width:min(100% - 3rem,1120px);margin:0 auto}
 .opening{padding:4.5rem 0 .5rem}
 .words{max-width:var(--words)}
-h1{font-size:min(3.5556rem,(100vw - 3rem)*.098,var(--words)*.098)}
+h1{font-size:min(3.5556rem,(100vw - 3rem)*.0965,var(--words)*.0965)}
 .wall{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-flow:dense}
 .wall a{display:block;overflow:hidden}
 .wall img{aspect-ratio:1;object-fit:cover}
@@ -127,4 +127,8 @@ article+.rule{margin:1rem 0 1rem}
   <div class="after">
     <ul class="links">{links.map(([name, url]) => <li><a href={url}>{name}</a></li>)}</ul>
   </div></div>
+  <script is:inline slot="foot">
+    // a jump the page makes isn't scrolling, so the bar keeps out of the way
+    addEventListener('click', (e) => { if (e.target.closest('main a[href^="#"]')) dispatchEvent(new Event('topbar:jump')); }, true);
+  </script>
 </Page>
