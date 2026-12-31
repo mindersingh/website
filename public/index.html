@@ -95,8 +95,9 @@ function vtext(s,x,y,h,align,base){
 function bigText(s,x,y,fs,align,base){vtext(s,x,y,fs*0.72,align,base);}
 
 /* ---------- module catalogue ---------- */
-var WIDE=['helix','chart','bars','heat','hex','scale','stacked','waterfall','histo','bullet','boxplot','treemap','stream','spectro','punch','scatter','chart','helix','terrain','scope','barcode','sankey','gantt','ridge','parallel','flow','contour','terrain','ridge','scope'];
-var SQ=['globe','radar','orbit','reticle','liss','gauge','number','stars','heat','chart','bars','helix','donut','polar','spider','rings','scatter','treemap','punch','boxplot','stacked','histo','globe','donut','tunnel','clockface','compass','poly3d','network','radialbars','spiro','tree','harmono','torus','rose','contour','flow','terrain','scope','poly3d','spiro','torus','tunnel'];
+var WIDE=['helix','chart','bars','heat','hex','scale','stacked','waterfall','histo','bullet','boxplot','treemap','stream','spectro','punch','scatter','chart','helix','terrain','scope','barcode','sankey','gantt','ridge','parallel','flow','contour','terrain','ridge','scope','grass','gears','boat'];
+var SQ=['globe','radar','orbit','reticle','liss','gauge','number','stars','heat','chart','bars','helix','donut','polar','spider','rings','scatter','treemap','punch','boxplot','stacked','histo','globe','donut','tunnel','clockface','compass','poly3d','network','radialbars','spiro','tree','harmono','torus','rose','contour','flow','terrain','scope','poly3d','spiro','torus','tunnel','grass','jelly','tesseract','dandelion','gears','heart','boat'];
+var LIVING={};   // settings of the seven from the More Instruments page. filled where they are drawn, further down
 function variant(type){
   var v={type:type,s:sines(5),s2:sines(4),s3:sines(3),ph:rnd(0,6.283),sp:rnd(0.25,1.2),tag:code(),n:ri(3,8)};
   var SUB={radar:'SCAN',orbit:'ORBITAL MAP',reticle:'TARGET LOCK',hex:'MEM DUMP',stacked:'STACKED 3-SER',donut:'SHARE',scatter:'CORRELATION',waterfall:'NET FLOW',polar:'ROSE '+v.n,spider:'PROFILE',histo:'DISTRIBUTION',bullet:'TARGETS',boxplot:'QUARTILES',treemap:'ALLOCATION',punch:'ACTIVITY',rings:'CYCLES',stream:'STREAM',spectro:'SPECTROGRAM'};
@@ -142,6 +143,7 @@ function variant(type){
   if(type==='torus'){v.thick=rnd(0.25,0.6);v.nu=ri(12,28);v.nw=ri(6,14);v.tilt=rnd(0.4,1.2);v.sub='TORUS '+v.nu+'/'+v.nw;}
   if(type==='parallel'){v.k=ri(4,8);v.lines=ri(10,30);v.sub='PARALLEL '+v.k+'D';}
   if(type==='rose'){v.pn=ri(2,9);v.pd=ri(1,5);v.sub='ROSE CURVE';}
+  if(LIVING[type]){v.q=rnd(0.85,1.15);v.dir=rng()<0.5?-1:1;LIVING[type](v);}
   return v;
 }
 
@@ -320,10 +322,10 @@ D.heat=function(c,v,t){
   g.stroke();
 };
 D.stars=function(c,v,t){
-  var drift=t*v.sp*6, pos=[];
+  var drift=t*v.sp*0.02, pos=[];   // counted in panel widths, so that a panel growing or shrinking in the zoom can't throw the stars about
   for(var i=0;i<v.pts.length;i++){
-    var p=v.pts[i], x=c.x+((p[0]*c.w+drift*p[2])%c.w), y=c.y+p[1]*c.h; pos.push([x,y]);
-    g.globalAlpha=FA*(0.3+0.7*Math.abs(Math.sin(t*(0.5+p[2]*2)+i))); dot(x,y,p[2]>0.85?P*2:1);
+    var p=v.pts[i], u=(p[0]+drift*p[2])%1, x=c.x+(u<0?u+1:u)*c.w, y=c.y+p[1]*c.h; pos.push([x,y]);
+    g.globalAlpha=FA*(0.3+0.7*Math.abs(Math.sin(t*(0.2+p[2]*0.7)+i))); dot(x,y,p[2]>0.85?P*2:1);
   }
   c.pt=pos[0];
   g.globalAlpha=FA*(1); g.beginPath();
@@ -769,6 +771,274 @@ D.hex=function(c,v,t){
   g.globalAlpha=FA;
 };
 
+/* ---------- seven from the More Instruments page: 50, 52, 59, 62, 63, 65 and 71 there ---------- */
+// Minder picked these seven for the homepage, December 31, 2026. The other 17 stay off it unless Minder says so.
+// They have their tools to themselves in here: y is up and z comes toward the eye. LIVING holds what makes one of them differ from the
+// next, as variant() does for the others. They run on a clock of their own, onward, which never turns back: a seed can't fly back onto its stalk
+(function(){
+LIVING={
+  grass:function(v){v.blades=[];for(var i=0;i<190;i++)v.blades.push([(i+rnd(0.1,0.9))/190,rng(),rnd(0.55,1),rnd(-0.22,0.22),rng(),rnd(0,6.283)]);v.wind=rnd(0.7,1.1);v.sub='WIND FIELD';},
+  jelly:function(v){v.lobes=pick([12,16,20]);v.tent=pick([12,16,20]);v.arms=ri(3,5);v.long=rnd(1.9,2.3);v.sub='MEDUSA '+v.tent;},
+  tesseract:function(v){v.mode=pick(['TESSERACT','16-CELL','24-CELL','DUOPRISM']);v.solid=polytope(v.mode);v.sub='4D '+v.mode;},
+  dandelion:function(v){v.seeds=ri(70,90);v.off=[];for(var d=0;d<90;d++)v.off.push([rng(),rnd(0.75,1.3),rnd(0,6.283)]);v.sub='SEED HEAD '+v.seeds;},
+  gears:function(v){v.teeth=pick([[20,12,9],[18,10,14],[24,10,12]]);v.holes=ri(4,6);v.sub='TRAIN '+v.teeth.join(':');},
+  heart:function(v){v.bpm=ri(58,84);v.sub='CARDIAC';},
+  boat:function(v){v.sub='PAPER BOAT';v.sea=rnd(0.85,1.2);}
+};
+// an eye: gives the place on the panel, and how near it is, of a point in space
+function eye(cx,cy,S,yaw,pitch,roll,far){
+  var cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch),cR=Math.cos(roll||0),sR=Math.sin(roll||0); far=far||6;
+  return function(p){
+    var x0=p[0]*cR-p[1]*sR, y0=p[0]*sR+p[1]*cR, x=x0*cY+p[2]*sY, z=p[2]*cY-x0*sY, y=y0*cP-z*sP, z2=y0*sP+z*cP, k=far/(far-z2);
+    return [cx+x*S*k, cy-y*S*k, z2];
+  };
+}
+function clp(x,a,b){return Math.max(a,Math.min(b,x));}
+function ease(x){x=clp(x,0,1);return x*x*x*(x*(x*6-15)+10);}
+// turning: mm joins two turns, mp turns a point
+function mm(a,b){var o=[];for(var i=0;i<3;i++)for(var j=0;j<3;j++)o.push(a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j]);return o;}
+function mp(m,p){return [m[0]*p[0]+m[1]*p[1]+m[2]*p[2],m[3]*p[0]+m[4]*p[1]+m[5]*p[2],m[6]*p[0]+m[7]*p[1]+m[8]*p[2]];}
+function turnX(a){var c=Math.cos(a),s=Math.sin(a);return [1,0,0,0,c,-s,0,s,c];}
+function turnY(a){var c=Math.cos(a),s=Math.sin(a);return [c,0,s,0,1,0,-s,0,c];}
+function turnZ(a){var c=Math.cos(a),s=Math.sin(a);return [c,-s,0,s,c,0,0,0,1];}
+// below zero when a face is seen from its outside, its corners going round counterclockwise there
+function side(p){var a=0;for(var i=0,n=p.length;i<n;i++){var q=p[(i+1)%n];a+=p[i][0]*q[1]-q[0]*p[i][1];}return a;}
+// a face, or an open line, to be painted. e: how each of its edges is drawn, 1 a line, 2 dotted, 0 not at all
+function face(L,p,e,near){var z=0;for(var i=0;i<p.length;i++)z+=p[i][2];L.push({p:p,e:e===undefined?1:e,z:z/p.length+(near||0)});}
+function wire(L,p,e,near){face(L,p,e,near);L[L.length-1].open=true;}
+// paints from the far side to the near one. a face covers what is behind it, so nothing shows through
+function paint(L){
+  L.sort(function(a,b){return a.z-b.z;});
+  for(var i=0;i<L.length;i++){
+    var f=L[i],p=f.p,n=p.length,k,one=typeof f.e==='number';
+    if(!f.open){
+      g.beginPath();g.moveTo(p[0][0],p[0][1]);for(k=1;k<n;k++)g.lineTo(p[k][0],p[k][1]);g.closePath();
+      var ga=g.globalAlpha;g.globalAlpha=1;g.fillStyle='#000';g.fill();g.globalAlpha=ga;g.fillStyle=WH;
+      if(f.e===1)g.stroke();
+    }
+    if(!(f.e===1&&!f.open))for(var d=1;d<3;d++){
+      if(one&&f.e!==d)continue;
+      g.beginPath();var any=false;
+      for(k=0;k<(f.open?n-1:n);k++)if(one||f.e[k]===d){
+        var a=p[k],b=p[(k+1)%n];any=true;
+        if(d===2&&(a[0]>b[0]||(a[0]===b[0]&&a[1]>b[1])))ln(b[0],b[1],a[0],a[1]);   // the same way round for both faces at an edge, so its dots meet
+        else if(k&&(one||f.e[k-1]===d)&&d===1)g.lineTo(b[0],b[1]);
+        else ln(a[0],a[1],b[0],b[1]);
+      }
+      if(any)strokeA(d===2?0.3:1);
+    }
+    if(f.more)f.more(p);
+  }
+}
+function circle(n,fn){var o=[];for(var i=0;i<n;i++)o.push(fn(i/n*6.2832));return o;}
+// a line that is whole on the near side and dotted on the far one
+function twoSided(p,mid,shut){
+  var fr=new Path2D(),bk=new Path2D(),n=p.length;
+  for(var i=0;i<(shut?n:n-1);i++){var a=p[i],b=p[(i+1)%n],to=(a[2]+b[2])/2>=mid?fr:bk;to.moveTo(a[0],a[1]);to.lineTo(b[0],b[1]);}
+  g.setLineDash([1,4]);g.stroke(bk);g.setLineDash([]);g.stroke(fr);
+}
+function trace(p,shut){g.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);if(shut)g.closePath();}
+// shapes in four dimensions, each a list of points and of the edges between them
+function polytope(name){
+  var V=[],E=[],i,j;
+  if(name==='TESSERACT')for(i=0;i<16;i++)V.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1].map(function(q){return q*0.5;}));
+  else if(name==='16-CELL')for(i=0;i<4;i++)[-1,1].forEach(function(s){var p=[0,0,0,0];p[i]=s;V.push(p);});
+  else if(name==='24-CELL')for(i=0;i<4;i++)for(j=i+1;j<4;j++)[-1,1].forEach(function(a){[-1,1].forEach(function(b){var p=[0,0,0,0];p[i]=a*0.7071;p[j]=b*0.7071;V.push(p);});});
+  else for(i=0;i<6;i++)for(j=0;j<6;j++)V.push([Math.cos(i*Math.PI/3)*0.7071,Math.sin(i*Math.PI/3)*0.7071,Math.cos(j*Math.PI/3)*0.7071,Math.sin(j*Math.PI/3)*0.7071]);
+  function far(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2],a[3]-b[3]);}
+  var m=1e9;for(i=0;i<V.length;i++)for(j=i+1;j<V.length;j++)m=Math.min(m,far(V[i],V[j]));
+  for(i=0;i<V.length;i++)for(j=i+1;j<V.length;j++)if(far(V[i],V[j])<m+1e-6)E.push([i,j]);
+  return {v:V,e:E};
+}
+var HEART=(function(){   // a ball of points, each moved out or in to the surface of a heart
+  var f=1.618034,V=[[-1,f,0],[1,f,0],[-1,-f,0],[1,-f,0],[0,-1,f],[0,1,f],[0,-1,-f],[0,1,-f],[f,0,-1],[f,0,1],[-f,0,-1],[-f,0,1]],F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  function split(){var N=[],at={};F.forEach(function(q){function mid(a,b){var k=Math.min(a,b)+'_'+Math.max(a,b);if(at[k]===undefined){at[k]=V.length;V.push([0,1,2].map(function(i){return (V[a][i]+V[b][i])/2;}));}return at[k];}
+    var a=mid(q[0],q[1]),b=mid(q[1],q[2]),d=mid(q[2],q[0]);N.push([q[0],a,d],[q[1],b,a],[q[2],d,b],[a,b,d]);});F=N;V=V.map(function(p){var l=Math.hypot(p[0],p[1],p[2]);return [p[0]/l,p[1]/l,p[2]/l];});}
+  function moved(){return {f:F,v:V.map(function(p){
+    function inside(r){var x=p[0]*r,y=p[2]*r,z=p[1]*r+0.15,a=x*x+2.25*y*y*0.85+z*z-1;return a*a*a-x*x*z*z*z-0.1125*y*y*z*z*z<0;}
+    var r=0.02;while(r<1.6&&inside(r))r+=0.01;return [p[0]*r,p[1]*r+0.05,p[2]*r];
+  })};}
+  split();var small=moved();split();return {small:small,big:moved()};   // a small panel gets the one with fewer faces
+})();
+function ecg(u){u=((u%1)+1)%1;function b(m,w,h){return h*Math.exp(-(u-m)*(u-m)/(w*w));}return b(0.12,0.028,0.13)+b(0.205,0.010,-0.14)+b(0.23,0.011,1)+b(0.258,0.012,-0.30)+b(0.44,0.045,0.24);}
+D.grass=function(c,v,t){
+  var n=Math.round(clp(c.w/4.2,9,160)), B=[], base=c.y+c.h-4, tt=t*0.6*v.q;   // a slow wind: Minder wanted it slower than on the More Instruments page
+  function gust(x){return v.wind*(0.42+0.5*Math.sin(x*3.4-tt*1.25+v.ph)+0.28*Math.sin(x*8.3-tt*2.1)+0.1*Math.sin(x*21-tt*3.7));}
+  g.beginPath();ln(c.x,c.y+c.h-0.5,c.x+c.w,c.y+c.h-0.5);g.stroke();
+  for(var i=0;i<n;i++)B.push(v.blades[Math.floor(i*190/n)]);
+  B.sort(function(a,b){return a[1]-b[1];});   // the back row first
+  for(var j=0;j<n;j++){
+    var b=B[j], near=b[1], Hh=c.h*(0.5+0.32*b[2]-0.26*near), x=c.x+b[0]*c.w, y=base+near*3, K=9, len=Hh/K, w0=(1.4+near*2.4)*clp(Hh/90,0.35,1), l=[], r=[], ear=b[4]>0.62, a, end=ear?0.75:1;
+    var bend=gust(b[0]+near*0.05)+b[3]*0.7+0.07*Math.sin(tt*3+b[5]);
+    for(var k=0;k<=K;k++){
+      var s=k/K; a=b[3]*0.5+bend*s*1.25;
+      var wd=ear?0.6:w0*(1-s)*(0.35+1.3*Math.min(s*3,1)); l.push([x-Math.cos(a)*wd,y+Math.sin(a)*wd]); r.push([x+Math.cos(a)*wd,y-Math.sin(a)*wd]);
+      x+=Math.sin(a)*len; y-=Math.cos(a)*len;
+    }
+    if(ear){   // a stalk with its grains
+      g.beginPath();trace(l);g.stroke();
+      g.beginPath();var top=l[K];
+      for(var q=0;q<7;q++){var u=q/7, px=l[K-1][0]+(top[0]-l[K-1][0])*u*2.1, py=l[K-1][1]+(top[1]-l[K-1][1])*u*2.1, gl=(5+near*4)*clp(Hh/105,0.3,1)*(1-u*0.45);
+        ln(px,py,px+Math.sin(a+0.55)*gl,py-Math.cos(a+0.55)*gl);ln(px,py,px+Math.sin(a-0.55)*gl,py-Math.cos(a-0.55)*gl);}
+      g.stroke();
+    } else {
+      g.beginPath();trace(l);for(var m=K;m>=0;m--)g.lineTo(r[m][0],r[m][1]);
+      g.fillStyle='#000';g.fill();g.fillStyle=WH;strokeA(near<0.28?0.3:1);
+    }
+  }
+  for(var d=0;d<Math.min(9,c.w/14);d++){   // seeds on the wind
+    var bl=v.blades[d*13], u2=(bl[4]+tt*(0.035+0.03*bl[2]))%1, sx=c.x+u2*c.w, sy=c.y+c.h*(0.08+0.4*bl[1])+Math.sin(tt*1.3+bl[5])*c.h*0.05;
+    dot(sx,sy,1);g.beginPath();for(var e=-2;e<=2;e++)ln(sx,sy,sx-4+e*0.6,sy-5+Math.abs(e)*1.2+e*2.2);g.stroke();
+  }
+  c.read='WIND '+(8+gust(0.5)*9).toFixed(1)+' KTS';
+};
+D.jelly=function(c,v,t){
+  var tt=t*v.q, S=Math.min(c.w*0.40,c.h*0.305), w=1.55, ph=tt*w;
+  function squeeze(p){var u=((p/6.2832)%1+1)%1;return u<0.3?ease(u/0.3):1-ease((u-0.3)/0.7);}   // a quick pull, a slow opening
+  var rise=0.13*Math.sin(ph-1.1), P0=eye(c.x+c.w/2+S*0.18*Math.sin(tt*0.23),c.y+c.h*0.335-S*rise,S,tt*0.22,0.24+0.12*Math.sin(tt*0.31),0.16*Math.sin(tt*0.37),7);
+  function bell(q,th,p){var s=squeeze(p-q*0.5), R=(1.04-0.34*s*q)*Math.pow(Math.sin(Math.min(q,1.12)*1.45),0.85), y=(0.62+0.26*s)*Math.cos(q*1.5)+(q>0.9?0.022*Math.cos(v.lobes*th)*(q-0.9)*10:0);return [Math.cos(th)*R,y,Math.sin(th)*R];}
+  function ring(q,n){return circle(n,function(a){return P0(bell(q,a,ph));});}
+  // tentacles from the rim, each following the pull a little later
+  var fr=[],bk=[];
+  for(var i=0;i<v.tent;i++){
+    var th=(i+0.5)/v.tent*6.2832, rim=bell(1,th,ph), l=[], L=v.long*(0.72+0.28*Math.sin(i*2.4));
+    for(var k=0;k<=22;k++){var s=k/22, lag=squeeze(ph-0.8-s*3.4), rr=1-0.22*s-0.26*s*lag, wob=0.11*s*Math.sin(s*7-ph*1.3+i*1.9);
+      l.push(P0([rim[0]*rr+Math.cos(th+1.57)*wob+0.14*s*s*Math.sin(tt*0.7),rim[1]-L*s*(0.92+0.1*lag),rim[2]*rr+Math.sin(th+1.57)*wob]));}
+    (rim[2]*Math.cos(tt*0.22)-rim[0]*Math.sin(tt*0.22)>-0.1?fr:bk).push(l);
+  }
+  g.beginPath();bk.forEach(function(l){trace(l);});strokeA(0.3);
+  // the frilled arms in the middle
+  for(var m=0;m<v.arms;m++){
+    var am=m/v.arms*6.2832+0.4, one=[],two=[];
+    for(var k2=0;k2<=34;k2++){var s2=k2/34, q2=0.16+0.1*Math.sin(s2*5-ph+m)*s2, w2=0.085*(1-s2)*(1+0.5*Math.sin(s2*26)), yy=0.1-v.long*0.72*s2, x2=Math.cos(am+s2*0.8)*q2+0.1*s2*Math.sin(tt*0.7), z2=Math.sin(am+s2*0.8)*q2;
+      one.push(P0([x2-w2,yy,z2]));two.push(P0([x2+w2,yy+0.02*Math.sin(s2*40),z2]));}
+    g.beginPath();trace(one);trace(two);for(var r=0;r<34;r+=4)ln(one[r][0],one[r][1],two[r+1][0],two[r+1][1]);g.stroke();
+  }
+  g.beginPath();fr.forEach(function(l){trace(l);});g.stroke();
+  // the bell
+  var edge=ring(1.06,v.lobes*8);
+  for(var j=0;j<v.lobes;j++){var a=j/v.lobes*6.2832, me=[];for(var q=0;q<=12;q++)me.push(P0(bell(q/12*1.06,a,ph)));twoSided(me,0.05);}
+  [0.3,0.55,0.78].forEach(function(q){twoSided(ring(q,40),0.05,true);});
+  g.beginPath();trace(edge,true);g.stroke();
+  var core=circle(24,function(a){return P0([Math.cos(a)*(0.2+0.12*Math.abs(Math.cos(2*a))),0.3,Math.sin(a)*(0.2+0.12*Math.abs(Math.cos(2*a)))]);});g.beginPath();trace(core,true);g.stroke();
+  c.read='PULSE '+Math.round(squeeze(ph)*100)+'%';c.pt=P0([0,0.8,0]);
+};
+D.tesseract=function(c,v,t){
+  var tt=t*v.q, S=Math.min(c.w,c.h)*0.47, a=tt*0.62, b=tt*0.37, P0=eye(c.x+c.w/2,c.y+c.h/2,S*0.98,tt*0.21*v.dir,0.34,0,5), ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  var Q=v.solid.v.map(function(p){   // turned through the fourth dimension, then seen from a point along it
+    var x=p[0]*ca-p[3]*sa, w=p[0]*sa+p[3]*ca, y=p[1]*cb-p[2]*sb, z=p[1]*sb+p[2]*cb, k=1.9/(2.1-w);
+    var q=P0([x*k,y*k,z*k]);q.push(w);return q;
+  });
+  var L=[];
+  v.solid.e.forEach(function(e){var A=Q[e[0]],B=Q[e[1]];wire(L,[A,B],(A[3]+B[3])/2>-0.30?1:2);});
+  paint(L);
+  Q.slice().sort(function(m,n){return m[2]-n[2];}).forEach(function(q){var r=1.8+2.4*(q[3]+0.75)*(S/150);if(r<1.2)r=1.2;g.beginPath();g.arc(q[0],q[1],r,0,6.283);g.fillStyle='#000';g.fill();g.fillStyle=WH;g.stroke();});
+  c.read='W '+(Math.sin(a)).toFixed(2);c.pt=Q[0];
+};
+D.dandelion=function(c,v,t){
+  var tt=t*v.q, S=Math.min(c.w*0.36,c.h*0.30), wind=0.5+0.5*sv(v.s,tt*0.5), lean=0.10+0.16*wind+0.03*Math.sin(tt*1.9), n=v.seeds, T=[];
+  var bx=c.x+c.w*0.36, by=c.y+c.h, hx=bx, hy=by, K=20, H=c.h-S*1.22;
+  g.beginPath();var l=[],r=[];
+  for(var k=0;k<=K;k++){var u=k/K,a=lean*1.7*u*u+0.05*Math.sin(u*3+v.ph);l.push([hx-1.8,hy]);r.push([hx+1.8,hy]);hx+=Math.sin(a)*H/K;hy-=Math.cos(a)*H/K;}
+  hx=l[K][0]+1.8;hy=l[K][1];trace(l);trace(r);g.stroke();
+  // leaves at the foot
+  g.beginPath();[-1,1].forEach(function(s){for(var w=0;w<2;w++){var e=[],e2=[];for(var q=0;q<=14;q++){var u=q/14,X=bx+s*u*S*(1.0-w*0.3),Y=by-Math.sin(u*2.2)*S*(0.18+w*0.2)-0.02*S*Math.sin(tt*1.7+w+s),z=(1-u)*S*0.09*((q%2)?1:0.45);e.push([X,Y-z]);e2.push([X,Y+z]);}trace(e);trace(e2);}});g.stroke();
+  var P0=eye(hx,hy,S,tt*0.16,0.2,-lean,8);
+  function seed(o,dir,size,solid){   // o: where the tuft sits, dir: which way it points
+    var a=Math.atan2(dir[1],dir[0]),f=Math.hypot(dir[0],dir[1]);T.push([o,a,f,size,solid]);
+  }
+  var fr=new Path2D(),bk=new Path2D();
+  function tuft(to,x,y,ux,uy,fl,s){   // seven hairs in a fan, flatter when it is seen from the side
+    var px=-uy,py=ux,q=Math.max(0.12,1-fl);
+    for(var h=0;h<7;h++){var b=h/7*6.2832,X=Math.cos(b)*s,Y=Math.sin(b)*s*q+s*0.42*fl;to.moveTo(x,y);to.lineTo(x+px*X+ux*Y,y+py*X+uy*Y);}
+  }
+  for(var i=0,few=S<22?2:1;i<n;i+=few){   // a small one has fewer seeds
+    var y=1-2*(i+0.5)/n, q=Math.sqrt(1-y*y), ph=i*2.39996, d=[Math.cos(ph)*q,y,Math.sin(ph)*q], o=v.off[i], p1=P0(d), p0=P0([d[0]*0.13,d[1]*0.13,d[2]*0.13]);
+    var life=(tt*0.045+o[0])%1, go=o[0]*0+0.62, ux=p1[0]-hx, uy=p1[1]-hy, m=Math.hypot(ux,uy)||1; ux/=m;uy/=m;
+    var fl=Math.min(1,m/(S*1.02)), s=S*0.17;
+    if(life<go){                                            // on the head, or growing back
+      var gr=ease(life/0.07);if(gr<0.05)continue;
+      var X=p0[0]+(p1[0]-p0[0])*gr,Y=p0[1]+(p1[1]-p0[1])*gr,to=p1[2]>-0.15?fr:bk;
+      to.moveTo(p0[0],p0[1]);to.lineTo(X,Y);tuft(to,X,Y,ux,uy,fl,s*gr);
+    } else {                                                 // away on the wind
+      var w=(life-go)/(1-go), wx=w*c.w*1.05*o[1], wy=-w*c.h*0.34*o[1]+Math.sin(w*9+o[2])*S*0.22*w, tip=-1.57+0.5*Math.sin(w*11+o[2]), X2=p1[0]+wx, Y2=p1[1]+wy, k2=ease(w*6), ax=ux*(1-k2)+Math.cos(tip)*k2, ay=uy*(1-k2)+Math.sin(tip)*k2;
+      if(X2>c.x+c.w+S)continue;
+      fr.moveTo(X2,Y2);fr.lineTo(X2-ax*S*0.55,Y2-ay*S*0.55);tuft(fr,X2,Y2,ax,ay,0.85,s);
+    }
+  }
+  g.setLineDash([1,3]);g.stroke(bk);g.setLineDash([]);g.stroke(fr);
+  g.beginPath();trace(circle(14,function(a){return [hx+Math.cos(a)*S*0.13,hy+Math.sin(a)*S*0.13];}),true);g.fillStyle='#000';g.fill();g.fillStyle=WH;g.stroke();
+  c.read='WIND '+(3+wind*11).toFixed(1)+' KTS';c.pt=[hx,hy];
+};
+D.gears=function(c,v,t){
+  var tt=t*v.q, T=v.teeth, m=2/T[0]*0.62, a1=2.55, a2=0.35, G=[], w=tt*0.55*v.dir;
+  function rad(n){return m*n/2;}
+  G.push([0,0,T[0],w]);
+  [[a1,T[1]],[a2,T[2]]].forEach(function(q){var d=rad(T[0])+rad(q[1]),x=Math.cos(q[0])*d,y=Math.sin(q[0])*d;G.push([x,y,q[1],q[0]+Math.PI-(w-q[0])*T[0]/q[1]+Math.PI/q[1]]);});
+  var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;G.forEach(function(q){var r=rad(q[2])+m;x0=Math.min(x0,q[0]-r);x1=Math.max(x1,q[0]+r);y0=Math.min(y0,q[1]-r);y1=Math.max(y1,q[1]+r);});
+  var S=Math.min(c.w*0.90/(x1-x0),c.h*0.89/(y1-y0)), mx=(x0+x1)/2, my=(y0+y1)/2, P0=eye(c.x+c.w/2,c.y+c.h/2,S,0.52*Math.sin(tt*0.24),0.40*Math.sin(tt*0.31+1),0,6), dp=0.11;
+  G.forEach(function(q,gi){
+    var n=q[2],R=rad(n),L=[],out=[],p=6.2832/n;
+    for(var k=0;k<n;k++)[[-0.27,-1.15],[-0.13,0.95],[0.13,0.95],[0.27,-1.15]].forEach(function(o){var a=q[3]+(k+o[0])*p,r=R+o[1]*m;out.push([q[0]-mx+Math.cos(a)*r,q[1]-my+Math.sin(a)*r]);});
+    var f=out.map(function(o){return P0([o[0],o[1],dp]);}),b=out.map(function(o){return P0([o[0],o[1],-dp]);}),N=out.length;
+    for(var i=0;i<N;i++){var j=(i+1)%N,w4=[f[i],b[i],b[j],f[j]];if(side(w4)<0)face(L,w4,1,0);}
+    paint(L);
+    g.beginPath();trace(f,true);g.fillStyle='#000';g.fill();g.fillStyle=WH;g.stroke();
+    function hole(x,y,r,e){   // a hole right through: its far edge shows inside the near one
+      var a=circle(e,function(u){return P0([x+Math.cos(u)*r,y+Math.sin(u)*r,dp]);}),d=circle(e,function(u){return P0([x+Math.cos(u)*r,y+Math.sin(u)*r,-dp]);});
+      g.beginPath();trace(a,true);g.stroke();g.save();g.beginPath();trace(a,true);g.clip();g.beginPath();trace(d,true);g.stroke();g.restore();
+    }
+    var X=q[0]-mx,Y=q[1]-my;
+    hole(X,Y,R*0.16+0.01,20);
+    g.beginPath();trace(circle(40,function(u){return P0([X+Math.cos(u)*(R-2.1*m),Y+Math.sin(u)*(R-2.1*m),dp]);}),true);trace(circle(26,function(u){return P0([X+Math.cos(u)*R*0.29,Y+Math.sin(u)*R*0.29,dp]);}),true);strokeA(0.3);
+    if(n>10){var H=gi?Math.max(3,v.holes-1):v.holes,rr=(R*0.29+R-2.1*m)/2,hr=Math.min((R-2.1*m-R*0.29)*0.36,rr*Math.sin(Math.PI/H)*0.8);for(var h=0;h<H;h++){var u=q[3]+h/H*6.2832;hole(X+Math.cos(u)*rr,Y+Math.sin(u)*rr,hr,18);}}
+  });
+  c.read='RATIO '+(T[0]/T[1]).toFixed(2)+':1';
+};
+D.heart=function(c,v,t){
+  var tt=t*v.q, beat=tt*1.15, u=((beat%1)+1)%1, S=Math.min(c.w*0.39,c.h*0.325), L=[];
+  function pump(a){return 0.085*Math.exp(-Math.pow((a-0.27)/0.045,2))-0.03*Math.exp(-Math.pow((a-0.37)/0.05,2))+0.05*Math.exp(-Math.pow((a-0.50)/0.06,2));}
+  var P0=eye(c.x+c.w/2,c.y+c.h*0.415,S,v.dir*tt*0.5,0.10+0.12*Math.sin(tt*0.33),0,6);
+  var M=S<52?HEART.small:HEART.big, Q=M.v.map(function(p){var k=1+pump(u-0.10*(p[1]+0.4)*0.6);return P0([p[0]*k,p[1]*k,p[2]*k]);});
+  M.f.forEach(function(f){var p=[Q[f[0]],Q[f[1]],Q[f[2]]];if(side(p)<0)face(L,p,1,0);});
+  paint(L);
+  // the trace under it, a beat for a beat
+  var y=c.y+c.h*0.93, H=c.h*0.15, n=Math.floor(c.w/1.5), at=((beat/2.5)%1)*c.w;
+  g.beginPath();var pen=false;
+  for(var i=0;i<=n;i++){var x=i/n*c.w, ago=at-x; if(ago<0)ago+=c.w; if(ago>c.w*0.93){pen=false;continue;} var Y=y-ecg(beat-ago/c.w*2.5)*H; if(pen)g.lineTo(c.x+x,Y);else g.moveTo(c.x+x,Y);pen=true;}
+  g.stroke();var hy=y-ecg(beat)*H;g.beginPath();g.arc(c.x+at,hy,2.6,0,6.283);g.stroke();
+  c.read=v.bpm+' BPM';c.pt=[c.x+at,hy];
+};
+D.boat=function(c,v,t){
+  var tt=t*v.q*1.15, N=Math.round(clp(c.h/7,5,17)), F=c.w*0.42, hz=c.y+c.h*0.30, S=Math.min(c.w*0.34,c.h*0.72), cx=c.x+c.w/2, row=8, drift=0.35*Math.sin(tt*0.21), Z0=2.1;
+  function sea(x,z){return v.sea*(0.105*Math.sin(x*1.7+z*0.9-tt*1.2)+0.06*Math.sin(x*3.1-z*1.7-tt*1.9+1)+0.04*Math.sin(z*2.6+x*0.6-tt*1.5)+0.022*Math.sin(x*6.3+z*2-tt*2.8));}
+  function P0(x,y,z){var d=1+z*0.42;return [cx+x*S*1.25/d,hz+c.h*0.56/d-y*S*1.25/d,-z];}   // z runs away from the eye here
+  // sky: a low sun and a few gulls
+  g.beginPath();var sx=c.x+c.w*0.78,sr=c.h*0.13;g.arc(sx,hz+c.h*0.02,sr,Math.PI,0);g.stroke();g.beginPath();for(var k=1;k<4;k++){var hh=sr*k/4,w=Math.sqrt(sr*sr-hh*hh);ln(sx-w,hz+c.h*0.02-hh,sx+w,hz+c.h*0.02-hh);}strokeA(0.3);
+  g.beginPath();for(var b=0;b<3;b++){var gx=c.x+c.w*(0.14+0.10*b+0.03*Math.sin(tt*0.3+b)),gy=c.y+c.h*(0.10+0.06*(b%2))+3*Math.sin(tt*0.8+b*2),fl=3+3*Math.sin(tt*4+b*1.7),gw=c.h*0.032;g.moveTo(gx-gw*1.6,gy-fl*0.4);g.quadraticCurveTo(gx-gw*0.7,gy-fl-2,gx,gy);g.quadraticCurveTo(gx+gw*0.7,gy-fl-2,gx+gw*1.6,gy-fl*0.4);}g.stroke();
+  function boat(){
+    var z=Z0,x=drift, y=sea(x,z), pit=Math.atan((sea(x+0.3,z)-sea(x-0.3,z))/0.6)*0.9, rol=Math.atan((sea(x,z+0.2)-sea(x,z-0.2))/0.4)*0.8, M=mm(turnY(0.42+0.35*Math.sin(tt*0.17)),mm(turnZ(pit),turnX(rol))), L=[];
+    function Q(p){var q=mp(M,[p[0],p[1]-0.06,p[2]]),d=1+(z)*0.42,k=1+q[2]*0.12,o=P0(x,y,z),s=S*1.25/d*k*1.18;return [o[0]+q[0]*s,o[1]-(q[1]+q[2]*-0.30)*s,q[2]];}
+    var bow=[1.0,0.50,0],ster=[-1.0,0.50,0];
+    [1,-1].forEach(function(s){
+      face(L,[Q(bow),Q([0.40,0.25,s*0.29]),Q([-0.40,0.25,s*0.29]),Q(ster),Q([-0.62,-0.02,s*0.10]),Q([0.62,-0.02,s*0.10])],1,s>0?0.6:-0.6);
+      L[L.length-1].more=function(){g.beginPath();var a=Q([0.40,0.25,s*0.29]),b=Q([0.62,-0.02,s*0.10]),d=Q([-0.40,0.25,s*0.29]),e=Q([-0.62,-0.02,s*0.10]);ln(a[0],a[1],b[0],b[1]);ln(d[0],d[1],e[0],e[1]);strokeA(0.3);};
+      face(L,[Q([0,0.98,0]),Q([0.47,0.16,s*0.10]),Q([-0.47,0.16,s*0.10])],1,s*0.05);
+      L[L.length-1].more=function(){g.beginPath();var a=Q([0,0.98,0]),b=Q([0,0.16,s*0.11]);ln(a[0],a[1],b[0],b[1]);strokeA(0.3);};
+    });
+    paint(L);
+  }
+  for(var j=N;j>=0;j--){
+    var zz=0.05+Math.pow(j/N,1.5)*7.5, d=1+zz*0.42, xs=c.w/2/(S*1.25/d), pts=[],st=xs/46;
+    if(!boat.done&&zz<Z0-0.10){boat();boat.done=true;}
+    for(var i=-46;i<=46;i++)pts.push(P0(i*st,sea(i*st,zz),zz));
+    g.beginPath();trace(pts);g.lineTo(c.x+c.w+2,c.y+c.h+30);g.lineTo(c.x-2,c.y+c.h+30);g.closePath();g.fillStyle='#000';g.fill();g.fillStyle=WH;
+    g.beginPath();trace(pts);strokeA(j%2&&j<N-3?0.3:1);
+  }
+  c.read='SWELL '+(1.6*v.sea+0.2*Math.sin(tt*0.4)).toFixed(1)+' M';
+};
+})();
+
 /* ---------- navigation and name, woven into the instruments ---------- */
 // Every page in the menu has its link here. A link is part of a panel's heading, "V6K  PUNCH / WORLD LEADERS", in the heading's
 // own type, with a hairline under the linked words. The name turns up in more places: headings, corner
@@ -787,7 +1057,9 @@ var PAGES=[
   ['At the Wharf','/at-the-wharf/'],
   ['Monuments to Mediocrity','/monuments-to-mediocrity/'],
   ['Music','/music/'],
+  ['New York Kathak Festival','/new-york-kathak-festival/'],
   ['Nobody Two-Times Rodrigo','/nobody-two-times-rodrigo/'],
+  ['Photography','/photography/'],
   ['World Leaders','/world-leaders/']
 ];
 // the words that are handed out: a link for every page (LINKS, in the menu's order; LONGEST, the same with the longest first), and the name
@@ -1255,7 +1527,7 @@ function drawNode(n,ox,oy,s,t,rev){
     if(n.lk&&n.lk.how==='row')box.inrow={t:n.lk.w.t,h:n.lk.w.h,ph:n.lk.ph};
     if(wipe>0&&box.w>=14&&box.h>=10){
       g.save(); g.beginPath(); g.rect(ix-2,iy+head-4,iw+4,(ih-head+8)*wipe); g.clip();
-      if(!dry)D[n.v.type](box,n.v,t);
+      if(!dry)D[n.v.type](box,n.v,LIVING[n.v.type]?onward:t);
       g.restore();
       g.globalAlpha=1; FA=1; g.strokeStyle=WH; g.fillStyle=WH; g.lineWidth=1;
       if(box.read)n.read=box.read;
@@ -1284,7 +1556,7 @@ function drawNode(n,ox,oy,s,t,rev){
 }
 
 /* ---------- input ---------- */
-var keys={}, keyHeld=0, lastNow=0, tt=3600, vel=0;   // the drawings' clock starts well above zero, since zooming out runs it backwards
+var keys={}, keyHeld=0, lastNow=0, tt=3600, onward=3600, vel=0;   // the drawings' clock starts well above zero, since zooming out runs it backwards
 function zoomBy(f,sx,sy){zoomF*=f;zax=sx;zay=sy;}
 window.addEventListener('wheel',function(e){
   e.preventDefault();
@@ -1371,7 +1643,7 @@ function frame(now){
   vel+=(mv-vel)*0.1;
   // animation time is driven only by movement: down/right/zoom-in plays forward, up/left/zoom-out rewinds
   // moving the pointer scrubs time too: right/down forward, left/up back
-  tt+=(dy+dx+lz*VMAX*0.6+ptrDelta*0.6*ease)/160; ptrDelta=0;
+  var was=tt; tt+=(dy+dx+lz*VMAX*0.6+ptrDelta*0.6*ease)/160; ptrDelta=0;
   // the instruments run from the very first frame, at the pace the zoom will drive them, and the zoom
   // takes over that pace as it builds, so nothing jumps
   if(idle>0){
@@ -1379,6 +1651,7 @@ function frame(now){
     idleV+=((autoPause?0:1)-idleV)*Math.min(1,dt*3);
     tt+=(autoV<0?-1:1)*idle*idleV*(1-z)*AUTO*VMAX*0.6/160*dt;
   }
+  onward+=Math.min(Math.abs(tt-was),dt*3)*clampN(1100/VMAX,1,2);   // forward whichever way the zoom goes, at much the same pace on a phone
   rebase();
 
   g.setTransform(DPR,0,0,DPR,0,0); g.globalAlpha=1; g.clearRect(0,0,W,H);
