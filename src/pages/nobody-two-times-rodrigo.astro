@@ -27,7 +27,8 @@ h1{font-size:1rem;line-height:0}
 .intro{--title:clamp(9.775rem,43.7vw,12.65rem)}
 h1,h1 img,.note{width:var(--title)}
 .rule{width:calc(var(--title)*300/297 - 1.5px)}
-.note{padding:0}
+/* every line runs as far as it can. the system's text-wrap:pretty evens out the lines, and in a column this narrow Safari leaves them well short of its edge */
+.note{padding:0;text-wrap:wrap}
 /* on black it is white lines on black */
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1 img{filter:invert(1)}}
 :root[data-theme=dark] h1 img{filter:invert(1)}
