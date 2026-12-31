@@ -1,12 +1,15 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import TopBar from '../components/TopBar.astro';
 import '../styles/global.css';
-import strips from '../data/monuments.json';
+import strips from '../data/monuments2.json';
 import { SITE_TITLE } from '../consts';
 
-// Strips live in public/monuments/strips (originals) and public/monuments/phone
-// (the same panels, restacked for narrow screens). Order, sizes and transcripts
-// come from src/data/monuments.json, where "was" is the original file's name.
+// The comics, with the art enlarged for print: every panel 3 inches (900 px) tall at 300 dpi.
+// public/monuments-to-mediocrity/print holds the print files, opened by a tap on a strip. public/monuments-to-mediocrity/page and
+// public/monuments-to-mediocrity/phone (panels restacked for narrow screens) hold the sizes the page shows.
+// Order, print sizes and transcripts come from src/data/monuments2.json.
+// The title and share picture are in public/monuments, beside the original strips of the page's first version.
 const label = (n: string) => n.replace(/^0+/, '');
 const shown = (n: string) => `${label(n).padStart(2, '0')}.`; // 01. 02. 10. 123.
 const EAGER = 2;
@@ -17,7 +20,7 @@ const EAGER = 2;
   <head>
     <BaseHead
       title="Monuments to Mediocrity"
-      description="Monuments to Mediocrity, a comic strip by Minder Singh. Every strip, in order."
+      description="Monuments to Mediocrity, a comic strip by Minder Singh. Every strip, in order, at print size."
       image={{
         url: 'https://www.mindersingh.com/monuments/share.jpg',
         alt: 'Monuments to Mediocrity, by Minder Singh',
@@ -25,6 +28,7 @@ const EAGER = 2;
     />
   </head>
   <body>
+    <TopBar title="Monuments to Mediocrity" />
     <main class="monuments">
       <div class="intro" id="top">
         <h1>
@@ -65,23 +69,23 @@ const EAGER = 2;
 
       {
         strips.map((s, i) => (
-          <figure id={label(s.n)} class:list={{ narrow: s.phone && s.phone.w < 260 }}>
+          <figure id={label(s.n)} class:list={{ narrow: s.phone?.narrow }}>
             <figcaption>
               <a href={`#${label(s.n)}`}>{shown(s.n)}</a>
             </figcaption>
-            <a href={`/monuments/strips/${s.n}.jpg`}>
+            <a href={`/monuments-to-mediocrity/print/${s.n}.png`}>
               <picture>
                 {s.phone && (
                   <source
                     media="(max-width: 600px)"
-                    srcset={`/monuments/phone/${s.n}.webp`}
+                    srcset={`/monuments-to-mediocrity/phone/${s.n}.webp`}
                     width={s.phone.w}
                     height={s.phone.h}
                     type="image/webp"
                   />
                 )}
                 <img
-                  src={`/monuments/strips/${s.n}.jpg`}
+                  src={`/monuments-to-mediocrity/page/${s.n}.webp`}
                   width={s.w}
                   height={s.h}
                   alt={s.alt}
@@ -147,7 +151,9 @@ const EAGER = 2;
           next.disabled = at === last;
           pager.classList.toggle('away', figures[0].getBoundingClientRect().top > innerHeight * 0.6);
         };
+        const jump = () => dispatchEvent(new Event('topbar:jump')); // keeps the bar at the top out of the way
         const go = (i, behavior) => {
+          jump();
           goal = Math.min(Math.max(i, 0), last);
           const figure = figures[goal];
           const fits = figure.offsetHeight < innerHeight - pager.offsetHeight - 24;
@@ -180,6 +186,7 @@ const EAGER = 2;
         // The arrow on the title page glides down to the first comic.
         document.querySelector('.down').addEventListener('click', (e) => {
           e.preventDefault();
+          jump();
           figures[0].scrollIntoView({ block: 'start', behavior: glide() });
         });
 

@@ -4,3 +4,10 @@
 # 302 (temporary) rather than 301, because /work is a placeholder for now -
 # a 301 gets cached hard by browsers and is painful to undo later.
 /work  /  302
+
+# The comics moved to /monuments-to-mediocrity. Files under /monuments/ (title, share
+# picture, original strips) are still served, so only the page itself redirects there.
+/monuments  /monuments-to-mediocrity/  302
+/monuments/  /monuments-to-mediocrity/  302
+/monuments2  /monuments-to-mediocrity/  302
+/monuments2/*  /monuments-to-mediocrity/:splat  302
