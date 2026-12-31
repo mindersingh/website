@@ -962,7 +962,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     background: #dcdcdc;
     filter: grayscale(1);
   }
-  /* the population and the founding line, with the globe at their right */
+  /* the country, population and founding line, with the globe at their right */
   .place {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--photo);
@@ -970,10 +970,9 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     column-gap: 1.125rem;
     margin-top: 0.125rem;
   }
-  /* the country, and its flag on the same line at the right edge, as tall as the letters */
+  /* the country, and its flag on the same line, just left of the globe and as tall as the letters */
   .line {
     display: flex;
-    grid-column: 1 / -1;
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
@@ -1010,8 +1009,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     margin-top: 1rem;
   }
   .place > .globe {
-    grid-area: 2 / 2 / 4;
-    margin-top: 0.5rem;
+    grid-area: 1 / 2 / 4;
+    margin-top: 4px;
     aspect-ratio: 1;
   }
   .globe :global(img) {
