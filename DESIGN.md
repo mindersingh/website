@@ -109,5 +109,6 @@ These are Minder's own choices, or older than this file. Don't "fix" them withou
 - **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title.
 - **Monuments to Mediocrity**: the title is a drawing, the note is set with both edges straight, and each comic has its number above it.
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.
+- **Music**: the title and note stand above the first cover instead of filling the screen, covers and players have rounded corners, a pen line stands between two albums, and the year is beside the name.
 - **Ocean archive** and **3D ocean terrain**: full-screen works with no bar, menu or title page.
-- World Leaders, Monuments and At the Wharf keep their own copy of the shared styles. The bar, menu and copyright line are the shared ones.
+- World Leaders, Monuments, At the Wharf and Music keep their own copy of the shared styles. The bar, menu and copyright line are the shared ones.
