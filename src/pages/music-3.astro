@@ -1,0 +1,128 @@
+---
+import Page from '../layouts/Page.astro';
+import PenLine from '../components/PenLine.astro';
+import albums from '../data/music.json';
+
+// Music: the albums on Spotify, newest first, then the ones on SoundCloud. Each is a cover (public/music/art), its name and year, and
+// that service's own player. An album in src/data/music.json has either the Spotify album id, or the SoundCloud playlist id.
+const player = (a: { spotify?: string; soundcloud?: string }) =>
+  a.spotify
+    ? `https://open.spotify.com/embed/album/${a.spotify}?utm_source=generator&theme=0`
+    : `https://w.soundcloud.com/player/?url=${encodeURIComponent(`https://api.soundcloud.com/playlists/${a.soundcloud}`)}&color=%23000000&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false`;
+
+// Amazon Music goes to one album, Binser, Vol. 4, until there is a link to the artist page.
+const links = [
+  ['Spotify', 'https://open.spotify.com/artist/1EJMqiPxjeAx0GQurb6Hbw'],
+  ['Apple Music', 'https://music.apple.com/us/artist/minder-singh/1594389064'],
+  ['YouTube', 'https://youtube.com/channel/UCpTJUyweiu8XWD1SIVkUYCg'],
+  ['SoundCloud', 'https://soundcloud.com/mindersingh'],
+  ['Amazon Music', 'https://music.amazon.com/albums/B0D855D5KH'],
+  ['Tidal', 'https://tidal.com/artist/minder-singh/29201905'],
+  ['Deezer', 'https://www.deezer.com/us/artist/150971122'],
+  ['Pandora', 'https://www.pandora.com/artist/minder-singh/ARh3957grncxvvZ'],
+  ['Qobuz', 'https://www.qobuz.com/us-en/interpreter/minder-singh/5594456'],
+];
+
+// the wall has no holes: 4 across and 5 down on a phone, with two covers twice the size, 8 across and 4 down on a computer, with six
+const big = ['brown-noise', 'noise-for-the-ride'];
+const wide = [...big, 'binser-vol-3', 'yo', 'temporary', 'demons'];
+---
+
+<Page title="Music" description="A test look for the Music page.">
+  <style is:inline slot="head">
+/* --- shared by the three test looks --- */
+main{max-width:none;padding:0}
+h1{width:auto;line-height:.75;margin:0}
+.rule{width:100%;margin:1rem 0 .875rem}
+.note{max-width:none;padding:0}
+h2{font-size:var(--size-4);font-weight:400;line-height:1.1;letter-spacing:-.01em;overflow-wrap:anywhere}
+.year{font-size:var(--size-2);line-height:1.5rem}
+.player{height:352px;overflow:hidden;border-radius:4px}
+/* the corners Spotify and SoundCloud draw themselves are rounder: the same color as the player sits behind them */
+.spotify{--s:.65;background:linear-gradient(#1f1f1f 130px,#121212 0)}.soundcloud{--s:.8;background:#f2f2f2}
+iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border:0;transform:scale(var(--s));transform-origin:0 0;color-scheme:light}
+@media(hover:hover){h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}}
+.links{padding-left:1.15em;line-height:1.65}
+.links li{padding:.5rem 0}
+.links a{padding:.7rem .5rem .7rem 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.end{margin-top:3rem}
+.end a{padding:1rem}
+
+/* --- look 3: the page opens on a wall of all fourteen covers. each goes to its album below --- */
+.in{width:min(100% - 3rem,1120px);margin:0 auto}
+.opening{padding:4.5rem 0 .5rem}
+.words{max-width:var(--words)}
+h1{font-size:min(3.5556rem,(100vw - 3rem)*.098,var(--words)*.098)}
+.wall{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-flow:dense}
+.wall a{display:block;overflow:hidden}
+.wall img{aspect-ratio:1;object-fit:cover}
+.wall .big{grid-area:span 2/span 2}
+.said{padding:1.5rem 0 0}
+article{padding:2rem 0 0;scroll-margin-top:0}
+article img{border-radius:4px;aspect-ratio:1}
+.name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:1.25rem 0}
+.up{font-size:var(--size-1);color:var(--text-muted);text-align:center;line-height:3rem}
+.up a{display:inline-block;padding:0 1rem}
+article+.rule{margin:1rem 0 1rem}
+.after{padding:2rem 0}
+.wall a:focus-visible{outline-offset:-4px;outline:3px solid #fff}
+@media(hover:hover){.wall:hover a:not(:hover) img{filter:brightness(.45)}}
+@media(min-width:900px){
+  .wall{grid-template-columns:repeat(8,1fr)}
+  .wall .wide{grid-area:span 2/span 2}
+  .opening{padding:5rem 0 .75rem}
+  article{display:grid;grid-template-columns:minmax(0,560fr) minmax(0,500fr);gap:0 60px;padding:4rem 0}
+  article img{grid-row:1/3}
+  .name{display:block;margin:0}
+  h2{font-size:var(--size-5)}
+  .year{margin-top:.75rem}
+  .field .player{align-self:end}
+  .play{align-self:end}
+  .up{grid-column:1/3;margin-top:1rem}
+  .said{padding:2.5rem 0 1rem}
+}
+</style>
+  <div class="opening"><div class="in"><div class="words">
+    <h1>Music that I’ve made…</h1>
+    <PenLine />
+  </div></div></div>
+  <nav class="wall" id="covers" aria-label="Albums">
+    {albums.map((a) => (
+      <a href={`#${a.id}`} class:list={{ big: big.includes(a.id), wide: wide.includes(a.id) }}>
+        <img src={`/music/art/${a.id}.webp`} width={a.spotify ? 640 : 500} height={a.spotify ? 640 : 500} alt={a.name} decoding="async" />
+      </a>
+    ))}
+  </nav>
+  <div class="in said"><div class="words">
+    <div class="note">
+    <p>Music is a thing I do on the side. I have no knowledge of music theory, and I don’t know how to play an instrument. So far, neither has stopped me.</p>
+    <p>I do it to wind down, relax, and zone out. It works like therapy, only louder.</p>
+    <p>What follows is the result.</p>
+    <p class="signed"><b>— Minder Singh</b><br>Brooklyn, New York<br>December 2026</p>
+  </div>
+  </div></div>
+  <div class="in">
+  {
+    albums.map((a, i) => (
+      <>
+        <article id={a.id}>
+          <img src={`/music/art/${a.id}.webp`} width={a.spotify ? 640 : 500} height={a.spotify ? 640 : 500} alt={a.alt} decoding="async" loading={i ? 'lazy' : undefined} />
+          <div class="name"><h2><a href={`#${a.id}`}>{a.name}</a></h2><p class="year">{a.date.slice(0, 4)}</p></div>
+          <div class="play"><div class={`player ${a.spotify ? 'spotify' : 'soundcloud'}`}>
+              <iframe
+                title={`${a.name}, ${a.spotify ? 'Spotify' : 'SoundCloud'} player`}
+                src={player(a)}
+                allow={a.spotify ? 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' : 'autoplay; encrypted-media'}
+                loading="lazy"
+              />
+            </div></div>
+          <p class="up"><a href="#top">Back to the covers</a></p>
+        </article>
+        <PenLine />
+      </>
+    ))
+  }
+  <div class="after">
+    <ul class="links">{links.map(([name, url]) => <li><a href={url}>{name}</a></li>)}</ul>
+  </div></div>
+</Page>

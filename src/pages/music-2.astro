@@ -1,0 +1,103 @@
+---
+import Page from '../layouts/Page.astro';
+import PenLine from '../components/PenLine.astro';
+import albums from '../data/music.json';
+
+// Music: the albums on Spotify, newest first, then the ones on SoundCloud. Each is a cover (public/music/art), its name and year, and
+// that service's own player. An album in src/data/music.json has either the Spotify album id, or the SoundCloud playlist id.
+const player = (a: { spotify?: string; soundcloud?: string }) =>
+  a.spotify
+    ? `https://open.spotify.com/embed/album/${a.spotify}?utm_source=generator&theme=0`
+    : `https://w.soundcloud.com/player/?url=${encodeURIComponent(`https://api.soundcloud.com/playlists/${a.soundcloud}`)}&color=%23000000&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false`;
+
+// Amazon Music goes to one album, Binser, Vol. 4, until there is a link to the artist page.
+const links = [
+  ['Spotify', 'https://open.spotify.com/artist/1EJMqiPxjeAx0GQurb6Hbw'],
+  ['Apple Music', 'https://music.apple.com/us/artist/minder-singh/1594389064'],
+  ['YouTube', 'https://youtube.com/channel/UCpTJUyweiu8XWD1SIVkUYCg'],
+  ['SoundCloud', 'https://soundcloud.com/mindersingh'],
+  ['Amazon Music', 'https://music.amazon.com/albums/B0D855D5KH'],
+  ['Tidal', 'https://tidal.com/artist/minder-singh/29201905'],
+  ['Deezer', 'https://www.deezer.com/us/artist/150971122'],
+  ['Pandora', 'https://www.pandora.com/artist/minder-singh/ARh3957grncxvvZ'],
+  ['Qobuz', 'https://www.qobuz.com/us-en/interpreter/minder-singh/5594456'],
+];
+---
+
+<Page title="Music" description="A test look for the Music page.">
+  <style is:inline slot="head">
+/* --- shared by the three test looks --- */
+main{max-width:none;padding:0}
+h1{width:auto;line-height:.75;margin:0}
+.rule{width:100%;margin:1rem 0 .875rem}
+.note{max-width:none;padding:0}
+h2{font-size:var(--size-4);font-weight:400;line-height:1.1;letter-spacing:-.01em;overflow-wrap:anywhere}
+.year{font-size:var(--size-2);line-height:1.5rem}
+.player{height:352px;overflow:hidden;border-radius:4px}
+/* the corners Spotify and SoundCloud draw themselves are rounder: the same color as the player sits behind them */
+.spotify{--s:.65;background:linear-gradient(#1f1f1f 130px,#121212 0)}.soundcloud{--s:.8;background:#f2f2f2}
+iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border:0;transform:scale(var(--s));transform-origin:0 0;color-scheme:light}
+@media(hover:hover){h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}}
+.links{padding-left:1.15em;line-height:1.65}
+.links li{padding:.5rem 0}
+.links a{padding:.7rem .5rem .7rem 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.end{margin-top:3rem}
+.end a{padding:1rem}
+
+/* --- look 2: covers edge to edge. on a phone one under another, on a computer a checkerboard of covers and words --- */
+.opening{padding:5.5rem 1rem 2.5rem}
+h1{font-size:min(3.5556rem,(100vw - 2rem)*.098)}
+.cover img{aspect-ratio:1;object-fit:cover}
+.panel{padding:1.25rem 1rem 3.5rem}
+.name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 1.25rem}
+.after{padding:0 1rem 2rem}
+@media(min-width:900px){
+  .board{display:grid;grid-template-columns:50vw 50vw;width:100vw}
+  .opening,.panel,.after{display:grid;align-content:center;padding:2rem max(2rem,(50vw - 520px)/2)}
+  .opening>div,.panel>div,.after>div{width:100%}
+  h1{font-size:min(3.5556rem,(50vw - 4rem)*.098)}
+  .cover,.panel{grid-row:var(--r);grid-column:var(--c)}
+  .panel{grid-row:calc(var(--r) + 1)}
+  .opening{grid-area:1/1}
+  .after{grid-area:15/2}
+  .cover{height:50vw}
+  .cover img{height:100%}
+  h2{font-size:var(--size-5)}
+}
+@media(min-width:900px) and (max-width:1200px){h2{font-size:var(--size-4)}}
+</style>
+  <div class="board">
+  <div class="opening"><div>
+    <h1>Music that I’ve made…</h1>
+    <PenLine />
+    <div class="note">
+    <p>Music is a thing I do on the side. I have no knowledge of music theory, and I don’t know how to play an instrument. So far, neither has stopped me.</p>
+    <p>I do it to wind down, relax, and zone out. It works like therapy, only louder.</p>
+    <p>What follows is the result.</p>
+    <p class="signed"><b>— Minder Singh</b><br>Brooklyn, New York<br>December 2026</p>
+  </div>
+  </div></div>
+  {
+    albums.map((a, i) => (
+      <>
+        <div class="cover" id={a.id} style={`--r:${i + 1};--c:${i % 2 ? 1 : 2}`}><img src={`/music/art/${a.id}.webp`} width={a.spotify ? 640 : 500} height={a.spotify ? 640 : 500} alt={a.alt} decoding="async" loading={i ? 'lazy' : undefined} /></div>
+        <div class="panel" style={`--r:${i + 1};--c:${i % 2 ? 1 : 2}`}><div>
+          <div class="name"><h2><a href={`#${a.id}`}>{a.name}</a></h2><p class="year">{a.date.slice(0, 4)}</p></div>
+          <div class={`player ${a.spotify ? 'spotify' : 'soundcloud'}`}>
+              <iframe
+                title={`${a.name}, ${a.spotify ? 'Spotify' : 'SoundCloud'} player`}
+                src={player(a)}
+                allow={a.spotify ? 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' : 'autoplay; encrypted-media'}
+                loading="lazy"
+              />
+            </div>
+        </div></div>
+      </>
+    ))
+  }
+  <div class="after"><div>
+    <ul class="links">{links.map(([name, url]) => <li><a href={url}>{name}</a></li>)}</ul>
+    <p class="end"><a href="#top">Back to the top</a></p>
+  </div></div>
+  </div>
+</Page>
