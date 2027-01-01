@@ -3,7 +3,7 @@ import Page from '../layouts/Page.astro';
 import PenLine from '../components/PenLine.astro';
 
 // New York Kathak Festival: a case study, year by year. A strip of the eight logos goes to the years; each year opens with a full-width panel in that
-// year's own color that fades into black, then its words and pieces stand on black or on white. Under Festival Music, at the end, come the album covers for Indro Roy-Chowdhury. The pictures are in public/new-york-kathak-festival.
+// year's own color that fades into black, then its words and pieces stand on black or on white. Under Original Festival Music/Themes, at the end, come the album covers for Indro Roy-Chowdhury. The pictures are in public/new-york-kathak-festival.
 ---
 
 <Page
@@ -20,101 +20,147 @@ import PenLine from '../components/PenLine.astro';
 :root{color-scheme:light}
 main{max-width:none;padding:0}
 
-/* the title, the pen line and the note, above the strip instead of filling the screen. the title takes two lines */
-.opening{padding:7rem 1.5rem 3.5rem}
-.opening>div{max-width:var(--words);margin:0 auto}
-h1{width:auto;line-height:1.1;white-space:normal}
-.rule{width:100%}
-.note{padding:0}
+/* the grid is the site's own (system.css): an intro and other words on --intro, a single piece on --piece, a row on all twelve columns */
+.run header{width:var(--intro)}
+figure{width:var(--piece)}
+
+/* the title, the pen line and the note, above the strip, with this page's own 48px to it */
+.intro.brief{width:min(100% - 3rem,var(--grid));margin:0 auto;padding-bottom:3rem}
 
 /* the strip: the logo in each year's color, a link to that year */
-.years{display:grid;grid-template-columns:repeat(8,1fr);margin-bottom:4.5rem}
+.years{display:grid;grid-template-columns:repeat(8,1fr)}
 .years a{display:flex;flex-direction:column;justify-content:space-between;gap:7.5rem;min-width:0;padding:1.125rem .875rem .875rem;font-size:var(--size-1);font-style:italic;line-height:1.125rem}
 .years a:focus-visible{outline-offset:-6px}
 
 /* a year: the band, then blocks of pieces, .w on white and .k on black */
 /* the panel's color holds to the last line of the logo, then fades smoothly into the ground of the first section. the fade is a
    picture stretched across the page: a plain gradient shows its steps in dark colors, and specks too faint to see break them up (fade.py). the year's words stand in the fade, as far
-   under the logo as the first piece is under them (Minder's rule): 80px, 64px on a phone. white on the fade there is 5:1 or more in every year */
+   under the logo as the first piece is under them (Minder's rule): 48px to the ink. */
 .band{padding:4.5rem 1.5rem 12.5rem;background:url(/new-york-kathak-festival/fade-black.png) 0 100%/100% 248px no-repeat}
 .to-p{background-image:url(/new-york-kathak-festival/fade-purple.png)}
 .to-m{background-image:url(/new-york-kathak-festival/fade-plum.png)}
 .band+.run{display:flow-root;padding-top:0}
-.band+.run>header:first-child{margin-top:-7.5rem}
-.band+.run>header:first-child+figure{margin-top:5rem}
-.band>div{display:flex;justify-content:space-between;align-items:flex-start;gap:1.5rem;max-width:1080px;margin:0 auto}
-.band img{width:210px}
-.only{padding-bottom:3.5rem;background:#000;color:#fff}
-.only+.run{padding-top:4rem}
-.only+.run>header:first-child{margin-top:0}
-.yr{font-size:var(--size-1);font-style:italic;line-height:1.125rem;text-align:right}
+.band+.run>header:first-child{margin-top:calc(var(--far) - 12.5rem)}
+.band+.run>header:first-child+figure{position:relative}
+.band>div{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);align-items:start;max-width:1080px;margin:0 auto}
+.band img{width:100%}
+.yr{grid-column:4;font-size:var(--size-1);font-style:italic;line-height:1.125rem;text-align:right}
 /* the year's figures start level with the top of the logo: Georgia's stand .535em tall, .314em down a line of their own height */
 h2{margin:-.314em 0 .5rem;font-size:var(--size-3);font-style:normal;font-weight:400;line-height:1}
-.band.only h2{margin:0;line-height:1.1}
-.run{padding:4rem 1.5rem 4rem}
+/* the space down the page, one scale of twelves, measured from the ink of the letters and not from their lines: 12 from a picture to its name, 24 between
+   pictures in a row and from a heading to its words, 48 from any one thing to the next, 72 over a heading, and 36 to the edge of a ground, 24 on a phone,
+   which is the margin at its sides. --far is the 48 and --near the 12, less what the lines hold */
+main,.slab{--far:2.75rem;--near:0.5rem;--edge:2.25rem}
+.run{padding:var(--edge) 1.5rem}
 .w{background:#fff;color:#1a1a1a}
 .k{background:#000;color:#fff}
+.c{background:#262626;color:#fff}
 .p{background:#3a0f5c;color:#fff}
 .m{background:#2d112c;color:#fff}
-.glow img{mix-blend-mode:screen}
+/* the flower without the empty rows above and below it */
+.glow img{aspect-ratio:4/3;object-fit:cover;mix-blend-mode:screen}
 .run header{max-width:var(--words);margin:0 auto}
-.run header p{text-wrap:pretty}
-.run .mid{padding-top:7rem}
-.run>.mid:first-child{padding-top:0}
-h3{margin-bottom:.75rem;font-size:var(--size-3);font-weight:400;line-height:2rem}
+.run header p{text-wrap:wrap}
 .run header p+p{margin-top:var(--body-gap)}
 
 /* a piece: one to four pictures and its name close under them, with no line between (Minder's rule). a long name may take two lines */
-figure{max-width:var(--column);margin:3rem auto 0}
+figure{max-width:var(--column);margin:var(--far) auto 0}
 .run>figure:first-child{margin-top:0}
-figure>div{display:grid;gap:1.5rem;align-items:start}
+figure>div{display:grid;gap:var(--gap);align-items:start}
 figure>div>*{min-width:0}
 picture{display:block}
-.n2,.n3,.wide,.grid{max-width:1080px}
+.n2,.n3,.n4,.n5,.n6,.wide{width:100%;max-width:1080px}
 .n2>div{grid-template-columns:1fr 1fr}
 .n3>div{grid-template-columns:repeat(3,1fr)}
-.grid>div{grid-template-columns:repeat(4,1fr);gap:.75rem}
-.two>div{grid-template-columns:1fr 1fr}
-.tall{max-width:var(--column)}
-.six{max-width:1080px}
-.six>div{grid-template-columns:repeat(3,1fr)}
-.post>div{grid-template-columns:1.556fr 1fr}
-.small{max-width:480px}
-figure img,video,iframe{border-radius:4px}
+.n4>div{grid-template-columns:repeat(4,1fr)}
+.n6>div{grid-template-columns:repeat(3,1fr)}
+.tall{width:var(--piece);max-width:var(--column)}
+.duo>div{grid-template-columns:1fr 1fr}
+/* two, then three under them */
+.five>div{display:flex;flex-wrap:wrap}
+.five>div>*{flex:1 1 30%}
+.five>div>:nth-child(-n+2){flex-basis:40%}
+.sq img{aspect-ratio:1;object-fit:cover}
+/* seven columns and five: the tote is cut to the height of the poster */
+.post>div{grid-template-columns:620fr 436fr}
+.post .ph:first-child{align-self:stretch}
+.post .ph:first-child img{position:absolute;height:100%;object-fit:cover}
+/* a picture's place */
+.ph{display:block;position:relative;overflow:hidden;border-radius:4px}
+.ph>picture{position:absolute;inset:0}
+.ph>picture img{height:100%;object-fit:cover}
+/* a thick black bar under the strip, with the strip's name in it, close under the logos and with more space below it (Minder's rules) */
+.slab{padding:var(--near) 1.5rem 2rem;background:#000;color:#bdbdbd;font-size:var(--size-1);line-height:1.125rem;font-style:italic;text-align:center}
+/* a heading and its words, one group. on a computer they stand side by side on one line: the heading on columns one to three, under the years' logos, and
+   the words from column four, where the years' words are */
+.run .head{display:grid;grid-template-columns:repeat(12,1fr);gap:0 var(--gap);width:100%;max-width:1080px}
+.head h2,.head h3{grid-column:1/4;margin:0;font-size:var(--size-3);font-weight:400;font-style:normal;line-height:1.1}
+.head>div{grid-column:4/10;padding-top:0.6875rem}
+figure+.head{margin-top:3.875rem}
+.run>.head:first-child{margin-top:0.4375rem}
+/* the Taal Series and Homestages go from charcoal to black, and the music from black to charcoal, each in one picture with both colors, so nothing
+   shows where it ends (Minder's rules; fade.py) */
+.night{background:#000 url(/new-york-kathak-festival/fade-night-long.png) 0 0/100% 606px no-repeat}
+.dusk{background:#262626 url(/new-york-kathak-festival/fade-dusk.png) 0 0/100% 202px no-repeat}
+.run.night,.run.dusk{padding-top:2.25rem}
+.k .sound{color:#8f8f8f}
+.k .sound:hover{color:#fff}
 .l{outline:1px solid #ddd;outline-offset:-1px}
 .m .l{outline-color:#6e3b6a}
 .k .r{outline:1px solid #4a4a4a}
 video{display:block;width:100%;height:auto;background:#000}
 iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
-figcaption{min-width:0;height:auto;margin-top:.5rem;line-height:1.125rem}
+/* the Taal Series: the sound at the left under each video and its name at the right edge (Minder's rule) */
+.taal{cursor:pointer}
+.taals>div{row-gap:1.25rem}
+.under{display:grid;grid-template-columns:1fr auto;align-items:start;font-size:var(--size-1);line-height:1.125rem;font-style:italic}
+.under span{padding-top:var(--near);white-space:nowrap}
+.sound{position:relative;z-index:1;justify-self:start;margin:0 0 -.875rem;padding:.5rem 1rem .875rem 0;border:0;background:none;color:var(--text-muted);font:inherit;font-style:normal;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.sound:hover{color:var(--text)}
+figcaption{min-width:0;height:auto;margin-top:var(--near);line-height:1.125rem}
 figcaption a{position:relative;color:inherit;text-wrap:balance;white-space:normal}
+/* names stand back a little from the pictures: grey on the dark grounds, black on white (Minder's rule) */
+figcaption,.under span{color:#bdbdbd}
+.w figcaption{color:#000}
 /* a finger still has 48px to hit: the empty space under the name counts */
 figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
 
-.end{margin:0;padding:5rem 1.5rem 4rem;color:var(--text);font-size:var(--body);line-height:var(--body-line)}
-.end a{display:inline-block;padding:.875rem;color:var(--text-muted);font-size:var(--size-1)}
+.end{margin:0;padding:4.5rem 1.5rem 4rem;color:var(--text);font-size:var(--body);line-height:var(--body-line)}
+.end a{display:block;width:max-content;margin:4.375rem auto 0;padding:.875rem;color:var(--text-muted);font-size:var(--size-1)}
 
+/* between a phone and 1128px the twelve columns get narrower, so words and single pieces take two more of them */
+@media(max-width:1000px){
+  .run .head{display:block;width:var(--intro);max-width:none}
+  .head>div{padding-top:1rem}
+  .run header{max-width:none}
+}
 @media(max-width:700px){
-  .opening{padding:5.5rem 1.5rem 2.5rem}
+  main{--edge:1.5rem}
+  .night{background-position:0 -16px}
+  .dusk{background-size:100% 162px}
+  .run header,.run .head{width:100%}
+  /* the years' words and the sections' stand on the first eight columns (Minder's rule) */
+  .run header p{width:var(--intro)}
   .years{grid-template-columns:repeat(4,1fr)}
   .years a{gap:2.25rem;padding:.875rem .75rem .625rem}
   .band{padding:3rem 1.5rem 10.625rem;background-size:100% 202px}
-  .only{padding-bottom:2.25rem}
-  .band img{width:128px}
-  .run{padding:3.5rem 1.5rem 3.5rem}
-  .band+.run{padding-top:0}
-  .band+.run>header:first-child{margin-top:-6.625rem}
-  .band+.run>header:first-child+figure{margin-top:4rem}
-  .only+.run{padding-top:3.5rem}
-  .only+.run>header:first-child{margin-top:0}
-  figure{margin-top:2.5rem}
-  .n2>div,.n3>div{gap:1rem}
+  .band+.run>header:first-child{margin-top:calc(var(--far) - 10.625rem)}
+  /* on a phone these years' fade starts where the others do and runs on until it is all but dark at the last line of the year's words, however many
+     there are (Minder's rule). never shorter than the others */
+  .long{position:relative;z-index:0}
+  .long>.band>div{position:relative;z-index:1}
+  .long>.band+.run>header:first-child{position:relative;z-index:0}
+  .long>.band+.run>header:first-child::before{content:"";position:absolute;z-index:-1;left:-1.5rem;right:-1.5rem;top:-4.75rem;bottom:-36px;min-height:202px;background:var(--year) url(/new-york-kathak-festival/fade-black.png) 0 0/100% 100% no-repeat}
+  #y2022>.band+.run>header:first-child::before{background-image:url(/new-york-kathak-festival/fade-purple.png)}
   .n2:not(.tall,.edge)>div,.n3>div{grid-template-columns:1fr}
-  .grid>div,.six>div{grid-template-columns:1fr 1fr;gap:.5rem}
-  .run .mid{padding-top:6rem}
+  .n4>div,.n6>div,.band>div{grid-template-columns:1fr 1fr}
+  .yr{grid-column:2}
+  .duo>div,.post>div{grid-template-columns:1fr}
+  .five>div>*,.five>div>:nth-child(-n+2){flex-basis:100%}
+  .post .ph:first-child img{position:relative;height:auto}
 }
   </style>
-  <div class="opening"><div>
+  <div class="intro brief" id="top">
     <h1>New York <br />Kathak Festival</h1>
     <PenLine />
     <div class="note">
@@ -123,7 +169,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
 <p>The name has kept the same four lines from the start. Every year we change the color of the brand and evolve the&nbsp;designs.</p>
 <p class="signed"><b>&mdash; Minder Singh</b><br />Brooklyn, New York<br />December 2026</p>
     </div>
-  </div></div>
+  </div>
   <nav class="years" aria-label="Years">
     <a href="#y2019" style="background:#DB5C5C;color:#000"><img src="/new-york-kathak-festival/logo-2019.png" width="360" height="256" alt="" /><span>2019</span></a>
     <a href="#y2020" style="background:#FDBB1E;color:#000"><img src="/new-york-kathak-festival/logo-2020.png" width="360" height="256" alt="" /><span>2020</span></a>
@@ -134,8 +180,9 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <a href="#y2025" style="background:#0009FF;color:#fff"><img src="/new-york-kathak-festival/logo-2025.png" width="360" height="256" alt="" /><span>2025</span></a>
     <a href="#y2026" style="background:#F2441B;color:#031528"><img src="/new-york-kathak-festival/logo-2026.png" width="360" height="256" alt="" /><span>2026</span></a>
   </nav>
+  <div class="slab">The logo, 2019 to 2026</div>
 
-  <section id="y2019">
+  <section id="y2019" class="long" style="--year:#DB5C5C">
     <div class="band" style="background-color:#DB5C5C;color:#000"><div><img src="/new-york-kathak-festival/logo-2019.png" width="360" height="256" alt="" /><div class="yr"><h2>2019</h2>Muted red</div></div></div>
     <div class="run k">
         <header>
@@ -144,18 +191,18 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         </header>
         <figure id="2019-identity-first-draft" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/draft.jpg" width="1448" height="496" alt="The word Kathak in Hindi in red beside the festival name in four stacked lines, on black" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/draft-s.jpg 640w, /new-york-kathak-festival/draft.jpg 1448w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/draft.jpg" width="1448" height="496" alt="The word Kathak in Hindi in red beside the festival name in four stacked lines, on black" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2019-identity-first-draft">Identity, first draft, September 2018</a></figcaption>
         </figure>
         <figure id="2019-artist-announcements" class="n6 six">
           <div>
-            <img src="/new-york-kathak-festival/announce-1.jpg" width="974" height="974" alt="A dancer in red turning, beside the festival logo in red" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/announce-2.jpg" width="974" height="974" alt="A dancer in white with her skirt in the air, beside the festival logo in red" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/first-4.jpg" width="725" height="725" alt="A dancer in red with a jewel on her forehead, beside the festival logo in red" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/lineup-anjali.jpg" width="1100" height="1100" alt="Anjali Nath mid-turn in black and white, her skirt wide, her name in red" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/lineup-labonee.jpg" width="1100" height="1100" alt="Labonee Mohanta turning in black and white, her name in red" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/lineup-anindita.jpg" width="1100" height="1100" alt="Anindita Anaam with one arm raised in front of a carved temple, in black and white, her name in red" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/announce-1-s.jpg 640w, /new-york-kathak-festival/announce-1.jpg 974w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/announce-1.jpg" width="974" height="974" alt="A dancer in red turning, beside the festival logo in red" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/announce-2-s.jpg 640w, /new-york-kathak-festival/announce-2.jpg 974w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/announce-2.jpg" width="974" height="974" alt="A dancer in white with her skirt in the air, beside the festival logo in red" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img src="/new-york-kathak-festival/first-4.jpg" width="725" height="725" alt="A dancer in red with a jewel on her forehead, beside the festival logo in red" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/lineup-anjali-s.jpg 640w, /new-york-kathak-festival/lineup-anjali.jpg 1100w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/lineup-anjali.jpg" width="1100" height="1100" alt="Anjali Nath mid-turn in black and white, her skirt wide, her name in red" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/lineup-labonee-s.jpg 640w, /new-york-kathak-festival/lineup-labonee.jpg 1100w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/lineup-labonee.jpg" width="1100" height="1100" alt="Labonee Mohanta turning in black and white, her name in red" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/lineup-anindita-s.jpg 640w, /new-york-kathak-festival/lineup-anindita.jpg 1100w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/lineup-anindita.jpg" width="1100" height="1100" alt="Anindita Anaam with one arm raised in front of a carved temple, in black and white, her name in red" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2019-artist-announcements">Artist announcements</a></figcaption>
         </figure>
@@ -163,10 +210,10 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="run w">
         <figure id="2019-the-musicians" class="n4 grid">
           <div>
-            <img src="/new-york-kathak-festival/musician-1.jpg" width="722" height="722" alt="Mike Lukshis at the tabla, in black and white, the name in red" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/musician-2.jpg" width="722" height="722" alt="Rohan Misra with a sarangi, in black and white, the name in red" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/musician-3.jpg" width="722" height="722" alt="Abhik Mukherjee with a sitar, in black and white, the name in red" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/musician-4.jpg" width="722" height="722" alt="Mir Naqibul Islam at the tabla, in black and white, the name in red" loading="lazy" decoding="async" />
+            <span class="ph"><img src="/new-york-kathak-festival/musician-1.jpg" width="722" height="722" alt="Mike Lukshis at the tabla, in black and white, the name in red" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img src="/new-york-kathak-festival/musician-2.jpg" width="722" height="722" alt="Rohan Misra with a sarangi, in black and white, the name in red" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img src="/new-york-kathak-festival/musician-3.jpg" width="722" height="722" alt="Abhik Mukherjee with a sitar, in black and white, the name in red" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img src="/new-york-kathak-festival/musician-4.jpg" width="722" height="722" alt="Mir Naqibul Islam at the tabla, in black and white, the name in red" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2019-the-musicians">The musicians</a></figcaption>
         </figure>
@@ -174,7 +221,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="run k">
         <figure id="2019-website" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/website.jpg" width="1416" height="811" alt="The festival website: the name in red over a dark photograph of a New York avenue" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/website-s.jpg 640w, /new-york-kathak-festival/website.jpg 1416w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/website.jpg" width="1416" height="811" alt="The festival website: the name in red over a dark photograph of a New York avenue" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2019-website">Website</a></figcaption>
         </figure>
@@ -182,14 +229,14 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="run w">
         <figure id="2019-shirts-mugs-and-totes" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/swag.jpg" width="1448" height="750" alt="Black shirts, mugs, tote bags and a sticker with the Kathak symbol and the logo" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/swag-s.jpg 640w, /new-york-kathak-festival/swag.jpg 1448w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/swag.jpg" width="1448" height="750" alt="Black shirts, mugs, tote bags and a sticker with the Kathak symbol and the logo" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2019-shirts-mugs-and-totes">Shirts, mugs and totes</a></figcaption>
         </figure>
     </div>
   </section>
 
-  <section id="y2020">
+  <section id="y2020" class="long" style="--year:#FDBB1E">
     <div class="band" style="background-color:#FDBB1E;color:#000"><div><img src="/new-york-kathak-festival/logo-2020.png" width="360" height="256" alt="" /><div class="yr"><h2>2020</h2>Taxi yellow</div></div></div>
     <div class="run k">
         <header>
@@ -198,7 +245,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         </header>
         <figure id="2020-first-sketches-in-yellow" class="n1 wide">
           <div>
-            <img src="/new-york-kathak-festival/yellow-sketches.jpg" width="2160" height="989" alt="Three poster sketches in yellow, black and white" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/yellow-sketches-s.jpg 640w, /new-york-kathak-festival/yellow-sketches.jpg 2160w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 100vw, 1080px" src="/new-york-kathak-festival/yellow-sketches.jpg" width="2160" height="927" alt="Three poster sketches in yellow, black and white" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2020-first-sketches-in-yellow">First sketches in yellow, August 2019</a></figcaption>
         </figure>
@@ -206,126 +253,129 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="run w">
         <figure id="2020-key-art" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/keyart.jpg" width="1200" height="1200" alt="A dancer seated in a wide blue skirt on yellow, with a taxi checker band behind" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/keyart-s.jpg 640w, /new-york-kathak-festival/keyart.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/keyart.jpg" width="1200" height="1200" alt="A dancer seated in a wide blue skirt on yellow, with a taxi checker band behind" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2020-key-art">Key art</a></figcaption>
         </figure>
         <figure id="2020-the-online-festival" class="n1">
           <div>
-            <iframe title="The online festival: the name in yellow over the city at dusk, on YouTube" src="https://www.youtube-nocookie.com/embed/7gNT1V8m5Fw" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
+            <span class="ph"><iframe title="The online festival: the name in yellow over the city at dusk, on YouTube" src="https://www.youtube-nocookie.com/embed/7gNT1V8m5Fw" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe></span>
           </div>
           <figcaption><a href="#2020-the-online-festival">The online festival, April 19, 2020</a></figcaption>
         </figure>
         <figure id="2020-titles-for-the-online-festival" class="n1">
           <div>
-            <picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/titles-still.jpg" /><img src="/new-york-kathak-festival/titles.webp" width="1080" height="608" alt="A dancer&rsquo;s name in black on taxi yellow, then in yellow on black with the name of her piece" loading="lazy" decoding="async" /></picture>
+            <span class="ph"><img class="first" src="/new-york-kathak-festival/titles-first.jpg" width="1080" height="608" alt="" loading="lazy" decoding="sync" /><picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/titles-still.jpg" /><img src="/new-york-kathak-festival/titles.webp" width="1080" height="608" alt="A dancer&rsquo;s name in black on taxi yellow, then in yellow on black with the name of her piece" loading="lazy" decoding="async" /></picture></span>
           </div>
           <figcaption><a href="#2020-titles-for-the-online-festival">Titles for the online festival</a></figcaption>
         </figure>
-        <header class="mid">
+    </div>
+    <div class="run k night">
+        <header class="head">
           <h3>Taal Series</h3>
-          <p>Short lessons on how to clap in different time signatures. The clapping hands are in black and white, the beats run along the bottom of the screen, and each one turns yellow when you clap&nbsp;it.</p>
-        </header>
-        <figure id="2020-taal-series-rupak-7-beats-jhaptaal-10-beats-teentaal-16-beats" class="n3">
           <div>
-            <iframe title="Rupak, a time cycle of 7 beats, on YouTube" src="https://www.youtube-nocookie.com/embed/eDqW5OeS9Uk" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
-            <iframe title="Jhaptaal, a time cycle of 10 beats, on YouTube" src="https://www.youtube-nocookie.com/embed/X_mkmlfF9NY" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
-            <iframe title="Teentaal, a time cycle of 16 beats, on YouTube" src="https://www.youtube-nocookie.com/embed/MaBD86Wj47s" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
+            <p>Short lessons on how to clap in different time signatures. The clapping hands are in black and white, the beats run along the bottom of the screen, and each one turns yellow when you clap&nbsp;it.</p>
           </div>
-          <figcaption><a href="#2020-taal-series-rupak-7-beats-jhaptaal-10-beats-teentaal-16-beats">Taal Series: Rupak, 7 beats; Jhaptaal, 10 beats; Teentaal, 16 beats</a></figcaption>
+        </header>
+        <figure id="2020-taal-series" class="n3 taals">
+          <div>
+            <div><span class="ph"><video class="taal" muted loop playsinline preload="none" poster="/new-york-kathak-festival/rupak-still.jpg" width="960" height="960" aria-label="Hands clapping Rupak, a time cycle of 7 beats, moving" src="/new-york-kathak-festival/stream/rupak.mp4"></video></span><div class="under"><button type="button" class="sound" aria-pressed="false" aria-describedby="rupak">Sound on</button><span id="rupak">Rupak, 7 beats</span></div></div>
+            <div><span class="ph"><video class="taal" muted loop playsinline preload="none" poster="/new-york-kathak-festival/jhaptaal-still.jpg" width="960" height="960" aria-label="Hands clapping Jhaptaal, a time cycle of 10 beats, moving" src="/new-york-kathak-festival/stream/jhaptaal.mp4"></video></span><div class="under"><button type="button" class="sound" aria-pressed="false" aria-describedby="jhaptaal">Sound on</button><span id="jhaptaal">Jhaptaal, 10 beats</span></div></div>
+            <div><span class="ph"><video class="taal" muted loop playsinline preload="none" poster="/new-york-kathak-festival/teentaal-still.jpg" width="960" height="960" aria-label="Hands clapping Teentaal, a time cycle of 16 beats, moving" src="/new-york-kathak-festival/stream/teentaal.mp4"></video></span><div class="under"><button type="button" class="sound" aria-pressed="false" aria-describedby="teentaal">Sound on</button><span id="teentaal">Teentaal, 16 beats</span></div></div>
+          </div>
+          <figcaption><a href="#2020-taal-series">Taal Series</a></figcaption>
         </figure>
     </div>
-    <div class="run k">
-        <header class="mid">
+    <div class="run k night">
+        <header class="head">
           <h3>Homestages</h3>
-          <p>Kathak dancers all around the world were stuck at home, and we wanted to keep the sense of community we had built. So we made Homestages, an online series that grew to three seasons of twelve episodes.</p>
-          <p>I asked the dancers to set up a camera on a tripod, in one-point perspective, to make their living rooms look like a stage. I did the art direction, the editing and the motion graphics on the teasers. Each one opens in black and white under a handwritten title, and turns to color once we know the dancer&rsquo;s&nbsp;name.</p>
+          <div>
+            <p>Kathak dancers all around the world were stuck at home, and we wanted to keep the sense of community we had built. So we made Homestages, an online series that grew to three seasons of twelve&nbsp;episodes.</p>
+            <p>I asked the dancers to set up a camera on a tripod, in one-point perspective, to make their living rooms look like a stage. I did the art direction, the editing and the motion graphics on the teasers. Each one opens in black and white under a handwritten title, and turns to color once we know the dancer&rsquo;s&nbsp;name.</p>
+          </div>
         </header>
         <figure id="2020-homestages-teaser-sugandh-lamba" class="n1 wide">
           <div>
-            <video controls playsinline preload="none" poster="/new-york-kathak-festival/sugandh-still.jpg" width="1280" height="720" aria-label="Homestages teaser: Sugandh Lamba dances at home" src="/new-york-kathak-festival/stream/sugandh.mp4"></video>
+            <span class="ph"><video controls playsinline preload="none" poster="/new-york-kathak-festival/sugandh-still.jpg" width="1280" height="720" aria-label="Homestages teaser: Sugandh Lamba dances at home" src="/new-york-kathak-festival/stream/sugandh.mp4"></video></span>
           </div>
           <figcaption><a href="#2020-homestages-teaser-sugandh-lamba">Homestages teaser, Sugandh Lamba</a></figcaption>
         </figure>
         <figure id="2020-homestages-teasers-kriti-rakesh-and-shikha-sharma" class="n2">
           <div>
-            <video controls playsinline preload="none" poster="/new-york-kathak-festival/kriti-home-still.jpg" width="960" height="524" aria-label="Homestages teaser: Kriti Rakesh dances in a studio with a wooden floor" src="/new-york-kathak-festival/stream/kriti-home.mp4"></video>
-            <video controls playsinline preload="none" poster="/new-york-kathak-festival/shikha-still.jpg" width="960" height="524" aria-label="Homestages teaser: Shikha Sharma dances on a floor of patterned stone" src="/new-york-kathak-festival/stream/shikha.mp4"></video>
+            <span class="ph"><video controls playsinline preload="none" poster="/new-york-kathak-festival/kriti-home-still.jpg" width="960" height="524" aria-label="Homestages teaser: Kriti Rakesh dances in a studio with a wooden floor" src="/new-york-kathak-festival/stream/kriti-home.mp4"></video></span>
+            <span class="ph"><video controls playsinline preload="none" poster="/new-york-kathak-festival/shikha-still.jpg" width="960" height="524" aria-label="Homestages teaser: Shikha Sharma dances on a floor of patterned stone" src="/new-york-kathak-festival/stream/shikha.mp4"></video></span>
           </div>
           <figcaption><a href="#2020-homestages-teasers-kriti-rakesh-and-shikha-sharma">Homestages teasers, Kriti Rakesh and Shikha Sharma</a></figcaption>
         </figure>
-    </div>
-    <div class="run w">
         <figure id="2020-homestages-episode-card" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/hs-arshdeep.jpg" width="1280" height="720" alt="Arshdeep Kaur Bhatti seated in a wide skirt, in black and white, beside the word Homestages written by hand" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/hs-arshdeep-s.jpg 640w, /new-york-kathak-festival/hs-arshdeep.jpg 1280w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/hs-arshdeep.jpg" width="1280" height="720" alt="Arshdeep Kaur Bhatti seated in a wide skirt, in black and white, beside the word Homestages written by hand" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2020-homestages-episode-card">Homestages, episode card</a></figcaption>
         </figure>
     </div>
   </section>
 
-  <section id="y2021">
+  <section id="y2021" class="long" style="--year:#00FF00">
     <div class="band" style="background-color:#00FF00;color:#000"><div><img src="/new-york-kathak-festival/logo-2021.png" width="360" height="256" alt="" /><div class="yr"><h2>2021</h2>Green</div></div></div>
     <div class="run k">
         <header>
-          <p>In March 2021 the logo went as bright as a screen can go. In December it ran on a Pop-Up concert at Queens Theatre, and from January 2022 on the third season of Homestages.</p>
-          <p>The Pop-Ups are one-offs between festivals, and that lets the design be more experimental. Each one gets a look of its own, and then it&rsquo;s gone. For this one I drew the word by hand, again and again, then inflated the one that worked.</p>
+          <p>In March 2021 the logo went as bright as a screen can go. In December it ran on a Pop-Up concert at Queens Theatre, and from January 2022 on the third season of&nbsp;Homestages.</p>
+          <p>The Pop-Ups are one-offs between festivals, and that lets the design be more experimental. Each one gets a look of its own, and then it&rsquo;s gone. For this one I drew the word by hand, again and again, then inflated the one that&nbsp;worked.</p>
         </header>
         <figure id="2021-pop-up-flyer-and-ticket-post" class="n2">
           <div>
-            <img class="r" src="/new-york-kathak-festival/popup21-flyer.jpg" width="1056" height="1056" alt="Five performers in green frames in front of the Unisphere in Queens, above the festival name in bright green" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/popup21-tickets.jpg" width="1056" height="1056" alt="Empty seats and stage lights in grainy black and white, with the festival name in bright green and Pop-Up in white letters" loading="lazy" decoding="async" />
+            <span class="ph r"><img srcset="/new-york-kathak-festival/popup21-flyer-s.jpg 640w, /new-york-kathak-festival/popup21-flyer.jpg 1056w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/popup21-flyer.jpg" width="1056" height="1056" alt="Five performers in green frames in front of the Unisphere in Queens, above the festival name in bright green" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img srcset="/new-york-kathak-festival/popup21-tickets-s.jpg 640w, /new-york-kathak-festival/popup21-tickets.jpg 1056w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/popup21-tickets.jpg" width="1056" height="1056" alt="Empty seats and stage lights in grainy black and white, with the festival name in bright green and Pop-Up in white letters" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2021-pop-up-flyer-and-ticket-post">Pop-Up, flyer and ticket post</a></figcaption>
         </figure>
         <figure id="2021-pop-up-artist-announcements" class="n6 six">
           <div>
-            <img class="r" src="/new-york-kathak-festival/popup21-pallavi.jpg" width="720" height="720" alt="Pallavi Degwekar Shaikh mid-dance in grainy black and white, above the festival name in bright green" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/popup21-eshani.jpg" width="720" height="720" alt="Eshani Sathe with both hands to one ear in grainy black and white, above the festival name in bright green" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/popup21-pooja.jpg" width="720" height="720" alt="Pooja Bhardwaj, the host, smiling in grainy black and white, above the festival name in bright green" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/popup21-abhik.jpg" width="720" height="720" alt="Abhik Mukherjee with a sitar in grainy black and white, above the festival name in bright green" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/popup21-ehren.jpg" width="720" height="720" alt="Ehren Hanson with a tabla in grainy black and white, above the festival name in bright green" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/popup21-jay.jpg" width="720" height="720" alt="Jay Gandhi with a bansuri in grainy black and white, above the festival name in bright green" loading="lazy" decoding="async" />
+            <span class="ph r"><img src="/new-york-kathak-festival/popup21-pallavi.jpg" width="720" height="720" alt="Pallavi Degwekar Shaikh mid-dance in grainy black and white, above the festival name in bright green" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img src="/new-york-kathak-festival/popup21-eshani.jpg" width="720" height="720" alt="Eshani Sathe with both hands to one ear in grainy black and white, above the festival name in bright green" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img src="/new-york-kathak-festival/popup21-pooja.jpg" width="720" height="720" alt="Pooja Bhardwaj, the host, smiling in grainy black and white, above the festival name in bright green" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img src="/new-york-kathak-festival/popup21-abhik.jpg" width="720" height="720" alt="Abhik Mukherjee with a sitar in grainy black and white, above the festival name in bright green" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img src="/new-york-kathak-festival/popup21-ehren.jpg" width="720" height="720" alt="Ehren Hanson with a tabla in grainy black and white, above the festival name in bright green" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img src="/new-york-kathak-festival/popup21-jay.jpg" width="720" height="720" alt="Jay Gandhi with a bansuri in grainy black and white, above the festival name in bright green" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2021-pop-up-artist-announcements">Pop-Up, artist announcements</a></figcaption>
         </figure>
     </div>
     <div class="run w">
-        <figure id="2021-pop-up-lettering-sketches" class="n2">
+        <figure id="2021-pop-up-lettering-sketches" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/popup21-sketches-1.jpg" width="1056" height="530" alt="The words Pop-Up written by hand about twenty times, in bright green on black" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/popup21-sketches-2.jpg" width="1056" height="530" alt="Ten rounder versions of the words Pop-Up, in bright green on black" loading="lazy" decoding="async" />
+            <span class="ph"><img src="/new-york-kathak-festival/popup21-lettering.jpg" width="1440" height="1440" alt="The words Pop-Up written by hand nineteen times, in bright green on black, packed close together in a square" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2021-pop-up-lettering-sketches">Pop-Up, lettering sketches</a></figcaption>
         </figure>
         <figure id="2021-pop-up-teaser" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/popup21-teaser.jpg" width="1448" height="1437" alt="Pop-Up in glossy green balloon letters over the New York skyline at night, with the date December 11" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/popup21-teaser-s.jpg 640w, /new-york-kathak-festival/popup21-teaser.jpg 1448w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/popup21-teaser.jpg" width="1448" height="1437" alt="Pop-Up in glossy green balloon letters over the New York skyline at night, with the date December 11" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2021-pop-up-teaser">Pop-Up, teaser</a></figcaption>
         </figure>
         <figure id="2021-homestages-season-3-episode-cards" class="n6 six">
           <div>
-            <img src="/new-york-kathak-festival/hs-radhika.jpg" width="1280" height="720" alt="Radhika Karandikar dancing with her skirt flying, in black and white, with the festival name in bright green" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/hs-abhishikta.jpg" width="1280" height="720" alt="Abhishikta Mukhopadhyay kneeling, in black and white, with the festival name in bright green" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/hs-aishwarya.jpg" width="1056" height="594" alt="Aishwarya Verma with both arms out, in black and white, with the festival name in bright green" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/hs-jaymini.jpg" width="1056" height="594" alt="Jaymini Sahai with one hand on a necklace, in black and white, with the festival name in bright green" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/hs-ananya.jpg" width="1056" height="594" alt="Ananya Gaur seated on a stage with hennaed hands, in black and white, with the festival name in bright green" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/hs-komal.jpg" width="1056" height="594" alt="Komal Gangani kneeling with both hands raised, in black and white, with the festival name in bright green" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/hs-radhika-s.jpg 640w, /new-york-kathak-festival/hs-radhika.jpg 1280w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/hs-radhika.jpg" width="1280" height="720" alt="Radhika Karandikar dancing with her skirt flying, in black and white, with the festival name in bright green" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/hs-abhishikta-s.jpg 640w, /new-york-kathak-festival/hs-abhishikta.jpg 1280w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/hs-abhishikta.jpg" width="1280" height="720" alt="Abhishikta Mukhopadhyay kneeling, in black and white, with the festival name in bright green" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/hs-aishwarya-s.jpg 640w, /new-york-kathak-festival/hs-aishwarya.jpg 1056w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/hs-aishwarya.jpg" width="1056" height="594" alt="Aishwarya Verma with both arms out, in black and white, with the festival name in bright green" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/hs-jaymini-s.jpg 640w, /new-york-kathak-festival/hs-jaymini.jpg 1056w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/hs-jaymini.jpg" width="1056" height="594" alt="Jaymini Sahai with one hand on a necklace, in black and white, with the festival name in bright green" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/hs-ananya-s.jpg 640w, /new-york-kathak-festival/hs-ananya.jpg 1056w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/hs-ananya.jpg" width="1056" height="594" alt="Ananya Gaur seated on a stage with hennaed hands, in black and white, with the festival name in bright green" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/hs-komal-s.jpg 640w, /new-york-kathak-festival/hs-komal.jpg 1056w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/hs-komal.jpg" width="1056" height="594" alt="Komal Gangani kneeling with both hands raised, in black and white, with the festival name in bright green" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2021-homestages-season-3-episode-cards">Homestages, season 3, episode cards</a></figcaption>
         </figure>
         <figure id="2021-homestages-season-3-episode-12" class="n1">
           <div>
-            <iframe title="Anupama Srivastava on Homestages, season 3, episode 12, on YouTube" src="https://www.youtube-nocookie.com/embed/bmZ7lH-0Jr8" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
+            <span class="ph"><iframe title="Anupama Srivastava on Homestages, season 3, episode 12, on YouTube" src="https://www.youtube-nocookie.com/embed/bmZ7lH-0Jr8" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe></span>
           </div>
           <figcaption><a href="#2021-homestages-season-3-episode-12">Homestages, season 3, episode 12</a></figcaption>
         </figure>
     </div>
   </section>
 
-  <section id="y2022">
+  <section id="y2022" class="long" style="--year:#EF48DF">
     <div class="band to-p" style="background-color:#EF48DF;color:#000"><div><img src="/new-york-kathak-festival/logo-2022.png" width="360" height="256" alt="" /><div class="yr"><h2>2022</h2>Magenta and cream</div></div></div>
     <div class="run p">
         <header>
@@ -333,27 +383,27 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         </header>
         <figure id="2022-bloom-flower" class="n1 glow">
           <div>
-            <picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/flower-still.jpg" /><img src="/new-york-kathak-festival/flower.webp" width="720" height="720" alt="A flower of thin magenta lines opening and closing on black" loading="lazy" decoding="async" /></picture>
+            <span class="ph"><img class="first" src="/new-york-kathak-festival/flower-first.jpg" width="720" height="720" alt="" loading="lazy" decoding="sync" /><picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/flower-still.jpg" /><source media="(max-width:700px)" srcset="/new-york-kathak-festival/flower-m.webp" /><img src="/new-york-kathak-festival/flower.webp" width="720" height="720" alt="A flower of thin magenta lines opening and closing on black" loading="lazy" decoding="async" /></picture></span>
           </div>
           <figcaption><a href="#2022-bloom-flower">Bloom, flower</a></figcaption>
         </figure>
         <figure id="2022-bloom-announcement" class="n1 wide">
           <div>
-            <picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/bloom-word-still.jpg" /><img src="/new-york-kathak-festival/bloom-word.webp" width="1440" height="810" alt="The word Bloom spreads letter by letter out of a magenta flower that turns and opens, on pale pink, above the festival name" loading="lazy" decoding="async" /></picture>
+            <span class="ph"><img class="first" src="/new-york-kathak-festival/bloom-word-first.jpg" width="1440" height="810" alt="" loading="lazy" decoding="sync" /><picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/bloom-word-still.jpg" /><source media="(max-width:700px)" srcset="/new-york-kathak-festival/bloom-word-m.webp" /><img src="/new-york-kathak-festival/bloom-word.webp" width="1440" height="810" alt="The word Bloom spreads letter by letter out of a magenta flower that turns and opens, on pale pink, above the festival name" loading="lazy" decoding="async" /></picture></span>
           </div>
           <figcaption><a href="#2022-bloom-announcement">Bloom, announcement</a></figcaption>
         </figure>
         <figure id="2022-bloom-flyer" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/bloom.jpg" width="1080" height="872" alt="The Bloom flyer: two musicians and two dancers on either side of the flower, on pale pink" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/bloom-s.jpg 640w, /new-york-kathak-festival/bloom.jpg 1080w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/bloom.jpg" width="1080" height="872" alt="The Bloom flyer: two musicians and two dancers on either side of the flower, on pale pink" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2022-bloom-flyer">Bloom, flyer</a></figcaption>
         </figure>
         <figure id="2022-bloom-moving-flyers" class="n3">
           <div>
-            <picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/bloom-ariaki-still.jpg" /><img src="/new-york-kathak-festival/bloom-ariaki.webp" width="540" height="960" alt="Ariaki Dandawate dancing, on pale pink, while a flower opens behind and the letters of the word Bloom drift apart" loading="lazy" decoding="async" /></picture>
-            <picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/bloom-indro-still.jpg" /><img src="/new-york-kathak-festival/bloom-indro.webp" width="540" height="960" alt="Indrajit Roy-Chowdhury playing sitar, on pale pink, while a flower opens behind and the letters of the word Bloom drift apart" loading="lazy" decoding="async" /></picture>
-            <picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/bloom-abhijit-still.jpg" /><img src="/new-york-kathak-festival/bloom-abhijit.webp" width="540" height="960" alt="Pt. Abhijit Banerjee with his tabla, on pale pink, while a flower opens behind and the letters of the word Bloom drift apart" loading="lazy" decoding="async" /></picture>
+            <span class="ph"><img class="first" src="/new-york-kathak-festival/bloom-ariaki-first.jpg" width="540" height="960" alt="" loading="lazy" decoding="sync" /><picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/bloom-ariaki-still.jpg" /><img src="/new-york-kathak-festival/bloom-ariaki.webp" width="540" height="960" alt="Ariaki Dandawate dancing, on pale pink, while a flower opens behind and the letters of the word Bloom drift apart" loading="lazy" decoding="async" /></picture></span>
+            <span class="ph"><img class="first" src="/new-york-kathak-festival/bloom-indro-first.jpg" width="540" height="960" alt="" loading="lazy" decoding="sync" /><picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/bloom-indro-still.jpg" /><img src="/new-york-kathak-festival/bloom-indro.webp" width="540" height="960" alt="Indrajit Roy-Chowdhury playing sitar, on pale pink, while a flower opens behind and the letters of the word Bloom drift apart" loading="lazy" decoding="async" /></picture></span>
+            <span class="ph"><img class="first" src="/new-york-kathak-festival/bloom-abhijit-first.jpg" width="540" height="960" alt="" loading="lazy" decoding="sync" /><picture><source media="(prefers-reduced-motion: reduce)" srcset="/new-york-kathak-festival/bloom-abhijit-still.jpg" /><img src="/new-york-kathak-festival/bloom-abhijit.webp" width="540" height="960" alt="Pt. Abhijit Banerjee with his tabla, on pale pink, while a flower opens behind and the letters of the word Bloom drift apart" loading="lazy" decoding="async" /></picture></span>
           </div>
           <figcaption><a href="#2022-bloom-moving-flyers">Bloom, moving flyers</a></figcaption>
         </figure>
@@ -368,72 +418,69 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         </header>
         <figure id="2023-save-the-date-and-where" class="n2">
           <div>
-            <img class="l" src="/new-york-kathak-festival/teaser.jpg" width="1400" height="1400" alt="A New York avenue in dark magenta with the dates June 2 to 4, 2023" loading="lazy" decoding="async" />
-            <img class="l" src="/new-york-kathak-festival/location.jpg" width="1400" height="1400" alt="Rooftops and the Empire State Building in dark magenta" loading="lazy" decoding="async" />
+            <span class="ph l"><img srcset="/new-york-kathak-festival/teaser-s.jpg 640w, /new-york-kathak-festival/teaser.jpg 1400w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/teaser.jpg" width="1400" height="1400" alt="A New York avenue in dark magenta with the dates June 2 to 4, 2023" loading="lazy" decoding="sync" /></span>
+            <span class="ph l"><img srcset="/new-york-kathak-festival/location-s.jpg 640w, /new-york-kathak-festival/location.jpg 1400w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/location.jpg" width="1400" height="1400" alt="Rooftops and the Empire State Building in dark magenta" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2023-save-the-date-and-where">Save the date, and where</a></figcaption>
         </figure>
-        <figure id="2023-artist-announcements" class="n6 six">
+        <figure id="2023-artist-announcements" class="n6 six sq">
           <div>
-            <img class="r" src="/new-york-kathak-festival/priya.jpg" width="1228" height="1240" alt="Priya Persad dancing, in magenta on black" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/ameera.jpg" width="1056" height="1056" alt="Ameera Patankar holding out her skirt, in magenta on black" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/shefali.jpg" width="1056" height="1056" alt="Shefali Jain smiling with one arm across, in black on magenta" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/isabelle.jpg" width="1056" height="1056" alt="Isabelle Anna in a veil with a hand to her cheek, in magenta on black" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/seetal.jpg" width="1056" height="1056" alt="Seetal Kaur turning, in black on magenta" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/prashant-23.jpg" width="1228" height="1240" alt="Prashant Shah dancing, in magenta on black" loading="lazy" decoding="async" />
+            <span class="ph r"><img srcset="/new-york-kathak-festival/priya-s.jpg 640w, /new-york-kathak-festival/priya.jpg 1228w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/priya.jpg" width="1228" height="1240" alt="Priya Persad dancing, in magenta on black" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img srcset="/new-york-kathak-festival/ameera-s.jpg 640w, /new-york-kathak-festival/ameera.jpg 1056w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/ameera.jpg" width="1056" height="1056" alt="Ameera Patankar holding out her skirt, in magenta on black" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img srcset="/new-york-kathak-festival/shefali-s.jpg 640w, /new-york-kathak-festival/shefali.jpg 1056w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/shefali.jpg" width="1056" height="1056" alt="Shefali Jain smiling with one arm across, in black on magenta" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img srcset="/new-york-kathak-festival/isabelle-s.jpg 640w, /new-york-kathak-festival/isabelle.jpg 1056w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/isabelle.jpg" width="1056" height="1056" alt="Isabelle Anna in a veil with a hand to her cheek, in magenta on black" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img srcset="/new-york-kathak-festival/seetal-s.jpg 640w, /new-york-kathak-festival/seetal.jpg 1056w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/seetal.jpg" width="1056" height="1056" alt="Seetal Kaur turning, in black on magenta" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img srcset="/new-york-kathak-festival/prashant-23-s.jpg 640w, /new-york-kathak-festival/prashant-23.jpg 1228w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/prashant-23.jpg" width="1228" height="1240" alt="Prashant Shah dancing, in magenta on black" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2023-artist-announcements">Artist announcements</a></figcaption>
         </figure>
         <figure id="2023-stories" class="n2 tall">
           <div>
-            <img class="r" src="/new-york-kathak-festival/gangani.jpg" width="677" height="1274" alt="Pt. Rajendra Gangani dancing, in magenta on black" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/tickets-23.jpg" width="677" height="1274" alt="The Empire State Building at dusk in purple and magenta" loading="lazy" decoding="async" />
+            <span class="ph r"><img src="/new-york-kathak-festival/gangani.jpg" width="677" height="1274" alt="Pt. Rajendra Gangani dancing, in magenta on black" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img src="/new-york-kathak-festival/tickets-23.jpg" width="677" height="1274" alt="The Empire State Building at dusk in purple and magenta" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2023-stories">Stories</a></figcaption>
         </figure>
-        <header class="mid">
+        <header class="head">
           <h3>Pop-Up</h3>
-          <p>For the Pop-Up on December 3, the magenta ran into red and orange. The letters broke into pixels, and dancers, subway cars and avenues all bled into each other, like a bad&nbsp;signal.</p>
+          <div>
+            <p>For the Pop-Up on December 3, the magenta ran into red and orange. The letters broke into pixels, and dancers, subway cars and avenues all bled into each other, like a bad&nbsp;signal.</p>
+          </div>
         </header>
         <figure id="2023-pop-up-save-the-date" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/popup-23.jpg" width="1400" height="1400" alt="Pop-Up in white pixel letters over a red blur of a subway car" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/popup-23-s.jpg 640w, /new-york-kathak-festival/popup-23.jpg 1400w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/popup-23.jpg" width="1400" height="1400" alt="Pop-Up in white pixel letters over a red blur of a subway car" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2023-pop-up-save-the-date">Pop-Up, save the date</a></figcaption>
         </figure>
         <figure id="2023-pop-up-rani-khanam-and-abha-bhatnagar-roy" class="n2">
           <div>
-            <img src="/new-york-kathak-festival/pop-rani.jpg" width="1200" height="1200" alt="Rani Khanam in a veil, seen through the side of a subway car, in red and magenta" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/pop-abha.jpg" width="1200" height="1200" alt="Abha Bhatnagar Roy with both hands raised, in red and magenta" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/pop-rani-s.jpg 640w, /new-york-kathak-festival/pop-rani.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/pop-rani.jpg" width="1200" height="1200" alt="Rani Khanam in a veil, seen through the side of a subway car, in red and magenta" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/pop-abha-s.jpg 640w, /new-york-kathak-festival/pop-abha.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/pop-abha.jpg" width="1200" height="1200" alt="Abha Bhatnagar Roy with both hands raised, in red and magenta" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2023-pop-up-rani-khanam-and-abha-bhatnagar-roy">Pop-Up, Rani Khanam and Abha Bhatnagar Roy</a></figcaption>
         </figure>
-        <figure id="2023-pop-up-amaan-ali" class="n1">
+        <figure id="2023-pop-up-amaan-ali-dheerendra-tiwari-indro-roy-chowdhury-and-shuheb-hasan" class="n4 duo">
           <div>
-            <img src="/new-york-kathak-festival/amaan.jpg" width="1400" height="1400" alt="Amaan Ali playing tabla, broken up in red and magenta over a New York street" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/amaan-s.jpg 640w, /new-york-kathak-festival/amaan.jpg 1400w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/amaan.jpg" width="1400" height="1400" alt="Amaan Ali playing tabla, broken up in red and magenta over a New York street" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/pop-dheerendra-s.jpg 640w, /new-york-kathak-festival/pop-dheerendra.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/pop-dheerendra.jpg" width="1200" height="1200" alt="Dheerendra Tiwari dancing with eyes closed over a New York crossing, in red" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/pop-indro-s.jpg 640w, /new-york-kathak-festival/pop-indro.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/pop-indro.jpg" width="1200" height="1200" alt="Indro Roy-Chowdhury playing sitar over a city street, in red and magenta" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/pop-shuheb-s.jpg 640w, /new-york-kathak-festival/pop-shuheb.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/pop-shuheb.jpg" width="1200" height="1200" alt="Shuheb Hasan singing, in black and magenta" loading="lazy" decoding="sync" /></span>
           </div>
-          <figcaption><a href="#2023-pop-up-amaan-ali">Pop-Up, Amaan Ali</a></figcaption>
-        </figure>
-        <figure id="2023-pop-up-dheerendra-tiwari-indro-roy-chowdhury-and-shuheb-hasan" class="n3">
-          <div>
-            <img src="/new-york-kathak-festival/pop-dheerendra.jpg" width="1200" height="1200" alt="Dheerendra Tiwari dancing with eyes closed over a New York crossing, in red" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/pop-indro.jpg" width="1200" height="1200" alt="Indro Roy-Chowdhury playing sitar over a city street, in red and magenta" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/pop-shuheb.jpg" width="1200" height="1200" alt="Shuheb Hasan singing, in black and magenta" loading="lazy" decoding="async" />
-          </div>
-          <figcaption><a href="#2023-pop-up-dheerendra-tiwari-indro-roy-chowdhury-and-shuheb-hasan">Pop-Up, Dheerendra Tiwari, Indro Roy-Chowdhury and Shuheb Hasan</a></figcaption>
+          <figcaption><a href="#2023-pop-up-amaan-ali-dheerendra-tiwari-indro-roy-chowdhury-and-shuheb-hasan">Pop-Up, Amaan Ali, Dheerendra Tiwari, Indro Roy-Chowdhury and Shuheb Hasan</a></figcaption>
         </figure>
         <figure id="2023-pop-up-stories" class="n2 tall">
           <div>
-            <img src="/new-york-kathak-festival/pop-story.jpg" width="1127" height="2004" alt="Pop-Up in white pixel letters over a red blur of a subway car, on a tall screen" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/pop-tickets.jpg" width="900" height="1600" alt="A dancer and a passerby in dark red light, with the words Concert tickets available now" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/pop-story-s.jpg 640w, /new-york-kathak-festival/pop-story.jpg 1127w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/pop-story.jpg" width="1127" height="2004" alt="Pop-Up in white pixel letters over a red blur of a subway car, on a tall screen" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/pop-tickets-s.jpg 640w, /new-york-kathak-festival/pop-tickets.jpg 900w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/pop-tickets.jpg" width="900" height="1600" alt="A dancer and a passerby in dark red light, with the words Concert tickets available now" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2023-pop-up-stories">Pop-Up, stories</a></figcaption>
         </figure>
         <figure id="2023-pop-up-flyer-workshop-and-mehfil" class="n3">
           <div>
-            <img src="/new-york-kathak-festival/pop-flyer.jpg" width="1200" height="1200" alt="The Pop-Up flyer: six performers in red under large white pixel letters" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/pop-workshop.jpg" width="1200" height="1200" alt="Rani Khanam dancing in pink and red, with the words Pop-Up workshop" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/pop-mehfil.jpg" width="1200" height="1200" alt="Five performers in a row over a red city, with the words Pop-Up Mehfil" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/pop-flyer-s.jpg 640w, /new-york-kathak-festival/pop-flyer.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/pop-flyer.jpg" width="1200" height="1200" alt="The Pop-Up flyer: six performers in red under large white pixel letters" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/pop-workshop-s.jpg 640w, /new-york-kathak-festival/pop-workshop.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/pop-workshop.jpg" width="1200" height="1200" alt="Rani Khanam dancing in pink and red, with the words Pop-Up workshop" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/pop-mehfil-s.jpg 640w, /new-york-kathak-festival/pop-mehfil.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/pop-mehfil.jpg" width="1200" height="1200" alt="Five performers in a row over a red city, with the words Pop-Up Mehfil" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2023-pop-up-flyer-workshop-and-mehfil">Pop-Up, flyer, workshop and mehfil</a></figcaption>
         </figure>
@@ -448,8 +495,8 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         </header>
         <figure id="2024-letter-study" class="n2 edge">
           <div>
-            <img src="/new-york-kathak-festival/type-york.jpg" width="1112" height="1470" alt="The words York Kathak in two cuts of Futura, with small arrows at the differences" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/type-n.jpg" width="1112" height="1470" alt="A large N in two cuts of Futura, over the logo in each" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/type-york-s.jpg 640w, /new-york-kathak-festival/type-york.jpg 1112w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/type-york.jpg" width="1112" height="1470" alt="The words York Kathak in two cuts of Futura, with small arrows at the differences" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/type-n-s.jpg 640w, /new-york-kathak-festival/type-n.jpg 1112w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/type-n.jpg" width="1112" height="1470" alt="A large N in two cuts of Futura, over the logo in each" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2024-letter-study">Letter study</a></figcaption>
         </figure>
@@ -457,24 +504,24 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="run w">
         <figure id="2024-artist-announcements" class="n6 six">
           <div>
-            <img src="/new-york-kathak-festival/saswati.jpg" width="1217" height="1400" alt="Saswati Sen in black and white, with the logo in crimson" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/tanveer.jpg" width="1217" height="1400" alt="Tanveer Alam in black and white, with the logo in crimson" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/vidha.jpg" width="1130" height="1300" alt="Vidha Lal with both hands raised, in black and white, with the logo in crimson" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/rachna.jpg" width="1130" height="1300" alt="Rachna Nivas in a pool of light, in black and white, with the logo in crimson" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/meenal.jpg" width="1130" height="1300" alt="Meenal Chakradeo turning in a wide skirt, in black and white, with the logo in crimson" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/kriti.jpg" width="1130" height="1300" alt="Kriti Rakesh with her arms above her head, in black and white, with the logo in crimson" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/saswati-s.jpg 640w, /new-york-kathak-festival/saswati.jpg 1217w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/saswati.jpg" width="1217" height="1400" alt="Saswati Sen in black and white, with the logo in crimson" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/tanveer-s.jpg 640w, /new-york-kathak-festival/tanveer.jpg 1217w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/tanveer.jpg" width="1217" height="1400" alt="Tanveer Alam in black and white, with the logo in crimson" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/vidha-s.jpg 640w, /new-york-kathak-festival/vidha.jpg 1130w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/vidha.jpg" width="1130" height="1300" alt="Vidha Lal with both hands raised, in black and white, with the logo in crimson" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/rachna-s.jpg 640w, /new-york-kathak-festival/rachna.jpg 1130w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/rachna.jpg" width="1130" height="1300" alt="Rachna Nivas in a pool of light, in black and white, with the logo in crimson" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/meenal-s.jpg 640w, /new-york-kathak-festival/meenal.jpg 1130w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/meenal.jpg" width="1130" height="1300" alt="Meenal Chakradeo turning in a wide skirt, in black and white, with the logo in crimson" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/kriti-s.jpg 640w, /new-york-kathak-festival/kriti.jpg 1130w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/kriti.jpg" width="1130" height="1300" alt="Kriti Rakesh with her arms above her head, in black and white, with the logo in crimson" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2024-artist-announcements">Artist announcements</a></figcaption>
         </figure>
         <figure id="2024-the-lineup" class="n1 wide">
           <div>
-            <img src="/new-york-kathak-festival/performers.jpg" width="1400" height="730" alt="The festival name in crimson over a row of black and white photographs of the performers" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/performers-s.jpg 640w, /new-york-kathak-festival/performers.jpg 1400w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 100vw, 1080px" src="/new-york-kathak-festival/performers.jpg" width="1400" height="730" alt="The festival name in crimson over a row of black and white photographs of the performers" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2024-the-lineup">The lineup</a></figcaption>
         </figure>
         <figure id="2024-hoodie" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/hoodie-24.jpg" width="1217" height="1400" alt="A gray hoodie with the Kathak symbol in crimson, over a dark skyline" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/hoodie-24-s.jpg 640w, /new-york-kathak-festival/hoodie-24.jpg 1217w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/hoodie-24.jpg" width="1217" height="1400" alt="A gray hoodie with the Kathak symbol in crimson, over a dark skyline" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2024-hoodie">Hoodie</a></figcaption>
         </figure>
@@ -489,24 +536,24 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         </header>
         <figure id="2025-color-guide" class="n1">
           <div>
-            <img class="r" src="/new-york-kathak-festival/guide-25.jpg" width="1400" height="841" alt="The logos in blue on near black, with the letters N Y K F in four circles" loading="lazy" decoding="async" />
+            <span class="ph r"><img srcset="/new-york-kathak-festival/guide-25-s.jpg 640w, /new-york-kathak-festival/guide-25.jpg 1400w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/guide-25.jpg" width="1400" height="841" alt="The logos in blue on near black, with the letters N Y K F in four circles" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2025-color-guide">Color guide</a></figcaption>
         </figure>
         <figure id="2025-artist-announcements" class="n6 six">
           <div>
-            <img src="/new-york-kathak-festival/sanjukta.jpg" width="1120" height="1400" alt="Sanjukta Sinha in red on a blue stage, in a white frame" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/sonali.jpg" width="1120" height="1400" alt="Sonali Roy in blue and pink on a stone balcony, in a white frame" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/simantini.jpg" width="1040" height="1300" alt="Simantini Ghosh in pink on green, in a white frame" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/shovana.jpg" width="1040" height="1300" alt="Shovana Narayan in orange and gold, in a white frame" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/richa.jpg" width="1040" height="1300" alt="Richa Joshi looking down in red and green, in a white frame" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/priyanka.jpg" width="1040" height="1300" alt="Priyanka Tope turning in dark blue, in a white frame" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/sanjukta-s.jpg 640w, /new-york-kathak-festival/sanjukta.jpg 1120w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/sanjukta.jpg" width="1120" height="1400" alt="Sanjukta Sinha in red on a blue stage, in a white frame" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/sonali-s.jpg 640w, /new-york-kathak-festival/sonali.jpg 1120w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/sonali.jpg" width="1120" height="1400" alt="Sonali Roy in blue and pink on a stone balcony, in a white frame" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/simantini-s.jpg 640w, /new-york-kathak-festival/simantini.jpg 1040w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/simantini.jpg" width="1040" height="1300" alt="Simantini Ghosh in pink on green, in a white frame" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/shovana-s.jpg 640w, /new-york-kathak-festival/shovana.jpg 1040w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/shovana.jpg" width="1040" height="1300" alt="Shovana Narayan in orange and gold, in a white frame" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/richa-s.jpg 640w, /new-york-kathak-festival/richa.jpg 1040w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/richa.jpg" width="1040" height="1300" alt="Richa Joshi looking down in red and green, in a white frame" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/priyanka-s.jpg 640w, /new-york-kathak-festival/priyanka.jpg 1040w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/priyanka.jpg" width="1040" height="1300" alt="Priyanka Tope turning in dark blue, in a white frame" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2025-artist-announcements">Artist announcements</a></figcaption>
         </figure>
         <figure id="2025-tickets" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/tickets-25.jpg" width="1120" height="1400" alt="A dancer turning, in black and white, over a building in bright blue" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/tickets-25-s.jpg 640w, /new-york-kathak-festival/tickets-25.jpg 1120w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/tickets-25.jpg" width="1120" height="1400" alt="A dancer turning, in black and white, over a building in bright blue" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2025-tickets">Tickets</a></figcaption>
         </figure>
@@ -514,14 +561,14 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="run w">
         <figure id="2025-shirt-and-tote" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/merch-25.jpg" width="1400" height="673" alt="A black shirt and a black tote with the four blue circles" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/merch-25-s.jpg 640w, /new-york-kathak-festival/merch-25.jpg 1400w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/merch-25.jpg" width="1400" height="673" alt="A black shirt and a black tote with the four blue circles" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2025-shirt-and-tote">Shirt and tote</a></figcaption>
         </figure>
     </div>
   </section>
 
-  <section id="y2026">
+  <section id="y2026" class="long" style="--year:#F2441B">
     <div class="band" style="background-color:#F2441B;color:#031528"><div><img src="/new-york-kathak-festival/logo-2026.png" width="360" height="256" alt="" /><div class="yr"><h2>2026</h2>Orange-red, navy and cream</div></div></div>
     <div class="run k">
         <header>
@@ -530,31 +577,31 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         </header>
         <figure id="2026-the-logo-a-play-on-the-new-york-post" class="n2 post">
           <div>
-            <img src="/new-york-kathak-festival/tote.jpg" width="1378" height="1344" alt="A red tote bag with the logo in cream and a thick navy shadow" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/post-poster.jpg" width="1054" height="1600" alt="An orange-red poster with the logo in cream and a thick navy shadow, above the dates" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/tote-s.jpg 640w, /new-york-kathak-festival/tote.jpg 1378w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 57vw, 620px" src="/new-york-kathak-festival/tote.jpg" width="1378" height="1344" alt="A red tote bag with the logo in cream and a thick navy shadow" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/post-poster-s.jpg 640w, /new-york-kathak-festival/post-poster.jpg 1054w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 57vw, 620px" src="/new-york-kathak-festival/post-poster.jpg" width="1054" height="1600" alt="An orange-red poster with the logo in cream and a thick navy shadow, above the dates" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2026-the-logo-a-play-on-the-new-york-post">The logo, a play on the New York Post</a></figcaption>
         </figure>
         <figure id="2026-color-guide" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/guide-26.jpg" width="1235" height="1400" alt="The logos in orange-red on cream, with the four circles in orange-red and navy" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/guide-26-s.jpg 640w, /new-york-kathak-festival/guide-26.jpg 1235w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/guide-26.jpg" width="1235" height="1400" alt="The logos in orange-red on cream, with the four circles in orange-red and navy" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2026-color-guide">Color guide</a></figcaption>
         </figure>
         <figure id="2026-skyline-poster" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/skyline.jpg" width="1054" height="1600" alt="The skyline of lower Manhattan on aged paper, with the logo in orange-red and a navy shadow" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/skyline-s.jpg 640w, /new-york-kathak-festival/skyline.jpg 1054w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/skyline.jpg" width="1054" height="1600" alt="The skyline of lower Manhattan on aged paper, with the logo in orange-red and a navy shadow" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2026-skyline-poster">Skyline poster</a></figcaption>
         </figure>
         <figure id="2026-artist-announcements" class="n6 six">
           <div>
-            <img class="r" src="/new-york-kathak-festival/bhargavi.jpg" width="922" height="1400" alt="Bhargavi Sardesai turning in gold, edge to edge" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/arpita.jpg" width="922" height="1400" alt="Arpita Roy with her hands held out, in peach on dark blue, edge to edge" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/sukriti.jpg" width="922" height="1400" alt="Sukriti Sharma in white and red, edge to edge" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/ananya.jpg" width="922" height="1400" alt="Ananya Goswami in red, in a cream frame" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/anjali.jpg" width="922" height="1400" alt="Anjali Tanna leaping in white, in a cream frame" loading="lazy" decoding="async" />
-            <img class="r" src="/new-york-kathak-festival/surabhi.jpg" width="922" height="1400" alt="Surabhi Kulkarni in red on dark green, in a cream frame" loading="lazy" decoding="async" />
+            <span class="ph r"><img srcset="/new-york-kathak-festival/bhargavi-s.jpg 640w, /new-york-kathak-festival/bhargavi.jpg 922w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/bhargavi.jpg" width="922" height="1400" alt="Bhargavi Sardesai turning in gold, edge to edge" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img srcset="/new-york-kathak-festival/arpita-s.jpg 640w, /new-york-kathak-festival/arpita.jpg 922w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/arpita.jpg" width="922" height="1400" alt="Arpita Roy with her hands held out, in peach on dark blue, edge to edge" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img srcset="/new-york-kathak-festival/sukriti-s.jpg 640w, /new-york-kathak-festival/sukriti.jpg 922w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/sukriti.jpg" width="922" height="1400" alt="Sukriti Sharma in white and red, edge to edge" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img srcset="/new-york-kathak-festival/ananya-s.jpg 640w, /new-york-kathak-festival/ananya.jpg 922w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/ananya.jpg" width="922" height="1400" alt="Ananya Goswami in red, in a cream frame" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img srcset="/new-york-kathak-festival/anjali-s.jpg 640w, /new-york-kathak-festival/anjali.jpg 922w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/anjali.jpg" width="922" height="1400" alt="Anjali Tanna leaping in white, in a cream frame" loading="lazy" decoding="sync" /></span>
+            <span class="ph r"><img srcset="/new-york-kathak-festival/surabhi-s.jpg 640w, /new-york-kathak-festival/surabhi.jpg 922w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/surabhi.jpg" width="922" height="1400" alt="Surabhi Kulkarni in red on dark green, in a cream frame" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2026-artist-announcements">Artist announcements</a></figcaption>
         </figure>
@@ -562,28 +609,28 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="run w">
         <figure id="2026-one-dancer-three-ways" class="n3">
           <div>
-            <img src="/new-york-kathak-festival/shivani.jpg" width="922" height="1400" alt="Shivani Joshi kneeling in pink on a purple stage, edge to edge" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/shivani-navy.jpg" width="922" height="1400" alt="The same photograph in a navy frame" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/shivani-cream.jpg" width="922" height="1400" alt="A closer photograph of her in blue and red, in a cream frame" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/shivani-s.jpg 640w, /new-york-kathak-festival/shivani.jpg 922w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/shivani.jpg" width="922" height="1400" alt="Shivani Joshi kneeling in pink on a purple stage, edge to edge" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/shivani-navy-s.jpg 640w, /new-york-kathak-festival/shivani-navy.jpg 922w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/shivani-navy.jpg" width="922" height="1400" alt="The same photograph in a navy frame" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/shivani-cream-s.jpg 640w, /new-york-kathak-festival/shivani-cream.jpg 922w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/shivani-cream.jpg" width="922" height="1400" alt="A closer photograph of her in blue and red, in a cream frame" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2026-one-dancer-three-ways">One dancer, three ways</a></figcaption>
         </figure>
         <figure id="2026-shirt-and-quote-card" class="n2 tall">
           <div>
-            <img src="/new-york-kathak-festival/tee.jpg" width="788" height="1400" alt="A red shirt with the logo over a black and white New York street" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/quote.jpg" width="788" height="1400" alt="A quote by Sandip Mallick in cream on navy: Dance is a language of communication, and Kathak is my mother tongue" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/tee-s.jpg 640w, /new-york-kathak-festival/tee.jpg 788w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/tee.jpg" width="788" height="1400" alt="A red shirt with the logo over a black and white New York street" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/quote-s.jpg 640w, /new-york-kathak-festival/quote.jpg 788w" sizes="(max-width:700px) calc(50vw - 30px), (max-width:1128px) 32vw, 344px" src="/new-york-kathak-festival/quote.jpg" width="788" height="1400" alt="A quote by Sandip Mallick in cream on navy: Dance is a language of communication, and Kathak is my mother tongue" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2026-shirt-and-quote-card">Shirt and quote card</a></figcaption>
         </figure>
         <figure id="2026-lobby-screen" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/digital.jpg" width="1400" height="788" alt="The logo in cream on orange-red, with the words Storytelling, improvisation, and rhythm brought to life" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/digital-s.jpg 640w, /new-york-kathak-festival/digital.jpg 1400w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/digital.jpg" width="1400" height="788" alt="The logo in cream on orange-red, with the words Storytelling, improvisation, and rhythm brought to life" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2026-lobby-screen">Lobby screen</a></figcaption>
         </figure>
         <figure id="2026-the-poster-on-a-wall" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/wall.jpg" width="1265" height="1600" alt="A mock-up of the skyline poster on a dark green wall" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/wall-s.jpg 640w, /new-york-kathak-festival/wall.jpg 1265w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/wall.jpg" width="1265" height="1600" alt="A mock-up of the skyline poster on a dark green wall" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#2026-the-poster-on-a-wall">The poster on a wall</a></figcaption>
         </figure>
@@ -591,44 +638,77 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   </section>
 
   <section id="indro">
-    <div class="band only"><div><h2>Festival Music</h2></div></div>
-    <div class="run w">
-        <header>
-          <p>Every year Indro Roy-Chowdhury writes a new theme for the festival, and I make the album cover for its&nbsp;release.</p>
+    <div class="run c dusk">
+        <header class="head">
+          <h2>Original Festival Music/<wbr>Themes</h2>
+          <div>
+            <p>Every year Indro Roy-Chowdhury writes a new theme for the festival, and I make the album cover for its&nbsp;release.</p>
+          </div>
         </header>
-        <figure id="indro-saanjh-2019-and-jal-2020" class="n2">
+        <figure id="indro-saanjh-2019-jal-2020-tarang-2024-haveli-2025-and-himavan-2026" class="n5 five">
           <div>
-            <img src="/new-york-kathak-festival/saanjh.jpg" width="1200" height="1200" alt="A sitar on the floor under an arched window, in black and white, with the word Saanjh in Hindi in red" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/jal.jpg" width="1200" height="1200" alt="A white peacock feather on a worn black record sleeve, with the word Jal in Hindi in yellow" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/saanjh-s.jpg 640w, /new-york-kathak-festival/saanjh.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/saanjh.jpg" width="1200" height="1200" alt="A sitar on the floor under an arched window, in black and white, with the word Saanjh in Hindi in red" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/jal-s.jpg 640w, /new-york-kathak-festival/jal.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/jal.jpg" width="1200" height="1200" alt="A white peacock feather on a worn black record sleeve, with the word Jal in Hindi in yellow" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/tarang-s.jpg 640w, /new-york-kathak-festival/tarang.jpg 1400w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/tarang.jpg" width="1400" height="1400" alt="A breaking wave in blue-green with the word Tarang in crimson" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/haveli-s.jpg 640w, /new-york-kathak-festival/haveli.jpg 1400w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/haveli.jpg" width="1400" height="1400" alt="A courtyard seen from below, in bright blue and black" loading="lazy" decoding="sync" /></span>
+            <span class="ph"><img srcset="/new-york-kathak-festival/himavan-s.jpg 640w, /new-york-kathak-festival/himavan.jpg 1400w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 49vw, 528px" src="/new-york-kathak-festival/himavan.jpg" width="1400" height="1400" alt="Green hills with the New York skyline at their foot and the word Himavan in orange-red" loading="lazy" decoding="sync" /></span>
           </div>
-          <figcaption><a href="#indro-saanjh-2019-and-jal-2020">Saanjh, 2019, and Jal, 2020</a></figcaption>
+          <figcaption><a href="#indro-saanjh-2019-jal-2020-tarang-2024-haveli-2025-and-himavan-2026">Saanjh (2019), Jal (2020), Tarang (2024), Haveli (2025) and Himavan (2026)</a></figcaption>
         </figure>
-        <figure id="indro-tarang-2024-haveli-2025-and-himavan-2026" class="n3">
-          <div>
-            <img src="/new-york-kathak-festival/tarang.jpg" width="1400" height="1400" alt="A breaking wave in blue-green with the word Tarang in crimson" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/haveli.jpg" width="1400" height="1400" alt="A courtyard seen from below, in bright blue and black" loading="lazy" decoding="async" />
-            <img class="l" src="/new-york-kathak-festival/himavan.jpg" width="1400" height="1400" alt="Green hills with the New York skyline at their foot and the word Himavan in orange-red" loading="lazy" decoding="async" />
-          </div>
-          <figcaption><a href="#indro-tarang-2024-haveli-2025-and-himavan-2026">Tarang, 2024, Haveli, 2025, and Himavan, 2026</a></figcaption>
-        </figure>
-        <header class="mid">
+        <header class="head">
           <h3>Mohe Panghat Pe</h3>
-          <p>In August 2020 he also recorded a cover of a classic, &ldquo;Mohe Panghat Pe&rdquo; from the film Mughal-e-Azam. I made the graphic to harken back to the typography of old Indian movie posters, edited the short video, and put some film scratches on&nbsp;it.</p>
+          <div>
+            <p>In August 2020 he also recorded a cover of a classic, &ldquo;Mohe Panghat Pe&rdquo; from the film Mughal-e-Azam. I made the graphic to harken back to the typography of old Indian movie posters, edited the short video, and put some film scratches on&nbsp;it.</p>
+          </div>
         </header>
         <figure id="indro-mohe-panghat-pe-cover" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/mohe.jpg" width="1200" height="1200" alt="Indrajit Roy-Chowdhury with his sitar on worn yellow paper, his name in tall curved letters that fade from cream to red" loading="lazy" decoding="async" />
+            <span class="ph"><img srcset="/new-york-kathak-festival/mohe-s.jpg 640w, /new-york-kathak-festival/mohe.jpg 1200w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/mohe.jpg" width="1200" height="1200" alt="Indrajit Roy-Chowdhury with his sitar on worn yellow paper, his name in tall curved letters that fade from cream to red" loading="lazy" decoding="sync" /></span>
           </div>
           <figcaption><a href="#indro-mohe-panghat-pe-cover">Mohe Panghat Pe, cover</a></figcaption>
         </figure>
         <figure id="indro-mohe-panghat-pe-video" class="n1 wide">
           <div>
-            <iframe title="Indrajit Roy-Chowdhury performs Mohe Panghat Pe, on YouTube" src="https://www.youtube-nocookie.com/embed/4EH1uJPfc2Q" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
+            <span class="ph"><iframe title="Indrajit Roy-Chowdhury performs Mohe Panghat Pe, on YouTube" src="https://www.youtube-nocookie.com/embed/4EH1uJPfc2Q" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe></span>
           </div>
           <figcaption><a href="#indro-mohe-panghat-pe-video">Mohe Panghat Pe, video</a></figcaption>
         </figure>
     </div>
   </section>
 
-  <p class="end">Next year the color changes again.<br /><a href="#top">Back to the top</a></p>
+  <p class="end">Next year the color changes again.<a href="#top">Back to the top</a></p>
+  <script is:inline slot="foot">
+// pictures are there before the scroll reaches them: as soon as the page stands, all of them load, four at a time and in the order of the page, the moving
+// ones last; whatever is within six screens of the view goes first. a phone that asks to save data loads only what is near. nothing fades or blurs,
+// and each picture's space is held from the start. without this script the browser loads each one as it comes near
+(()=>{
+  const all=[...document.querySelectorAll('.ph img,.ph iframe')],moving=e=>e.matches('picture img,iframe');
+  const load=e=>e.dataset.on?0:new Promise(done=>{e.dataset.on=1;if(e.complete&&e.naturalWidth)return done();e.addEventListener('load',done);e.addEventListener('error',done);setTimeout(done,15000);e.loading='eager'});
+  const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){near.unobserve(e.target);load(e.target)}}),{rootMargin:'600% 0px'});
+  all.forEach(e=>near.observe(e));
+  if(navigator.connection&&navigator.connection.saveData)return;
+  const line=[...all.filter(e=>!moving(e)),...all.filter(e=>moving(e)&&e.tagName==='IMG')],next=async()=>{while(line.length)await load(line.shift())};
+  for(let i=0;i<4;i++)next();
+})();
+// the Taal Series: three short videos that loop in place while at least half in view, without sound until asked. tap one to pause it,
+// and only one thing on the page has sound at a time. the same Sound on and Sound off as the 9-letter words
+(()=>{
+  const taals=[...document.querySelectorAll('.taal')],still=matchMedia('(prefers-reduced-motion: reduce)'),inView=new Set();
+  const sound=(v,on)=>{v.muted=!on;const b=v.closest('div').querySelector('.sound');b.textContent=on?'Sound off':'Sound on';b.setAttribute('aria-pressed',on)};
+  const play=v=>v.play().catch(e=>{if(e.name==='NotAllowedError'&&!v.muted){sound(v,false);v.play().catch(()=>{})}});
+  const start=v=>{if(inView.has(v)&&!v.dataset.held&&(!still.matches||v.dataset.asked))play(v)};
+  const ask=v=>{delete v.dataset.held;v.dataset.asked=1;play(v)};
+  const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!still.matches){e.target.preload='auto';near.unobserve(e.target)}}),{rootMargin:'100% 0px'});
+  const seen=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){inView.add(v);start(v)}else{inView.delete(v);v.pause()}}),{threshold:.5});
+  for(const v of taals){
+    v.muted=true;near.observe(v);seen.observe(v);
+    v.addEventListener('click',()=>{if(v.paused)ask(v);else{v.dataset.held=1;v.pause()}});
+    v.closest('div').querySelector('.sound').addEventListener('click',()=>{
+      const on=v.muted;taals.forEach(o=>o.muted||sound(o,false));sound(v,on);
+      if(on){document.querySelectorAll('video').forEach(o=>taals.includes(o)||o.pause());ask(v)}
+    });
+  }
+  document.addEventListener('play',e=>{if(!taals.includes(e.target)&&!e.target.muted)taals.forEach(v=>v.muted||sound(v,false))},true);
+})();
+  </script>
 </Page>

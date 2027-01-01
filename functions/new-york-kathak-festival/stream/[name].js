@@ -1,5 +1,5 @@
 // Serves the videos of /new-york-kathak-festival in parts. Pages answers a request for part of a file with all of it, and Safari
-// doesn't play a video from a server that does that. The page asks here for the Homestages teasers.
+// doesn't play a video from a server that does that. The page asks here for the Homestages teasers and the Taal Series.
 export async function onRequestGet({ request, env, params }) {
   const file = await env.ASSETS.fetch(new URL(`/new-york-kathak-festival/${params.name}`, request.url));
   if (!file.ok || !file.headers.get('content-type')?.startsWith('video/')) return new Response('Not found', { status: 404 });
