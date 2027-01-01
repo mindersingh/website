@@ -2,19 +2,20 @@
 
 Minder made the 9-Letter Words page (`/nine-letter-words`) the model for the whole site on December 31, 2026. This file says what that look is and when to use each part. The look is shared code: change it once and every page changes with it.
 
-In short: black Georgia on pure white, one column, one title page, a hand-drawn pen line, a lot of empty space, small italic captions, and a black bar with the homepage's stroke letters. The work is the only thing with color.
+In short: one grid of twelve columns, a title in the homepage's stroke letters over a hand-drawn pen line, black Georgia on pure white for everything after it, a lot of empty space, small italic captions, and a black bar. The work is the only thing with color.
 
 ## What is shared, and how to change it
 
 | To change | Edit | It reaches |
 | --- | --- | --- |
-| Type, sizes, colors, spacing, title page, captions, bottom bar | `src/styles/system.css` | Every page but the homepage and the two ocean pages |
+| The grid, type, sizes, colors, spacing, intro, captions, bottom bar | `src/styles/system.css` | Every page but the homepage and the two ocean pages |
 | The top bar | `src/components/TopBar.astro` | The same pages |
 | The list of pages in the menu | `src/menu/pages.json` | Every menu, and the links in the homepage's drawing |
 | How the menu's drawer looks and moves | `src/menu/drawer.css`, `src/menu/drawer.js` | Every menu |
 | The copyright line | `src/components/Rights.astro` | The same pages. The ocean archive has its own copy of the text |
 | The title page's markup, the pen line | `src/components/TitlePage.astro`, `PenLine.astro` | The pages that use them |
 | The homepage's letters, as used elsewhere | `src/components/letters.ts` | Bar, menu, copyright line |
+| The same letters as a font, for titles | `tools/letters-font.py`, which reads `letters.ts` and writes `public/letters/` | Every title that isn't drawn |
 
 `src/layouts/Page.astro` puts all of that around a page. `system.css` sits in a CSS layer, so anything a page writes in its own `<style>` wins over it. That is where a page keeps its exceptions, and they are listed under "Where a page differs".
 
@@ -71,33 +72,44 @@ The bar at the top is white on black, and the copyright line and the bar at the 
 
 Two kinds of lettering, and nothing else.
 
-**Georgia**, regular and italic (`--serif`). Android has no Georgia, so Gelasio, which has the same widths, takes its place there. Never bold: a name in the signature gets a 0.2px stroke instead. Sentence case.
+**Georgia**, regular and italic (`--serif`), for everything but the title and the bars. Android has no Georgia, so Gelasio, which has the same widths, takes its place there. Never bold: a name in the signature gets a 0.2px stroke instead. Sentence case.
 
 One small size for all text to read, and four sizes for everything else. Each of the four is the one before it times 4/3, counted from 18px. They are set once, at the top of `system.css`.
 
 | Part | Size | Line | Notes |
 | --- | --- | --- | --- |
-| Title of a page | 32px (`--size-4`) | 24px | Regular, on one line. The same on a phone and on a computer |
+| Title of a page | Stroke letters, capitals 18px tall (`--letters-title`) | 28px | About as wide as Georgia at 32px. The same on a phone and on a computer, a little smaller only on a phone under 385px wide, so fifteen letters fit on a line |
 | Heading inside a page, name in a list | 24px (`--size-3`) | 32px | One step under the title, like the years and Taal Series on the Kathak page |
 | Name in the bottom bar, name of an album, smaller heading in text | 18px (`--size-2`) | 24px, 32px for the heading | The heading is in italics |
 | Every small word that isn't text to read: caption, date, count, "Back to the top" | 13.5px (`--size-1`) | 16px | A caption is italic, centered under the piece and 48px tall, so a finger can hit it |
 | Text to read: the intro note and the body copy of every page | 11px (`--body`) | 1.2 (`--body-line`) | Flush left, `.75em` between paragraphs (`--body-gap`) |
 | Signature, under the note | 10px (`.625rem`) | 1.3 | Always there, always flush left. Name, place, month and year, a line each |
 
-**Titles and headings** (Minder's rule, December 31, 2026). Every title set in type is 32px, on every page and every screen, and a heading inside a page is the next size down, 24px. A title that is a drawing, as on Monuments to Mediocrity and Nobody Two-Times Rodrigo, keeps its own size.
+**Titles and headings** (Minder's rule, December 31, 2026). Every title set in type has one size, on every page and every screen: it was 32px in Georgia and is as wide in the stroke letters. A heading inside a page is 24px. A title that is a drawing, as on Monuments to Mediocrity and Nobody Two-Times Rodrigo, keeps its own size.
 
 **Body copy** (Minder's rule, December 31, 2026). All text to read is one size on every page, that of the intro note, on a phone and on a computer alike. It is set once, as `--body`, `--body-line` and `--body-gap` at the top of `system.css`, and the page's `<body>` has it already. A page doesn't give its text a size of its own; where a page's own rule needs it, it uses those three names, never a number. Titles, headings, names, captions, dates, labels, the bars and the menu aren't body copy.
 
-**The intro note** (Minder's rule, December 31, 2026). On every page it has the size of the body copy, and it is always flush left with a ragged right edge, on the same left edge as the title and the pen line. Never set it with both edges straight, centered or hyphenated, and never enlarge it. `.note` in `system.css` does this by itself: a page doesn't set its note's size or alignment.
+**The intro note** (Minder's rule, December 31, 2026). On every page it has the size of the body copy, in Georgia, and it is always flush left with a ragged right edge, on the same left edge as the title and the pen line. Never set it with both edges straight, centered or hyphenated, and never enlarge it. `.note` in `system.css` does this by itself: a page doesn't set its note's size or alignment.
 
 **Always sign it** (Minder's rule, December 31, 2026). Every intro note ends with Minder's name, location, and the month and year, as `<p class="signed">`: — Minder Singh / Brooklyn, New York / December 2026, a line each. Never the day. The build stops if a page has a note and no signature, or a signature with a day in it (`design-check.mjs`). The line under a blog post's title is only its date, so it has none. The one-line notes on Projects and Blog, two pages outside the menu, aren't signed yet.
 
-**The homepage's stroke letters** (`src/components/letters.ts`): capitals of 1px lines, 7px tall in the bar, 10.5px (phone) or 12px in the menu, 9px in the copyright line. They are only for the bar, the menu and the copyright line, never for a title or text.
+**The homepage's stroke letters** (`src/components/letters.ts`): capitals of 1px lines, 7px tall in the bar, 10.5px (phone) or 12px in the menu, 9px in the copyright line.
+
+**Titles are in the stroke letters too** (Minder's rule, January 1, 2027), on every page but Monuments to Mediocrity and Nobody Two-Times Rodrigo, whose titles are drawn (`class="intro drawn"`). Only the title: the note and its signature stay in Georgia (Minder's choice, the same day). There the letters are a font, `Letters`, so the title is real text: it wraps, and can be selected, searched and read aloud. Write it in normal sentence case: the font shows capitals. Its lines are 1px thick at the title's size, so don't use it at another. It has A to Z, 0 to 9 and the usual signs; a letter with an accent falls back to Georgia, so add it in `tools/letters-font.py` first. Never use it for headings, notes, captions or body copy.
 
 ## Space and widths
 
-- One column, 724px at most (`--column`). Its margins are 24px, and 16px on a phone (up to 600px wide).
-- Words and the pen line: 520px at most (`--words`), 40px in from the column on each side on a title page.
+**The grid** (Minder's rule, January 1, 2027, from the New York Kathak Festival page). Every page but the homepage and the two ocean pages stands on the same twelve columns: 68px wide with 24px between them, 1080px in all. On a phone (up to 700px) the twelve are narrow, with 12px between them. The margins are 24px on every screen.
+
+| What | Computer | 701 to 1000px | Phone | Name |
+| --- | --- | --- | --- | --- |
+| Title, pen line and note of an intro, a page of text | 4 to 9 (528px) | 3 to 10 | 3 to 10 | `--intro` |
+| A single piece | 3 to 10 (712px) | 2 to 11 | 1 to 12 | `--piece` |
+| A photograph, a row of pieces | 1 to 12 | 1 to 12 | 1 to 12 | `100%` |
+| Two things side by side | 1 to 6 and 7 to 12 | one under the other | one under the other | |
+
+`<TitlePage>`, `<figure>`s directly in the page and `.text` are on it by themselves. Anything else gets a width from the names above, or from `--col`: four columns are `calc(var(--col) * 4 - var(--gap))`, inside something as wide as the twelve. A page with no `max-width` on its `main` gives its parts `width: min(100% - 3rem, var(--grid))` first. A piece may be narrower than its columns to fit the height of the screen; then it stands in the middle of them.
+
 - Gaps and heights are multiples of 8px, or of 4px where 8 is too much. Whatever a finger hits is 48px tall (`--bar-tall`).
 - Between two pieces: 96px, and 88px on a phone. Space alone separates them: no boxes, cards, shadows, rounded corners or tinted grounds.
 - From a piece to its thin line: 12px, less any white already in the picture. From the line to the caption's 48px: 8px.
@@ -106,7 +118,7 @@ One small size for all text to read, and four sizes for everything else. Each of
 
 ## The parts
 
-**Title page** (`TitlePage.astro`). One full screen: the title, the pen line 16px under it, the note 14px under that, and a drawn arrow in the middle of the space that is left. Nothing of the first piece shows. Title, line and note start on the same left edge. On a page of text it doesn't fill the screen and has no arrow.
+**Title page** (`TitlePage.astro`). One full screen: the title, the pen line 16px under it, the note 14px under that, and a drawn arrow in the middle of the space that is left. Nothing of the first piece shows. Title, line and note stand on the same columns of the grid. On a page of text it doesn't fill the screen and has no arrow, and neither does one with `brief`, as on Music: 112px above it and 56px under it, 88px and 40px on a phone. A drawn title starts on the same left edge.
 
 **Pen line** (`PenLine.astro`). Drawn by hand, 1.5px, as wide as the words. It goes under the title.
 
@@ -137,12 +149,12 @@ One small size for all text to read, and four sizes for everything else. Each of
 These are Minder's own choices, or older than this file. Don't "fix" them without asking, and don't copy them to a new page.
 
 - **Homepage** (`public/index.html`): the full-screen drawing. Its bar at the top is 26px tall, as its status line at the bottom is, and reads MINDER SINGH at the left, no link there, and MENU at the right. The page's name, MINDER SINGH / DESIGN / ART / ETC., is only in its code, for the browser tab and shared links, and on its share picture, `public/share.png`, never on the screen (Minder's words, January 1, 2027). The bar is always there. Every page in the menu has its link in the drawing, in the headings of the panels, like NR4 PUNCH / WORLD LEADERS: white, the linked words underlined, the page's name as in the menu. The links come from the menu's list.
-- **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title. The country's name, and the leader's name, office and dates, have sizes of their own. The story under a drawing, the facts in the drawer and the sources at the end are body copy.
-- **Monuments to Mediocrity**: the title is a drawing, and each comic has its number above it.
+- **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title. On a phone the names and the stories have all twelve columns, because they need them. The country's name, and the leader's name, office and dates, have sizes of their own. The story under a drawing, the facts in the drawer and the sources at the end are body copy.
+- **Monuments to Mediocrity**: the title is a drawing, as wide as the intro, and each comic has its number above it.
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.
-- **Music**: each album stands on a full-width field of color taken from its own cover, with its name and year in a second color from the cover (both are listed in `music.astro`, at least 4.5:1). Each color holds past the name and the year, then fades into a second strong color, from the cover where it has one, never black (Minder's rule, January 1, 2027), and the next album's color starts with a clean edge. The fades are pictures (`public/music/fades/`), because a CSS gradient shows bands. The links at the end stand on the color the last album fades into. The fields are the same in light and in dark. Covers and players have 4px corners, the year is beside the name, and on a computer the player stands beside the cover. The title and note stand above the first cover instead of filling the screen, and the title, a long one, gets a little smaller on a phone under 380px wide, so it stays on one line.
+- **Music**: each album stands on a full-width field of color taken from its own cover, with its name and year in a second color from the cover (both are listed in `music.astro`, at least 4.5:1). Each color holds past the name and the year, then fades into a second strong color, from the cover where it has one, never black (Minder's rule, January 1, 2027), and the next album's color starts with a clean edge. The fades are pictures (`public/music/fades/`), because a CSS gradient shows bands. The links at the end stand on the color the last album fades into. The fields are the same in light and in dark. Covers and players have 4px corners, the year is beside the name, and on a computer the player stands beside the cover. On a computer the cover has columns 1 to 6 and the player 7 to 12. The title and note stand above the first cover instead of filling the screen.
 - **New York Kathak Festival**: a case study by year. Each year opens with a full-width band in that year's own brand color, with the logo and the year. The color fades smoothly into the black under it, with the year's words in the fade, and the year's first pieces stand on black; 2022 fades into its purple, and 2023 from black into its own dark purple (Minder's rule, December 31, 2026). Bold color stands only there and in the strip of logos under the note. Everything else is on white or on black, the same in light and in dark, but for the Bloom pieces, which stand on dark purple, and 2023, which stands on a dark purple of its own (Minder's rule, December 31, 2026). The title takes two lines. The years in the bands are 24px, one step under it, the same as the headings below them; the band makes the year stand first. The title and the note stand above the strip instead of filling the screen. After the years, a black band opens a section of album covers. Pieces show up to four pictures side by side, up to 1080px wide, and every picture, video and player has 4px corners (Minder's rule, December 31, 2026). There is no thin line under a piece, and its name stands 8px below it (Minder's rule, December 31, 2026). The Bloom flower and flyers are moving pictures, not videos, so they loop in every browser. The Homestages teasers play with their music, so they wait for a press and show the browser's controls.
-- **Photography**: white words on a very dark, warm gray, `#181513`, the same in light and in dark (Minder's choice, December 31, 2026, like all of this). Photographs show up to 1080px wide and stand close together, 40px apart and 32px on a phone, with no thin line and with 4px rounded corners. The place under each is 10px and barely there on purpose, in `#4a4540` (1.9:1): Minder hardly wants to see it (January 1, 2027), and the bar at the bottom says the same place in full contrast. It sits 6px below the photograph, centered on it. The note sets `text-wrap: wrap`: `pretty` gave each paragraph a width of its own. The bars and the copyright line are as everywhere.
+- **Photography**: white words on a very dark, warm gray, `#181513`, the same in light and in dark (Minder's choice, December 31, 2026, like all of this). Photographs have all twelve columns and stand close together, 40px apart and 32px on a phone, with no thin line and with 4px rounded corners. The place under each is 10px and barely there on purpose, in `#4a4540` (1.9:1): Minder hardly wants to see it (January 1, 2027), and the bar at the bottom says the same place in full contrast. It sits 6px below the photograph, centered on it. The bars and the copyright line are as everywhere.
 - **Ocean archive** and **3D ocean terrain**: full-screen works with no bar, menu or title page. Minder took them out of the menu on December 31, 2026. The pages stay.
 
 ## The pages

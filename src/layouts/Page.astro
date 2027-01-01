@@ -25,7 +25,7 @@ const { title, description, image, bar = title, reading = false, main } = Astro.
 <html lang="en">
   <head>
     <BaseHead title={title} description={description} image={image} />
-    {['title', 'note'].map((size) => <link rel="preload" href={`/letters/letters-${size}.woff2`} as="font" type="font/woff2" crossorigin />)}
+    <link rel="preload" href="/letters/letters-title.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />
   </head>
   <body class:list={{ reading }}>

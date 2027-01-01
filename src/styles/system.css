@@ -25,18 +25,12 @@
     line-gap-override: 0%;
   }
 
-  /* the homepage's stroke letters as a font, for the title and the note of an intro: capitals only, every line 1px thick. one file for
-     each of the two sizes, made by tools/letters-font.py. a sign they don't have falls back to Georgia */
+  /* the homepage's stroke letters as a font, for the title of a page: capitals only, every line 1px thick at that size.
+     made by tools/letters-font.py. a sign they don't have falls back to Georgia */
   @font-face {
     font-family: Letters;
     src: url('/letters/letters-title.woff2') format('woff2');
     font-weight: 300;
-    font-display: block;
-  }
-  @font-face {
-    font-family: Letters;
-    src: url('/letters/letters-note.woff2') format('woff2');
-    font-weight: 400;
     font-display: block;
   }
 
@@ -72,7 +66,6 @@
     /* the stroke letters: capitals are 7/11 of the font size */
     --letters: Letters, var(--serif);
     --letters-title: min(1.7678rem, 8.49vw - 4.6px); /* capitals 18px tall, about as wide as Georgia at 32px. smaller only on a phone under 385px wide, so fifteen letters keep to one line */
-    --letters-note: 0.6875rem; /* capitals 7px tall, as in the bar */
     --bar-tall: 3rem; /* whatever a finger hits: both bars, a caption, a row of the menu */
   }
   @media (max-width: 1000px) {
@@ -177,48 +170,33 @@
   .rule path {
     vector-effect: non-scaling-stroke;
   }
-  /* the intro note, in the same letters as the title. Minder's rule: it is flush left on every page, never with both edges straight or centered.
+  /* the intro note, in the size of all text to read, in Georgia. Minder's rule: it is flush left on every page, never with both edges straight or centered.
      plain wrapping, so every line runs as far as it can: "pretty" makes Safari break lines early */
   .note {
     grid-row: 4;
     color: var(--note);
-    font-family: var(--letters);
-    font-size: var(--letters-note);
-    line-height: 1.3;
+    font-size: var(--body);
+    line-height: var(--body-line);
     text-align: left;
     text-wrap: wrap;
-  }
-  .note :is(i, b) {
-    font-style: normal;
-    font-weight: inherit;
   }
   .note p + p {
     margin-top: var(--body-gap);
   }
   .note .signed {
     margin-top: 1rem;
-  }
-  /* a title that is a drawing, on Monuments to Mediocrity and Nobody Two-Times Rodrigo, keeps its note in Georgia */
-  .drawn h1 {
-    margin-block: 0;
-    line-height: 0;
-  }
-  .drawn .note {
-    font-family: inherit;
-    font-size: var(--body);
-    line-height: var(--body-line);
-  }
-  .drawn .note i {
-    font-style: italic;
-  }
-  .drawn .signed {
     font-size: 0.625rem;
     line-height: 1.3;
   }
   /* medium: Georgia has only regular and bold, so a hairline stroke thickens the regular a little */
-  .drawn .signed b {
+  .signed b {
     font-weight: 500;
     -webkit-text-stroke: 0.2px currentColor;
+  }
+  /* a title that is a drawing, on Monuments to Mediocrity and Nobody Two-Times Rodrigo */
+  .drawn h1 {
+    margin-block: 0;
+    line-height: 0;
   }
   /* an intro above the first piece instead of a full screen: Music, and a page of text */
   .intro:is(.brief, .reading *) {

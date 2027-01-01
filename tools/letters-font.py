@@ -1,7 +1,7 @@
-# Makes the homepage's stroke letters into a font, so a page can set a title and a note in them as ordinary text: it wraps, and it can be
+# Makes the homepage's stroke letters into a font, so a page can set its title in them as ordinary text: it wraps, and it can be
 # selected, searched and read aloud. The shapes come from src/components/letters.ts (the homepage's own), and a few signs it lacks are below.
 #   python3 tools/letters-font.py      (needs fonttools, brotli and shapely)
-# Two files, because a line is 1px thick at either size: light for the title, regular for the note.
+# A line is 1px thick at the title's size only. Another size needs a file of its own: one more make() at the end.
 import math, re
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -67,4 +67,3 @@ def make(file, weight, style, px):
     f.save(f'public/letters/{file}.woff2')
 
 make('letters-title', 300, 'Light', 198 / 7)  # capitals 18px tall
-make('letters-note', 400, 'Regular', 11)  # capitals 7px tall
