@@ -32,14 +32,14 @@ const sizes = (p: { w: number; h: number }) => `(max-width: 600px) calc(100vw - 
 .note{text-wrap:wrap}
 /* photographs show larger than drawings: up to 1080px wide, where the column of the other pages is 724px */
 main{max-width:calc(1080px + 3rem)}
-/* close together, with no line between: the place is small, right under its photograph and flush with its right edge. it is
+/* close together, with no line between: the place is small, right under its photograph and centered on it. it is
    barely there on purpose, 1.9:1 on the ground: Minder hardly wants to see it. the bar at the bottom says the same place in full contrast */
 figure+figure{margin-top:2.5rem}
 /* --r is a photograph's width over its height. it never gets taller than the screen above the bar, less its place and some air */
 figure>*{--tall:100vh;--w:min(100%,max(7rem,(var(--tall) - 8rem)*var(--r)));width:var(--w);margin-inline:auto}
 @supports(height:100svh){figure>*{--tall:100svh}}
 figure img{border-radius:4px;background:0 0/100% 100% no-repeat}
-figcaption{min-width:0;height:auto;margin-top:.375rem;line-height:1rem;text-align:right}
+figcaption{min-width:0;height:auto;margin-top:.375rem;line-height:1rem;text-align:center}
 figcaption a{position:relative;color:#4a4540;font-size:.625rem;white-space:normal}
 /* a finger still has 48px to hit: the empty space under the place counts */
 figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.75rem}
