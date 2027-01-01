@@ -41,12 +41,11 @@
     --body: 0.6875rem; /* 11px */
     --body-line: 1.2;
     --body-gap: 0.75em; /* between two paragraphs */
-    /* everything else: each size is the one before it times 4/3, counted from 18px. 43px, between the two titles, is left out */
+    /* everything else: each size is the one before it times 4/3, counted from 18px */
     --size-1: 0.8438rem; /* 13.5px: every small word that isn't text to read: a caption, a date */
     --size-2: 1.125rem; /* 18px: the name in the bottom bar, a small heading */
-    --size-3: 1.5rem; /* 24px: a name in a list, a heading */
-    --size-4: 2rem; /* 32px: the title on a phone */
-    --size-5: 3.5556rem; /* 57px: the title on anything wider */
+    --size-3: 1.5rem; /* 24px: a heading inside a page, a name in a list */
+    --size-4: 2rem; /* 32px: the title of a page, on a phone and a computer alike */
     --bar-tall: 3rem; /* whatever a finger hits: both bars, a caption, a row of the menu */
   }
   :root[data-theme='light'] {
@@ -106,9 +105,9 @@
   h1 {
     grid-row: 2;
     width: min(100% - 5rem, var(--words));
-    font-size: var(--size-5);
+    font-size: var(--size-4);
     font-weight: 400;
-    line-height: 2.5rem; /* the height of the capitals, so the space around them is true */
+    line-height: 1.5rem; /* the height of the capitals, so the space around them is true */
     white-space: nowrap;
   }
   .rule {
@@ -490,10 +489,6 @@
     }
   }
   @media (max-width: 600px) {
-    h1 {
-      font-size: var(--size-4);
-      line-height: 1.5rem;
-    }
     main {
       padding-left: 1rem;
       padding-right: 1rem;
