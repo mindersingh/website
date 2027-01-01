@@ -32,18 +32,18 @@ const pages = [
 @supports(height:100svh){:root{--screen:100svh}}
 main{max-width:none;padding:0 0 2rem}
 
-/* the first screen: the title over a pen line, and the drawing of page 1, with the same space (--gap) above the title, between the two, and
+/* the first screen: the title over a pen line, and the drawing of page 1, with the same space (--air) above the title, between the two, and
    under the drawing. in the picture the drawing starts at 20.5% and its caption ends at 92.2%, so the picture's own white is taken off */
-:root{--title:1.125rem;--between:0px;--seen:.717;--white:.205;--gap:max(1.5rem,(var(--screen) - var(--title) - 21px - var(--w)*var(--seen))/3)}
-.intro{display:block;position:relative;z-index:1;width:min(100% - 3rem,var(--grid));min-height:0;margin:0 auto;padding-top:var(--gap);pointer-events:none}
+:root{--title:1.125rem;--between:0px;--seen:.717;--white:.205;--air:max(1.5rem,(var(--screen) - var(--title) - 21px - var(--w)*var(--seen))/3)}
+.intro{display:block;position:relative;z-index:1;width:min(100% - 3rem,var(--grid));min-height:0;margin:0 auto;padding-top:var(--air);pointer-events:none}
 .rule{margin:1rem auto 0}
 
 /* one page of the comic. it brings its own white margins, so it needs no space of ours */
 figure{width:var(--w);margin:0 auto}
 figure+figure{margin-top:var(--between)}
-.intro+figure{margin-top:calc(var(--gap) - var(--w)*var(--white) - 5px)}
+.intro+figure{margin-top:calc(var(--air) - var(--w)*var(--white) - 5px)}
 /* page 2 starts below the first screen, so nothing of it shows at the foot */
-.intro+figure+figure{margin-top:max(var(--between),var(--gap) - var(--w)*.27 + 2rem)}
+.intro+figure+figure{margin-top:max(var(--between),var(--air) - var(--w)*.27 + 2rem)}
 figure img{background:#fff}
 .end{margin-top:3rem}
 
