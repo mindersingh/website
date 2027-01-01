@@ -63,8 +63,11 @@ h1{width:auto;font-size:min(var(--size-4),(100vw - 3rem)*.0965);line-height:.75}
 .rule{width:100%}
 .note{padding:0}
 
-/* one album: the cover, its name and year, and the player, on --g with letters in --k */
-.field{padding:3rem 0;background:var(--g);color:var(--k)}
+/* one album: the cover, its name and year, and the player, on --g with letters in --k.
+   the color holds down to the name (--hold), then fades to black by the end of the field, and the next album's color starts there. the fade is
+   the Kathak page's: a picture, because a plain gradient shows its steps in dark colors, with specks too faint to see that break them up.
+   the space under the player is part of the fade */
+.field{--hold:calc(100vw + .5rem);padding:3rem 0 9rem;background:var(--g) url(/music/fade.png) 50% 100%/128px calc(100% - var(--hold)) repeat-x;color:var(--k)}
 .field img{aspect-ratio:1;border-radius:4px}
 .name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:.75rem 0}
 h2{min-width:0;font-size:var(--size-2);font-weight:400;line-height:1.5rem;overflow-wrap:anywhere}
@@ -75,22 +78,24 @@ h2{min-width:0;font-size:var(--size-2);font-weight:400;line-height:1.5rem;overfl
    the corners they draw themselves are rounder than these, so the player's own color goes on behind them.
    color-scheme: without it a dark page puts white corners behind them */
 .player{height:352px;overflow:hidden;border-radius:4px}
+/* Spotify's player is nearly black, so a faint line keeps its edge where the ground is too */
+.spotify{box-shadow:0 0 0 1px #ffffff1f}
 .spotify{--s:.65;background:linear-gradient(#1f1f1f 130px,#121212 0)}.soundcloud{--s:.8;background:#f2f2f2}
 iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border:0;transform:scale(var(--s));transform-origin:0 0;color-scheme:light}
 
-/* where else to listen. each line is tall enough for a thumb */
-.after{padding:2.5rem 0 2rem}
+/* where else to listen, on the black that the last album fades into. each line is tall enough for a thumb */
+.after{padding:0 0 2rem;background:#000;color:#fff}
 .links{padding-left:1.15em;line-height:2.875rem}
 .links a{padding:1.05rem .5rem 1.05rem 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .end{margin-top:3rem}
-.end a{padding:1rem}
-@media(hover:hover){.end a:hover{color:var(--text)}}
+.end a{padding:1rem;color:#9a9aa2}
+@media(hover:hover){.end a:hover{color:#fff}}
 
 /* on a computer the player stands beside the cover, under the name. Spotify's ends where the cover ends; SoundCloud's stays short, because it is
    white below the last track and most of those albums have only a few */
 @media(min-width:900px){
   .opening{padding:7rem 0 5rem}
-  .field{padding:5rem 0}
+  .field{--hold:8rem;padding:5rem 0 9rem}
   .field .in{display:grid;grid-template:auto minmax(352px,1fr)/minmax(0,560fr) minmax(0,500fr);gap:0 60px}
   .field img{grid-row:1/3}
   .name{margin:-.3rem 0 .75rem}
