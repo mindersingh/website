@@ -140,15 +140,15 @@ const EAGER = 2;
             if (figures[mid].getBoundingClientRect().top <= eye) lo = mid;
             else hi = mid - 1;
           }
-          now = lo;
+          const atTop = rest !== null && Math.abs(scrollY - rest) < 3; // resting on the first one, however short it is
+          now = atTop ? 0 : lo;
           const at = goal ?? now;
           shown.textContent = figures[at].id.padStart(2, '0'); // the comic's own number, in any order
           select.selectedIndex = at;
           prev.disabled = at === 0;
           next.disabled = at === last;
           pager.classList.toggle('away', figures[0].getBoundingClientRect().top > innerHeight * 0.6);
-          // not even under a phone browser's own see-through bar
-          arrow.style.visibility = rest !== null && Math.abs(scrollY - rest) < 3 ? 'hidden' : '';
+          arrow.style.visibility = atTop ? 'hidden' : ''; // not even under a phone browser's own see-through bar
         };
         const jump = () => dispatchEvent(new Event('topbar:jump')); // keeps the bar at the top out of the way
         // Where the page rests on a comic. The first one, in any order, starts at the top of the screen, its number first, so the title

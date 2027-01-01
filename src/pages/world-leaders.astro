@@ -260,7 +260,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
             if (figures[mid].getBoundingClientRect().top <= eye) lo = mid;
             else hi = mid - 1;
           }
-          now = lo;
+          const atTop = rest !== null && Math.abs(scrollY - rest) < 3; // resting on the first one, however short it is
+          now = atTop ? 0 : lo;
           const at = goal ?? now;
           country.textContent = name(figures[at]);
           count.textContent = String(at + 1).padStart(2, '0');
@@ -269,8 +270,7 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
           next.disabled = at === last;
           warm(at);
           pager.classList.toggle('away', figures[0].getBoundingClientRect().top > innerHeight * 0.6);
-          // not even under a phone browser's own see-through bar
-          arrow.style.visibility = rest !== null && Math.abs(scrollY - rest) < 3 ? 'hidden' : '';
+          arrow.style.visibility = atTop ? 'hidden' : ''; // not even under a phone browser's own see-through bar
         };
         // When the page moves by itself, up or down, the bar at the top keeps out of the way.
         const quiet = () => dispatchEvent(new Event('topbar:jump'));

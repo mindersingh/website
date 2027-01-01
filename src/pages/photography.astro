@@ -164,7 +164,8 @@ figcaption a:focus-visible{outline-offset:2px}
       if (figures[mid].getBoundingClientRect().top <= eye) lo = mid;
       else hi = mid - 1;
     }
-    now = lo;
+    const atTop = rest !== null && Math.abs(scrollY - rest) < 3; // resting on the first one, however short it is
+    now = atTop ? 0 : lo;
     const at = here();
     place.textContent = name(figures[at]);
     count.textContent = at + 1;
@@ -172,8 +173,7 @@ figcaption a:focus-visible{outline-offset:2px}
     prev.disabled = at === 0;
     next.disabled = at === last;
     pager.classList.toggle('away', figures[0].getBoundingClientRect().top > innerHeight * 0.6);
-    // not even under a phone browser's own see-through bar
-    arrow.style.visibility = rest !== null && Math.abs(scrollY - rest) < 3 ? 'hidden' : '';
+    arrow.style.visibility = atTop ? 'hidden' : ''; // not even under a phone browser's own see-through bar
     prepare();
   };
   // Where the page rests with a whole photograph above the bar, in the middle. The first one, in any order, starts at the top, so the
