@@ -25,15 +25,25 @@ const sizes = (p: { w: number; h: number }) => `(max-width: 600px) calc(100vw - 
 >
 <style is:inline slot="head">
 /* what this page has beside the design system (src/styles/system.css) */
-/* dark in both color schemes: a dark, warm charcoal, with white words */
+/* dark in both color schemes: a dark, warm charcoal, with white words. the top is black, see body below */
 :root,:root[data-theme]{color-scheme:dark;--bg:#2b2724;--text:#fff;--note:#fff;--text-muted:#aaa39c}
 /* the note fills its lines to the width of the pen line. the system's text-wrap:pretty evens out each paragraph by itself in Safari, so
    each stopped at a width of its own. the last words are held together in the text instead */
 .note{text-wrap:wrap}
+/* black from the top to the end of the third photograph, then a slow fade, as long as nine of them, into the charcoal (--bg). the fade is a
+   picture stretched to length: a plain gradient this slow shows its steps, and specks too faint to see break them up. --step is how far apart
+   two photographs of about the usual shape are, worked out as the figures below are, so nothing has to be measured. the html is black for when the page is pulled down */
+html{background:#000}
+body{--side:3rem;--gap:2.5rem;--tall:100vh;--lvh:100vh;--m:clamp(.75rem,2.75vw,2.375rem);
+  --step:calc((min(1080px,100vw - var(--side),(var(--tall) - 8rem - 2*var(--m))*1.45 + 2*var(--m)) - 2*var(--m))/1.45 + 2*var(--m) + 1.375rem + var(--gap));
+  --from:calc(var(--lvh) + 2rem + 3*var(--step));
+  background:linear-gradient(#000,#000) 0 0/100% calc(var(--from) + 1px) no-repeat,url(/photography/fade.png) 0 var(--from)/32px calc(9*var(--step)) repeat-x var(--bg)}
+@supports(height:100svh){body{--tall:100svh;--lvh:100lvh}}
+@media(max-width:600px){body{--side:2rem;--gap:2rem}}
 /* photographs show larger than drawings: up to 1080px wide, where the column of the other pages is 724px */
 main{max-width:calc(1080px + 3rem)}
 /* close together, with no line between: the place is small, right under its photograph and centered on it. it is
-   barely there on purpose, 1.9:1 on the ground: Minder hardly wants to see it. the bar at the bottom says the same place in full contrast */
+   barely there on purpose, 1.9:1 on the ground, and see-through so that it is as faint on the black and in the fade: Minder hardly wants to see it. the bar at the bottom says the same place in full contrast */
 figure+figure{margin-top:2.5rem}
 /* --matte is the white, a touch warm, on each side of every photograph, the same on all of them. --r is a photograph's width over its height. with its matte
    it never gets taller than the screen above the bar, less its place and some air */
@@ -42,7 +52,7 @@ figure>*{--tall:100vh;--w:min(100%,max(7rem,(var(--tall) - 8rem - 2*var(--matte)
 @supports(height:100svh){figure>*{--tall:100svh}}
 figure img{border:var(--matte) solid #fbf8f2;background:0 0/100% 100% no-repeat}
 figcaption{min-width:0;height:auto;margin-top:.375rem;line-height:1rem;text-align:center}
-figcaption a{position:relative;color:#57514b;font-size:.625rem;white-space:normal}
+figcaption a{position:relative;color:rgb(168 159 148/.37);font-size:.625rem;white-space:normal}
 /* a finger still has 48px to hit: the empty space under the place counts */
 figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.75rem}
 figcaption a:focus-visible{outline-offset:2px}
