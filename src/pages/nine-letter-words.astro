@@ -21,12 +21,9 @@ const still = (id: string) => `/nine-letter-words/stills/${id}.jpg`;
 >
 <style is:inline slot="head">
 /* what this page has beside the design system (src/styles/system.css) */
-/* the title starts where the line and the words under it do: the indent takes up the air at the left of the 9 */
-h1{text-indent:-.045em}
-
 /* one word: its pieces, a thin line, then the word in the middle.
    --r is a piece's width over its height, with the space down to the line. a piece never gets taller than the screen above the bar, less its line and word */
-figure>*{--tall:100vh;--w:min(100% - 3rem,max(7rem,(var(--tall) - 11rem)*var(--r)));width:var(--w);margin-inline:auto}
+figure>*{--tall:100vh;--w:min(100%,max(7rem,(var(--tall) - 11rem)*var(--r)));width:var(--w);margin-inline:auto}
 @supports(height:100svh){figure>*{--tall:100svh}}
 figure>:is(img,video)~:is(img,video){margin-top:3rem}
 video{cursor:pointer;background:0/100% 100% no-repeat}

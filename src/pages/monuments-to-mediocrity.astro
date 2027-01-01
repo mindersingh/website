@@ -21,7 +21,7 @@ const EAGER = 2;
     alt: 'Monuments to Mediocrity, by Minder Singh',
   }}
 >
-  <div class="intro" id="top">
+  <div class="intro drawn" id="top">
     <h1>
       <img
         src="/monuments/title.png"
@@ -240,15 +240,10 @@ const EAGER = 2;
        their least, and less of the first comic shows */
     grid-template-rows: minmax(1.5rem, 3.055fr) auto minmax(0.75rem, 1.645fr) 1rem auto minmax(1rem, 1.3fr) auto minmax(1rem, 1fr);
   }
-  .intro h1 {
-    width: auto;
-  }
   .down {
     grid-row: 7;
   }
   .intro h1 img {
-    width: min(600px, 100%);
-    margin: 0 auto;
     mix-blend-mode: multiply;
   }
   .note {
@@ -258,7 +253,7 @@ const EAGER = 2;
   .rule {
     grid-row: 3 / 5;
     align-self: center;
-    margin: 0 0 3px; /* evens out the space above the small letters */
+    margin-block: 0 3px; /* evens out the space above the small letters */
   }
   figcaption a {
     display: inline;
@@ -304,12 +299,6 @@ const EAGER = 2;
     }
   }
   @media (max-width: 600px) {
-    .intro h1 {
-      padding: 0 1rem;
-    }
-    .intro h1 img {
-      width: 100%;
-    }
     /* three panels stacked in one column: centered, near the lettering's drawn size */
     figure.narrow {
       max-width: 290px;
