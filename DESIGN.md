@@ -126,7 +126,7 @@ One small size for all text to read, and four sizes for everything else. Each of
 - MENU and its arrow down read CLOSE and an arrow up while it is open. It closes on CLOSE, a tap on the page, a swipe back to its edge, or Escape. The page behind it holds still.
 - A page made with `<Page>` has it already. A plain HTML page, like the homepage, loads it with `<script src="/site-menu.js"></script>` and calls `siteMenu({ host, button, from: 'top', edge: '26px' })`. The settings are explained at the top of `src/menu/drawer.js`.
 
-**Bottom bar** (`.pager`). For a series of more than about 20 pieces: back, sort, the name and count (a picker), shuffle, next. White with black marks, 48px tall, and away while the title page shows. Copy its markup and script from `src/pages/nine-letter-words.astro`.
+**Bottom bar** (`.pager`). For a series of more than about 20 pieces: back, sort, the name and count (a picker), shuffle, next. White with black marks, 48px tall, and away while the title page shows. After a shuffle or a sort the page starts with the first piece at the top of the screen, and the title page's arrow never shows above it (Minder's rule, January 1, 2027). Copy its markup and script from `src/pages/nine-letter-words.astro`.
 
 **Copyright line** (`Rights.astro`, in every page). The last thing on the page, black on white.
 

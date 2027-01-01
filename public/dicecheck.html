@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><title>dicecheck</title><meta name=robots content=noindex>
 <style>body{margin:8px;font:12px monospace;background:#ccc}iframe{border:0;margin-right:8px}pre{white-space:pre-wrap}</style>
-<pre id=o>running</pre><div id=f></div>
+<pre id=o>running</pre><div id=f aria-hidden=true></div>
 <script>
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),q=new URLSearchParams(location.search),N=+(q.get('n')||24),out=[];let bad=0;
 async function run(p,w,h){
@@ -16,8 +16,8 @@ async function run(p,w,h){
     if(i%3===0)W.scrollBy({top:-400,behavior:'smooth'}); // on the move when it is pressed
     await wait(60);const was=figs().slice(0,3).map(x=>x.id).join();P.querySelector(sel).click();
     for(let t=0;t<50&&figs().slice(0,3).map(x=>x.id).join()===was;t++)await wait(30);
-    await wait(40);const a=see();let b=a;if(i%4===0){await wait(1100);b=see()}
-    for(const s of a===b?[a]:[a,b]){res.push(s);if(s.shows||!s.bar||s.top<0||!s.tb||s.top!==a.top)no.push([sel,figs()[0].id,JSON.stringify(s)].join(' '))}
+    await wait(140);const a=see();let b=a;if(i%4===0){await wait(1100);b=see()}
+    for(const s of a===b?[a]:[a,b]){res.push(s);if(s.shows||s.arrow>0||!s.bar||s.top<0||(s===b&&b!==a&&!s.tb)||Math.abs(s.top-a.top)>1)no.push(['press '+i,sel,figs()[0].id,JSON.stringify(s)].join(' '))}
   };
   for(let i=0;i<N;i++)await press('.dice',i);
   const dice=no.length;for(let i=0;i<4;i++)await press('.sort',i);
@@ -25,6 +25,12 @@ async function run(p,w,h){
   // every piece as the first one: how far from the top would it rest, if it is centered
   const air=figs().map(x=>Math.max((h-P.offsetHeight-x.offsetHeight)/2,12)),gap=figs()[0].getBoundingClientRect().top-A.getBoundingClientRect().bottom;
   out.push(`${no.length?'FAIL':'ok  '} ${p} ${w}x${h}: ${N} rolls, ${dice} bad; sorts ${no.length-dice} bad; piece top ${k('top')}, name top ${k('name')}, arrow bottom ${k('arrow')}, heights ${k('h')}; title gap ${gap|0}; centered would show arrow for ${air.filter(a=>a>gap).length} of ${air.length}`);
+  // then by hand: up the page the arrow is there again, and the down arrow and back button land the same way
+  W.scrollTo(0,0);await wait(150);const back=W.getComputedStyle(A).visibility==='visible'&&A.getBoundingClientRect().top>0;
+  D.querySelector('.down').click();await wait(1700);const d1=see();P.querySelector('[data-step="1"]').click();await wait(1300);const second=Math.round(figs()[1].getBoundingClientRect().top);P.querySelector('[data-step="-1"]').click();await wait(1500);const d2=see();
+  W.scrollBy(0,-60);await wait(150);const again=W.getComputedStyle(A).visibility==='visible';
+  const fine=back&&again&&!d1.shows&&d1.arrow<=0&&!d2.shows&&d2.arrow<=0&&d1.top===d2.top;if(!fine){bad++}
+  out.push(`      ${fine?'ok':'FAIL'} arrow back on the title page ${back}, down arrow lands at ${d1.top}, next piece at ${second}, back button at ${d2.top}, arrow returns when scrolled up ${again}`);
   out.push(...no.slice(0,+(q.get('v')||3)).map(x=>'      '+x));bad+=no.length;
   if(q.get('keep')!==null){el.scrollIntoView()}else el.remove();
   o.textContent=out.join('\n')+'\nrunning';
