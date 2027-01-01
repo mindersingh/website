@@ -225,7 +225,7 @@ figcaption .sound{position:absolute;top:0;left:0}
   const update=()=>{
     const eye=innerHeight*.4;let lo=0,hi=last;
     while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(figures[mid].getBoundingClientRect().top<=eye)lo=mid;else hi=mid-1}
-    const atTop=rest!==null&&Math.abs(scrollY-rest)<3; // resting on the first one, however short it is
+    const atTop=held||rest!==null&&Math.abs(scrollY-rest)<3; // resting on the first one, however short it is
     now=atTop?0:lo;const at=goal??now;
     word.textContent=name(figures[at]);count.textContent=String(at+1).padStart(2,'0');select.selectedIndex=at;prev.disabled=at===0;next.disabled=at===last;
     const away=figures[0].getBoundingClientRect().top>innerHeight*.6;
@@ -235,15 +235,19 @@ figcaption .sound{position:absolute;top:0;left:0}
   // Where the page rests with a whole word above the bar, in the middle. One with several pieces starts at the top.
   // So does the first word, in any order, so the title page's arrow never shows above it.
   const home=f=>Math.round(scrollY+f.getBoundingClientRect().top-(f===figures[0]?12:Math.max((innerHeight-pager.offsetHeight-f.offsetHeight)/2,12)));
-  // A jump can be thrown off: the page was still moving, or the browser held on to what was on the screen. So it is checked, and made
-  // again if need be, unless a hand has moved the page since.
-  let hand=false;
-  for(const type of ['wheel','touchmove','keydown'])addEventListener(type,()=>{hand=true},{passive:true});
-  const land=()=>{if(hand||goal!==0)return;rest=home(figures[0]);if(Math.abs(scrollY-rest)>1)scrollTo({top:rest,behavior:'instant'})};
+  // A jump can be thrown off: the page was still moving, or the browser held on to what was on the screen. So for a moment after one,
+  // the page is kept where it landed, unless a hand moves it.
+  let held=false;
+  for(const type of ['wheel','touchmove','pointerdown','keydown'])addEventListener(type,()=>{held=false},{passive:true});
+  const hold=until=>{
+    if(!held)return;
+    rest=home(figures[0]);if(Math.abs(scrollY-rest)>1)scrollTo({top:rest,behavior:'instant'});
+    if(performance.now()<until)requestAnimationFrame(()=>hold(until));else held=false;
+  };
   const go=(i,behavior)=>{
     dispatchEvent(new Event('topbar:jump')); // not scrolling: the bar at the top gets out of the way of the word
     goal=Math.min(Math.max(i,0),last);const to=home(figures[goal]);rest=goal===0?to:null;scrollTo({top:to,behavior});
-    if(goal===0&&behavior==='instant'){hand=false;for(const ms of [20,80,250,500])setTimeout(land,ms)}
+    held=goal===0&&behavior==='instant';hold(performance.now()+700);
     clearTimeout(timer);timer=setTimeout(()=>{goal=null;update()},900);update();
   };
   pager.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.step){jump++;go((goal??now)+Number(b.dataset.step),glide())}});

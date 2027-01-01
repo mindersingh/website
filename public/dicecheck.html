@@ -10,13 +10,14 @@ async function run(p,w,h){
   await wait(300);
   const see=()=>{const a=A.getBoundingClientRect(),x=figs()[0],r=x.getBoundingClientRect(),c=head(x).getBoundingClientRect(),b=P.getBoundingClientRect();
     return {arrow:Math.round(a.bottom),shows:a.bottom>0&&W.getComputedStyle(A).visibility==='visible',top:Math.round(r.top),name:Math.round(c.top),h:Math.round(r.height),at:P.querySelector('select').selectedIndex,bar:!P.classList.contains('away'),tb:T.getBoundingClientRect().bottom<=0}};
-  const places=[0.0005,.02,.3,.6,1];const res=[],no=[];
+  const places=[0.0005,.02,.3,.6,1];const res=[],no=[];let seen=0,total=0;
   const press=async(sel,i)=>{
     const max=D.documentElement.scrollHeight-h;W.scrollTo(0,max*places[i%5]);await wait(60);
     if(i%3===0)W.scrollBy({top:-400,behavior:'smooth'}); // on the move when it is pressed
     await wait(60);const was=figs().slice(0,3).map(x=>x.id).join();P.querySelector(sel).click();
     for(let t=0;t<50&&figs().slice(0,3).map(x=>x.id).join()===was;t++)await wait(30);
-    await wait(140);const a=see();let b=a;if(i%4===0){await wait(1100);b=see()}
+    let frames=0,t0=performance.now();while(performance.now()-t0<900){await new Promise(r=>W.requestAnimationFrame(r));const x=see();frames++;if(x.shows&&performance.now()-t0>20){seen++;if(seen<4)no.push(['press '+i,sel,'arrow in a frame at',Math.round(performance.now()-t0),JSON.stringify(x)].join(' '))}}
+    total+=frames;const a=see();let b=a;if(i%3===0){await wait(300);b=see()}
     for(const s of a===b?[a]:[a,b]){res.push(s);if(s.shows||s.arrow>0||!s.bar||s.top<0||s.at!==0||(s===b&&b!==a&&!s.tb)||Math.abs(s.top-a.top)>1)no.push(['press '+i,sel,figs()[0].id,JSON.stringify(s)].join(' '))}
   };
   for(let i=0;i<N;i++)await press('.dice',i);
@@ -24,10 +25,10 @@ async function run(p,w,h){
   const k=k=>{const v=res.map(r=>r[k]);return Math.min(...v)+'..'+Math.max(...v)};
   // every piece as the first one: how far from the top would it rest, if it is centered
   const air=figs().map(x=>Math.max((h-P.offsetHeight-x.offsetHeight)/2,12)),gap=figs()[0].getBoundingClientRect().top-A.getBoundingClientRect().bottom;
-  out.push(`${no.length?'FAIL':'ok  '} ${p} ${w}x${h}: ${N} rolls, ${dice} bad; sorts ${no.length-dice} bad; piece top ${k('top')}, name top ${k('name')}, arrow bottom ${k('arrow')}, heights ${k('h')}; title gap ${gap|0}; centered would show arrow for ${air.filter(a=>a>gap).length} of ${air.length}`);
+  out.push(`${no.length?'FAIL':'ok  '} ${p} ${w}x${h}: ${N} rolls, ${dice} bad; sorts ${no.length-dice} bad; arrow in ${seen} of ${total} frames; piece top ${k('top')}, name top ${k('name')}, arrow bottom ${k('arrow')}, heights ${k('h')}; title gap ${gap|0}; centered would show arrow for ${air.filter(a=>a>gap).length} of ${air.length}`);
   // then by hand: up the page the arrow is there again, and the down arrow and back button land the same way
   await wait(1000);W.scrollTo(0,0);await wait(150);const back=W.getComputedStyle(A).visibility==='visible'&&A.getBoundingClientRect().top>0;
-  const still=async()=>{let y=-1,n=0,t=0;while(n<8&&t++<80){await wait(50);if(W.scrollY===y)n++;else n=0;y=W.scrollY}return t*50};
+  const still=async()=>{let y=-1,n=0,t=0;await wait(600);while(n<8&&t++<80){await wait(50);if(W.scrollY===y)n++;else n=0;y=W.scrollY}return t*50};
   D.querySelector('.down').click();await still();await wait(300);const d1=see();
   const steps=[];for(let i=0;i<3;i++){P.querySelector('[data-step="1"]').click();const ms=await still();const f=figs()[i+1];steps.push(Math.round(f.getBoundingClientRect().top)+'/'+Math.round(Math.max((h-P.offsetHeight-f.offsetHeight)/2,12))+'('+ms+')')}
   const second=steps.join(' ');for(let i=0;i<3;i++){P.querySelector('[data-step="-1"]').click();await still()}await wait(300);const d2=see();
