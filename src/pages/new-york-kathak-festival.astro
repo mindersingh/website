@@ -36,7 +36,7 @@ figure{width:var(--piece)}
 /* the panel's color holds to the last line of the logo, then fades smoothly into the ground of the first section. the fade is a
    picture stretched across the page: a plain gradient shows its steps in dark colors, and specks too faint to see break them up (fade.py). the year's words stand in the fade, as far
    under the logo as the first piece is under them (Minder's rule): 48px to the ink. */
-.band{padding:4.5rem 1.5rem 12.5rem;background:url(/new-york-kathak-festival/fade-black.png) 0 100%/100% 248px no-repeat}
+.band{padding:4.5rem 1.5rem calc(12.5rem + 1px);margin-bottom:-1px;background:url(/new-york-kathak-festival/fade-black.png) 0 100%/100% 248px no-repeat}
 .to-p{background-image:url(/new-york-kathak-festival/fade-purple.png)}
 .to-m{background-image:url(/new-york-kathak-festival/fade-plum.png)}
 .band+.run{display:flow-root;padding-top:0}
@@ -52,6 +52,8 @@ h2{margin:-.314em 0 .5rem;font-size:var(--size-3);font-style:normal;font-weight:
    which is the margin at its sides. --far is the 48 and --near the 12, less what the lines hold */
 main,.slab{--far:2.75rem;--near:0.5rem;--edge:2.25rem}
 .run{padding:var(--edge) 1.5rem}
+/* dark grounds reach 1px under what follows, so no hairline of the page shows between them on a fine screen */
+.run.k,.run.m,.run.p{padding-bottom:calc(var(--edge) + 1px);margin-bottom:-1px}
 .w{background:#fff;color:#1a1a1a}
 .k{background:#000;color:#fff}
 .c{background:#262626;color:#fff}
@@ -91,7 +93,7 @@ picture{display:block}
 .ph>picture{position:absolute;inset:0}
 .ph>picture img{height:100%;object-fit:cover}
 /* a thick black bar under the strip, with the strip's name in it, close under the logos and with more space below it (Minder's rules) */
-.slab{padding:var(--near) 1.5rem 2rem;background:#000;color:#bdbdbd;font-size:var(--size-1);line-height:1.125rem;font-style:italic;text-align:center}
+.slab{padding:calc(var(--near) + 1px) 1.5rem calc(2rem + 1px);margin:-1px 0;position:relative;background:#000;color:#bdbdbd;font-size:var(--size-1);line-height:1.125rem;font-style:italic;text-align:center}
 /* a heading and its words, one group. on a computer they stand side by side on one line: the heading on columns one to three, under the years' logos, and
    the words from column four, where the years' words are */
 .run .head{display:grid;grid-template-columns:repeat(12,1fr);gap:0 var(--gap);width:100%;max-width:1080px}
@@ -144,15 +146,15 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   .run header p{width:var(--intro)}
   .years{grid-template-columns:repeat(4,1fr)}
   .years a{gap:2.25rem;padding:.875rem .75rem .625rem}
-  .band{padding:3rem 1.5rem 10.625rem;background-size:100% 202px}
+  .band{padding:3rem 1.5rem calc(10.625rem + 1px);background-size:100% 202px}
   .band+.run>header:first-child{margin-top:calc(var(--far) - 10.625rem)}
   /* on a phone these years' fade starts where the others do and runs on until it is all but dark at the last line of the year's words, however many
      there are (Minder's rule). never shorter than the others */
   .long{position:relative;z-index:0}
   .long>.band>div{position:relative;z-index:1}
   .long>.band+.run>header:first-child{position:relative;z-index:0}
-  .long>.band+.run>header:first-child::before{content:"";position:absolute;z-index:-1;left:-1.5rem;right:-1.5rem;top:-4.75rem;bottom:-36px;min-height:202px;background:var(--year) url(/new-york-kathak-festival/fade-black.png) 0 0/100% 100% no-repeat}
-  #y2022>.band+.run>header:first-child::before{background-image:url(/new-york-kathak-festival/fade-purple.png)}
+  .long>.band+.run>header:first-child::before{content:"";position:absolute;z-index:-1;left:-1.5rem;right:-1.5rem;top:-4.75rem;bottom:-36px;min-height:202px;background:url(/new-york-kathak-festival/fade-black.png) 0 0/100% 100% no-repeat,linear-gradient(var(--year),var(--year)) 0 0/100% calc(100% - 3px) no-repeat}
+  #y2022>.band+.run>header:first-child::before{background-image:url(/new-york-kathak-festival/fade-purple.png),linear-gradient(var(--year),var(--year))}
   .n2:not(.tall,.edge)>div,.n3>div{grid-template-columns:1fr}
   .n4>div,.n6>div,.band>div{grid-template-columns:1fr 1fr}
   .yr{grid-column:2}
