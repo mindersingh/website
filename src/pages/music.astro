@@ -64,10 +64,10 @@ h1{width:auto;font-size:min(var(--size-4),(100vw - 3rem)*.0965);line-height:.75}
 .note{padding:0}
 
 /* one album: the cover, its name and year, and the player, on --g with letters in --k.
-   the color holds down to the name (--hold), then fades to black by the end of the field, and the next album's color starts there. the fade is
+   the color holds past the name (--hold), then fades to black by the end of the field, and the next album's color starts there. the fade is
    the Kathak page's: a picture, because a plain gradient shows its steps in dark colors, with specks too faint to see that break them up.
-   the space under the player is part of the fade */
-.field{--hold:calc(100vw + .5rem);padding:3rem 0 9rem;background:var(--g) url(/music/fade.png) 50% 100%/128px calc(100% - var(--hold)) repeat-x;color:var(--k)}
+   on a phone the player covers most of the width, so the fade is mostly seen in the tall space under it */
+.field{--hold:calc(100vw + 6.5rem);padding:3rem 0 13rem;background:var(--g) url(/music/fade.png) 50% 100%/128px calc(100% - var(--hold)) repeat-x;color:var(--k)}
 .field img{aspect-ratio:1;border-radius:4px}
 .name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:.75rem 0}
 h2{min-width:0;font-size:var(--size-2);font-weight:400;line-height:1.5rem;overflow-wrap:anywhere}
