@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>Tall</title>
+<style>*{margin:0;box-sizing:border-box}body{width:max-content;display:flex;background:#fff}section{width:312px;height:980px;overflow:hidden}iframe{width:390px;height:1225px;border:0;transform:scale(.8);transform-origin:0 0}</style>
+<body><script>
+// ?s=first slice&n=slices&t=dark : the page at 390 wide, cut into slices of 1225px side by side
+const q=new URLSearchParams(location.search),n=+q.get('n')||5;let s=+q.get('s')||0;const F=[];addEventListener('keydown',e=>{if(e.key=='n'){s+=(s==8?-1.7:4);F.forEach(g=>g())}});
+for(let i=0;i<n;i++){const d=document.createElement('section');d.ariaHidden='true';d.innerHTML='<iframe src="/music/"></iframe>';document.body.append(d);const f=d.firstChild;
+f.onload=()=>{const e=f.contentDocument;if(q.get('t'))e.documentElement.dataset.theme=q.get('t');const c=e.createElement('style');c.textContent='html{scrollbar-width:none;scroll-behavior:auto!important;scroll-snap-type:none!important}';e.head.append(c);const go=()=>f.contentWindow.scrollTo(0,(s+i)*1225);F.push(go);go();setTimeout(go,1500);setTimeout(()=>{document.title='H'+e.documentElement.scrollHeight},1600)}}
+</script>
