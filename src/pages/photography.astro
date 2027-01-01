@@ -12,7 +12,7 @@ const file = (n: string, w: number) => `/photography/${n}-${w}.webp`;
 const id = (n: string) => String(+n); // 001 is #1
 const ratio = (p: { w: number; h: number }) => +(p.w / p.h).toFixed(4);
 // how wide it shows, as in the styles below
-const sizes = (p: { w: number; h: number }) => `(max-width: 600px) calc(100vw - 2rem), min(1080px, 100vw - 3rem, (100vh - 8rem) * ${ratio(p)})`;
+const sizes = (p: { w: number; h: number }) => `min(1080px, 100vw - 3rem, (100vh - 8rem) * ${ratio(p)})`;
 ---
 
 <Page
@@ -27,11 +27,8 @@ const sizes = (p: { w: number; h: number }) => `(max-width: 600px) calc(100vw - 
 /* what this page has beside the design system (src/styles/system.css) */
 /* dark in both color schemes: a very dark, warm gray, with white words */
 :root,:root[data-theme]{color-scheme:dark;--bg:#181513;--text:#fff;--note:#fff;--text-muted:#aaa39c}
-/* the note fills its lines to the width of the pen line. the system's text-wrap:pretty evens out each paragraph by itself in Safari, so
-   each stopped at a width of its own. the last words are held together in the text instead */
-.note{text-wrap:wrap}
-/* photographs show larger than drawings: up to 1080px wide, where the column of the other pages is 724px */
-main{max-width:calc(1080px + 3rem)}
+/* photographs show larger than drawings: up to all twelve columns, where a drawing has eight */
+main>figure{width:100%}
 /* close together, with no line between: the place is small, right under its photograph and centered on it. it is
    barely there on purpose, 1.9:1 on the ground: Minder hardly wants to see it. the bar at the bottom says the same place in full contrast */
 figure+figure{margin-top:2.5rem}
