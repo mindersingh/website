@@ -47,6 +47,7 @@ var cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 var sc=document.createElement('canvas'), g=sc.getContext('2d');        // scene, transparent
 var WH='#fff', AMB=WH, RED=WH;
 var P=3, Z=1, FA=1;                         // tick unit (px), legacy zoom (fixed), fade alpha
+var THIN=0.7;                               // how wide an instrument's lines are (px). headings, their rules and the links stay at 1
 var W=0,H=0,DPR=1,VMAX=0,A1=0,A2=0;
 var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var mx=-9999, my=-9999, hoverR=58;
@@ -1527,6 +1528,7 @@ function drawNode(n,ox,oy,s,t,rev){
     if(n.lk&&n.lk.how==='row')box.inrow={t:n.lk.w.t,h:n.lk.w.h,ph:n.lk.ph};
     if(wipe>0&&box.w>=14&&box.h>=10){
       g.save(); g.beginPath(); g.rect(ix-2,iy+head-4,iw+4,(ih-head+8)*wipe); g.clip();
+      g.lineWidth=THIN;
       if(!dry)D[n.v.type](box,n.v,LIVING[n.v.type]?onward:t);
       g.restore();
       g.globalAlpha=1; FA=1; g.strokeStyle=WH; g.fillStyle=WH; g.lineWidth=1;
