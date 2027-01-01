@@ -25,28 +25,40 @@ const sizes = (p: { w: number; h: number }) => `min(1080px, 100vw - 3rem, (100vh
 >
 <style is:inline slot="head">
 /* what this page has beside the design system (src/styles/system.css) */
-/* dark in both color schemes: a very dark, warm gray, with white words */
-:root,:root[data-theme]{color-scheme:dark;--bg:#181513;--text:#fff;--note:#fff;--text-muted:#aaa39c}
+/* dark in both color schemes: a dark, warm charcoal, with white words. the top is black, see body below */
+:root,:root[data-theme]{color-scheme:dark;--bg:#2b2724;--text:#fff;--note:#fff;--text-muted:#aaa39c}
+/* black from the top to the end of the third photograph, then a slow fade, as long as nine of them, into the charcoal (--bg). the fade is a
+   picture stretched to length: a plain gradient this slow shows its steps, and specks too faint to see break them up. --step is how far apart
+   two photographs of about the usual shape are, worked out as the figures below are, so nothing has to be measured. the html is black for when the page is pulled down */
+html{background:#000}
+body{--between:2.5rem;--tall:100vh;--lvh:100vh;--m:clamp(.75rem,2.75vw,2.375rem);
+  --step:calc((min(1080px,100vw - 3rem,(var(--tall) - 8rem - 2*var(--m))*1.45 + 2*var(--m)) - 2*var(--m))/1.45 + 2*var(--m) + 1.375rem + var(--between));
+  --from:calc(var(--lvh) + 2rem + 3*var(--step));
+  background:linear-gradient(#000,#000) 0 0/100% calc(var(--from) + 1px) no-repeat,url(/photography/fade.png) 0 var(--from)/32px calc(9*var(--step)) repeat-x var(--bg)}
+@supports(height:100svh){body{--tall:100svh;--lvh:100lvh}}
+@media(max-width:600px){body{--between:2rem}}
 /* photographs show larger than drawings: up to all twelve columns, where a drawing has eight */
 main>figure{width:100%}
 /* close together, with no line between: the place is small, right under its photograph and centered on it. it is
-   barely there on purpose, 1.9:1 on the ground: Minder hardly wants to see it. the bar at the bottom says the same place in full contrast */
+   barely there on purpose, 1.9:1 on the ground, and see-through so that it is as faint on the black and in the fade: Minder hardly wants to see it. the bar at the bottom says the same place in full contrast */
 figure+figure{margin-top:2.5rem}
-/* --r is a photograph's width over its height. it never gets taller than the screen above the bar, less its place and some air */
-figure>*{--tall:100vh;--w:min(100%,max(7rem,(var(--tall) - 8rem)*var(--r)));width:var(--w);margin-inline:auto}
+/* --matte is the paper beige on each side of every photograph, the same on all of them. --r is a photograph's width over its height. with its matte
+   it never gets taller than the screen above the bar, less its place and some air */
+figure{--matte:clamp(.75rem,2.75vw,2.375rem)}
+figure>*{--tall:100vh;--w:min(100%,max(7rem,(var(--tall) - 8rem - 2*var(--matte))*var(--r) + 2*var(--matte)));width:var(--w);margin-inline:auto}
 @supports(height:100svh){figure>*{--tall:100svh}}
-figure img{border-radius:4px;background:0 0/100% 100% no-repeat}
+figure img{border:var(--matte) solid #ebe0cc;background:0 0/100% 100% no-repeat}
 figcaption{min-width:0;height:auto;margin-top:.375rem;line-height:1rem;text-align:center}
-figcaption a{position:relative;color:#4a4540;font-size:.625rem;white-space:normal}
+figcaption a{position:relative;color:rgb(168 159 148/.37);font-size:.625rem;white-space:normal}
 /* a finger still has 48px to hit: the empty space under the place counts */
 figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.75rem}
 figcaption a:focus-visible{outline-offset:2px}
 @media(max-width:600px){figure+figure{margin-top:2rem}}
 </style>
 <TitlePage title="Photography" to={id(photos[0].n)} toLabel="Scroll down to the photographs">
-<p>It was interesting going through my photos over the past few years, many of which I had forgotten I’d even taken. I began to worry that I might lose them someday. Or a blast of electromagnetic radiation could come raining down on Earth and they could get wiped out just&nbsp;like&nbsp;that.</p>
-<p>So I gathered a bunch and put them in a book, <i>Out of Focus</i>, to get printed out and put on my shelf, safe&nbsp;from&nbsp;solar&nbsp;flares.</p>
-<p>Most of the images were captured between 2017 and 2024. Many were taken during pandemic lockdowns, some on travels abroad to Spain, Japan, India, and Vietnam, and others on trips around the&nbsp;United&nbsp;States.</p>
+<p>It was interesting going through my photos over the past few years, many of which I had forgotten I’d even taken. I began to worry that I might lose them someday. Or a blast of electromagnetic radiation could come raining down on Earth and they could get wiped out just like&nbsp;that.</p>
+<p>So I gathered a bunch and put them in a book, <i>Out of Focus</i>, to get printed out and put on my shelf, safe from solar&nbsp;flares.</p>
+<p>Most of the images were captured between 2017 and 2024. Many were taken during pandemic lockdowns, some on travels abroad to Spain, Japan, India, and Vietnam, and others on trips around the United&nbsp;States.</p>
 <p class="signed"><b>— Minder Singh</b><br>Brooklyn, New York<br>December 2026</p>
 </TitlePage>
 {
