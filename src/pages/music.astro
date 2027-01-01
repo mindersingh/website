@@ -23,22 +23,22 @@ const links = [
   ['Qobuz', 'https://www.qobuz.com/us-en/interpreter/minder-singh/5594456'],
 ];
 
-// each album's two colors, read off its cover: the ground, and the letters on it. every pair is at least 4.5:1
-const colors: Record<string, [string, string]> = {
-  'brown-noise': ['#d03020', '#fff'], // the red planet
-  'binser-vol-5': ['#fffaee', '#111'], // the cream frame
-  'binser-vol-4': ['#f0c030', '#181c1d'], // the gold name
-  'binser-vol-3': ['#252913', '#d0f010'], // the olive frame, the lime name
-  'binser-vol-2': ['#ebe6c1', '#161616'], // the pale frame
-  'binser-vol-1': ['#33312e', '#f7f5e3'], // the wall, the frame
-  yo: ['#f04040', '#0a0c14'], // the red Yo!, the night
-  'noise-for-the-ride': ['#246038', '#ffd030'], // the ship, the yellow title
-  'new-tracks-static': ['#020202', '#d0d070'], // the black, the stem
-  plex: ['#8030b0', '#fff'], // the sky
-  squaresville: ['#535353', '#fff'], // the gray
-  'collabos-remixes': ['#dad4cf', '#111'], // the stone, the brush
-  temporary: ['#80e8f8', '#100518'], // the light blue, the darkest violet
-  demons: ['#ff2030', '#120810'], // the red, the spikes
+// each album's two colors, read off its cover: the ground, and the letters on it. every pair is at least 4.5:1. the third is the color the ground fades into (drawn into public/music/fades)
+const colors: Record<string, [string, string, string]> = {
+  'brown-noise': ['#d03020', '#fff', '#f07ab8'], // the red planet; then the pink clouds
+  'binser-vol-5': ['#fffaee', '#111', '#4aa8f0'], // the cream frame; then a clear sky, not from the cover
+  'binser-vol-4': ['#f0c030', '#181c1d', '#f0601c'], // the gold name; then the gold, hotter
+  'binser-vol-3': ['#252913', '#d0f010', '#c8e810'], // the olive frame, the lime name; then the lime name
+  'binser-vol-2': ['#ebe6c1', '#161616', '#f4c414'], // the pale frame; then the gold name
+  'binser-vol-1': ['#33312e', '#f7f5e3', '#4a5cf0'], // the wall, the frame; then blue, not from the cover
+  yo: ['#f04040', '#0a0c14', '#ffb01c'], // the red Yo!, the night; then amber, not from the cover
+  'noise-for-the-ride': ['#246038', '#ffd030', '#a82cc4'], // the ship, the yellow title; then past its blue moon to the violet clouds
+  'new-tracks-static': ['#020202', '#d0d070', '#d6dc34'], // the black, the stem; then the stem
+  plex: ['#8030b0', '#fff', '#ff1020'], // the sky; then the red name
+  squaresville: ['#535353', '#fff', '#10c8a0'], // the gray; then sea green, not from the cover
+  'collabos-remixes': ['#dad4cf', '#111', '#ff8030'], // the stone, the brush; then orange, not from the cover
+  temporary: ['#80e8f8', '#100518', '#5a2ce0'], // the light blue, the darkest violet; then its violet
+  demons: ['#ff2030', '#120810', '#ff9c9c'], // the red, the spikes; then the pink smoke
 };
 ---
 
@@ -64,10 +64,10 @@ h1{width:auto;font-size:min(var(--size-4),(100vw - 3rem)*.0965);line-height:.75}
 .note{padding:0}
 
 /* one album: the cover, its name and year, and the player, on --g with letters in --k.
-   the color holds past the name (--hold), then fades to black by the end of the field, and the next album's color starts there. the fade is
-   the Kathak page's: a picture, because a plain gradient shows its steps in dark colors, with specks too faint to see that break them up.
+   the color holds past the name (--hold), then fades into the cover's second one (--e) by the end of the field, and the next album's color starts there.
+   the fade is a picture, as on the Kathak page, because a plain gradient shows its steps, and a mix of two strong colors can go gray in the middle.
    on a phone the player covers most of the width, so the fade is mostly seen in the tall space under it */
-.field{--hold:calc(100vw + 6.5rem);padding:3rem 0 13rem;background:var(--g) url(/music/fade.png) 50% 100%/128px calc(100% - var(--hold)) repeat-x;color:var(--k)}
+.field{--hold:calc(100vw + 6.5rem);padding:3rem 0 13rem;background:linear-gradient(var(--g),var(--g)) 0 0/100% calc(var(--hold) + 1px) no-repeat,var(--f) 50% 100%/32px calc(100% - var(--hold)) repeat-x var(--e);color:var(--k)}
 .field img{aspect-ratio:1;border-radius:4px}
 .name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:.75rem 0}
 h2{min-width:0;font-size:var(--size-2);font-weight:400;line-height:1.5rem;overflow-wrap:anywhere}
@@ -78,18 +78,16 @@ h2{min-width:0;font-size:var(--size-2);font-weight:400;line-height:1.5rem;overfl
    the corners they draw themselves are rounder than these, so the player's own color goes on behind them.
    color-scheme: without it a dark page puts white corners behind them */
 .player{height:352px;overflow:hidden;border-radius:4px}
-/* Spotify's player is nearly black, so a faint line keeps its edge where the ground is too */
-.spotify{box-shadow:0 0 0 1px #ffffff1f}
 .spotify{--s:.65;background:linear-gradient(#1f1f1f 130px,#121212 0)}.soundcloud{--s:.8;background:#f2f2f2}
 iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border:0;transform:scale(var(--s));transform-origin:0 0;color-scheme:light}
 
-/* where else to listen, on the black that the last album fades into. each line is tall enough for a thumb */
-.after{position:relative;margin-top:-1px;padding:0 0 2rem;background:#000;color:#fff}
+/* where else to listen, on the color that the last album fades into, with its letters. each line is tall enough for a thumb */
+.after{position:relative;margin-top:-1px;padding:0 0 2rem;background:var(--e);color:var(--k)}
 .links{padding-left:1.15em;line-height:2.875rem}
 .links a{padding:1.05rem .5rem 1.05rem 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .end{margin-top:3rem}
-.end a{padding:1rem;color:#9a9aa2}
-@media(hover:hover){.end a:hover{color:#fff}}
+.end a{padding:1rem;color:inherit}
+@media(hover:hover){.end a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
 
 /* on a computer the player stands beside the cover, under the name. Spotify's ends where the cover ends; SoundCloud's stays short, because it is
    white below the last track and most of those albums have only a few */
@@ -114,7 +112,7 @@ iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border
   </div></div>
   {
     albums.map((a, i) => (
-      <article class="field" id={a.id} style={`--g:${colors[a.id][0]};--k:${colors[a.id][1]}`}>
+      <article class="field" id={a.id} style={`--g:${colors[a.id][0]};--k:${colors[a.id][1]};--e:${colors[a.id][2]};--f:url(/music/fades/${a.id}.png)`}>
         <div class="in">
           <img
             src={`/music/art/${a.id}.webp`}
@@ -140,7 +138,7 @@ iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border
       </article>
     ))
   }
-  <div class="after"><div class="in">
+  <div class="after" style={`--k:${colors.demons[1]};--e:${colors.demons[2]}`}><div class="in">
     <ul class="links">
       {links.map(([name, url]) => <li><a href={url}>{name}</a></li>)}
     </ul>
