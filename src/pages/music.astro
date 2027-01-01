@@ -23,23 +23,27 @@ const links = [
   ['Qobuz', 'https://www.qobuz.com/us-en/interpreter/minder-singh/5594456'],
 ];
 
-// each album's two colors, read off its cover: the ground, and the letters on it. every pair is at least 4.5:1. the third is the color the ground fades into (drawn into public/music/fades)
-const colors: Record<string, [string, string, string]> = {
-  'brown-noise': ['#d03020', '#fff', '#f07ab8'], // the red planet; then the pink clouds
-  'binser-vol-5': ['#fffaee', '#111', '#4aa8f0'], // the cream frame; then a clear sky, not from the cover
-  'binser-vol-4': ['#f0c030', '#181c1d', '#f0601c'], // the gold name; then the gold, hotter
-  'binser-vol-3': ['#252913', '#d0f010', '#c8e810'], // the olive frame, the lime name; then the lime name
-  'binser-vol-2': ['#ebe6c1', '#161616', '#f4c414'], // the pale frame; then the gold name
-  'binser-vol-1': ['#33312e', '#f7f5e3', '#4a5cf0'], // the wall, the frame; then blue, not from the cover
-  yo: ['#f04040', '#0a0c14', '#ffb01c'], // the red Yo!, the night; then amber, not from the cover
-  'noise-for-the-ride': ['#246038', '#ffd030', '#a82cc4'], // the ship, the yellow title; then past its blue moon to the violet clouds
-  'new-tracks-static': ['#020202', '#d0d070', '#d6dc34'], // the black, the stem; then the stem
-  plex: ['#8030b0', '#fff', '#ff1020'], // the sky; then the red name
-  squaresville: ['#535353', '#fff', '#ff4fa8'], // the gray; then by way of violet to hot pink, not from the cover
-  'collabos-remixes': ['#dad4cf', '#111', '#ff8030'], // the stone, the brush; then orange, not from the cover
-  temporary: ['#80e8f8', '#100518', '#5a2ce0'], // the light blue, the darkest violet; then its violet
-  demons: ['#ff2030', '#120810', '#ff9c9c'], // the red, the spikes; then the pink smoke
-};
+// one dark palette for the whole page: each album's color, which fades into the next album's. it goes from oxblood by way of plum and midnight
+// to deep teal, and back. the fades are drawn into public/music/fades from these same colors, so change both together
+const colors: [string, string][] = [
+  ['brown-noise', '#771212'], // oxblood
+  ['binser-vol-5', '#53071f'], // burgundy
+  ['binser-vol-4', '#6e0c42'], // mulberry
+  ['binser-vol-3', '#470b42'], // plum
+  ['binser-vol-2', '#481a67'], // violet
+  ['binser-vol-1', '#1d185f'], // midnight
+  ['yo', '#053978'], // navy
+  ['noise-for-the-ride', '#053841'], // deep teal
+  ['new-tracks-static', '#074266'], // petrol
+  ['plex', '#251561'], // indigo
+  ['squaresville', '#4b1a68'], // violet
+  ['collabos-remixes', '#480a40'], // plum
+  ['temporary', '#710e41'], // mulberry
+  ['demons', '#590912'], // oxblood
+];
+const last = '#4d061e'; // black cherry, under the links
+const ground = Object.fromEntries(colors);
+const next = Object.fromEntries(colors.map(([id], i) => [id, colors[i + 1]?.[1] ?? last]));
 ---
 
 <Page
@@ -56,10 +60,11 @@ main{max-width:none;padding:0}
 .in,.intro{width:min(100% - 3rem,var(--grid));margin:0 auto}
 
 /* one album: the cover, its name and year, and the player, on --g with letters in --k.
-   the color holds past the name (--hold), then fades into the cover's second one (--e) by the end of the field, and the next album's color starts there.
-   the fade is a picture, as on the Kathak page, because a plain gradient shows its steps, and a mix of two strong colors can go gray in the middle.
+   the color holds past the name (--hold), then fades into the next album's (--e) by the end of the field, so no seam shows between them.
+   the fade is a picture, as on the Kathak page, because a plain gradient shows its steps in dark colors.
    on a phone the player covers most of the width, so the fade is mostly seen in the tall space under it */
-.field{--hold:calc(100vw + 6.5rem);padding:3rem 0 13rem;background:linear-gradient(var(--g),var(--g)) 0 0/100% calc(var(--hold) + 1px) no-repeat,var(--f) 50% 100%/32px calc(100% - var(--hold)) repeat-x var(--e);color:var(--k)}
+.field,.after{--k:#f5ebe0;position:relative}
+.field{--hold:calc(100vw + 6.5rem);padding:3rem 0 10rem;background:linear-gradient(var(--g),var(--g)) 0 0/100% calc(var(--hold) + 1px) no-repeat,var(--f) 50% 100%/24px calc(100% - var(--hold)) repeat-x var(--g);color:var(--k)}
 .field img{aspect-ratio:1;border-radius:4px}
 .name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:.75rem 0}
 h2{min-width:0;font-size:var(--size-2);font-weight:400;line-height:1.5rem;overflow-wrap:anywhere}
@@ -73,8 +78,9 @@ h2{min-width:0;font-size:var(--size-2);font-weight:400;line-height:1.5rem;overfl
 .spotify{--s:.65;background:linear-gradient(#1f1f1f 130px,#121212 0)}.soundcloud{--s:.8;background:#f2f2f2}
 iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border:0;transform:scale(var(--s));transform-origin:0 0;color-scheme:light}
 
-/* where else to listen, on the color that the last album fades into, with its letters. each line is tall enough for a thumb */
-.after{position:relative;margin-top:-1px;padding:0 0 2rem;background:var(--e);color:var(--k)}
+/* where else to listen, on the color that the last album fades into. each line is tall enough for a thumb */
+.field+.field{margin-top:-3px} /* the overlap hides the hairline where two albums meet, also when the page is zoomed out */
+.after{position:relative;margin-top:-3px;padding:0 0 2rem;background:var(--e);color:var(--k)}
 .links{width:var(--intro);margin:0 auto;padding-left:1.15em;line-height:2.875rem}
 .links a{padding:1.05rem .5rem 1.05rem 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .end{margin-top:3rem}
@@ -99,7 +105,7 @@ iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border
   </TitlePage>
   {
     albums.map((a, i) => (
-      <article class="field" id={a.id} style={`--g:${colors[a.id][0]};--k:${colors[a.id][1]};--e:${colors[a.id][2]};--f:url(/music/fades/${a.id}.png)`}>
+      <article class="field" id={a.id} style={`--g:${ground[a.id]};--e:${next[a.id]};--f:url(/music/fades/${a.id}.png)`}>
         <div class="in">
           <img
             src={`/music/art/${a.id}.webp`}
@@ -125,7 +131,7 @@ iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border
       </article>
     ))
   }
-  <div class="after" style={`--k:${colors.demons[1]};--e:${colors.demons[2]}`}><div class="in">
+  <div class="after" style={`--e:${last}`}><div class="in">
     <ul class="links">
       {links.map(([name, url]) => <li><a href={url}>{name}</a></li>)}
     </ul>
