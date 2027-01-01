@@ -36,9 +36,14 @@
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --column: 724px; /* the widest a drawing gets */
     --words: 520px; /* the widest a line of words gets, and the pen line */
-    /* type: every size is the one before it times 4/3, counted from 18px. 43px, between the two titles, is left out */
-    --size-1: 0.8438rem; /* 13.5px: every small word but the intro note */
-    --size-2: 1.125rem; /* 18px: text to read, the name in the bottom bar */
+    /* text to read, the intro note's and every page's. Minder's rule: one small size for all of it, the same on a phone and a computer.
+       a page doesn't set it again: it uses these three, so a change here reaches every page */
+    --body: 0.6875rem; /* 11px */
+    --body-line: 1.2;
+    --body-gap: 0.75em; /* between two paragraphs */
+    /* everything else: each size is the one before it times 4/3, counted from 18px. 43px, between the two titles, is left out */
+    --size-1: 0.8438rem; /* 13.5px: every small word that isn't text to read: a caption, a date */
+    --size-2: 1.125rem; /* 18px: the name in the bottom bar, a small heading */
     --size-3: 1.5rem; /* 24px: a name in a list, a heading */
     --size-4: 2rem; /* 32px: the title on a phone */
     --size-5: 3.5556rem; /* 57px: the title on anything wider */
@@ -63,8 +68,8 @@
   }
   body {
     font-family: var(--serif);
-    font-size: var(--size-2);
-    line-height: 1.75rem;
+    font-size: var(--body);
+    line-height: var(--body-line);
     background: var(--bg);
     color: var(--text);
     -webkit-font-smoothing: antialiased;
@@ -121,7 +126,7 @@
   .rule path {
     vector-effect: non-scaling-stroke;
   }
-  /* the intro note. Minder's rule: it keeps this small size of its own, outside the sizes above, and is flush left on every page,
+  /* the intro note, in the size of all text to read. Minder's rule: it is flush left on every page,
      never with both edges straight or centered */
   .note {
     grid-row: 4;
@@ -129,13 +134,13 @@
     max-width: calc(var(--words) + 5rem);
     padding: 0 2.5rem;
     color: var(--note);
-    font-size: 0.6875rem;
-    line-height: 1.2;
+    font-size: var(--body);
+    line-height: var(--body-line);
     text-align: left;
     text-wrap: pretty; /* no word or two left alone on a last line */
   }
   .note p + p {
-    margin-top: 0.75em;
+    margin-top: var(--body-gap);
   }
   .note .signed {
     margin-top: 1rem;
@@ -212,6 +217,7 @@
   .end {
     margin-top: 5rem;
     font-size: var(--size-1);
+    line-height: 1.75rem;
     text-align: center;
     color: var(--text-muted);
   }
@@ -348,8 +354,8 @@
 
   /* ---------- a page of text (reading, in Page.astro) ----------
      the same title, pen line and note, but the title keeps to the top and the words start under it. everything stands on one
-     left edge, no wider than the pen line. the 9-Letter Words page has no text this long: these sizes are its body text and the
-     World Leaders page's names */
+     left edge, no wider than the pen line. the text is as small as the
+     note, so the gaps are small too */
   .reading main {
     padding-top: calc(var(--bar-tall) + 4.5rem); /* the bar, and the air above the title */
   }
@@ -371,7 +377,7 @@
     padding: 0;
   }
   .text > * + * {
-    margin-top: 1.5rem;
+    margin-top: var(--body-gap);
   }
   .text :is(h2, h3) {
     font-weight: 400;
@@ -385,7 +391,7 @@
     font-style: italic;
   }
   .text > * + :is(h2, h3) {
-    margin-top: 3rem;
+    margin-top: 2.5rem;
   }
   .text :is(h2, h3) + * {
     margin-top: 0.5rem;
@@ -399,7 +405,7 @@
     padding-left: 1.15em;
   }
   .text li + li {
-    margin-top: 0.5rem;
+    margin-top: 0.25rem;
   }
   .text small {
     display: block;
@@ -414,14 +420,14 @@
   }
   .text code {
     font-family: var(--mono);
-    font-size: 0.75em; /* 13.5px in text */
+    font-size: 0.95em; /* its letters are larger than Georgia's */
   }
   .text pre {
     padding: 1rem 0;
     border: solid var(--note);
     border-width: 1px 0;
     overflow-x: auto;
-    line-height: 1.25rem;
+    line-height: 1rem;
     /* the site builder colors code by itself: here it is one color, like everything else */
     background: none !important;
     color: inherit !important;
@@ -440,7 +446,7 @@
     list-style: none;
   }
   .text .list li + li {
-    margin-top: 3rem;
+    margin-top: 2.5rem;
   }
   .text .list :is(h2, h3) {
     font-size: var(--size-3);

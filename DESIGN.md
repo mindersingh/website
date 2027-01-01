@@ -73,18 +73,20 @@ Two kinds of lettering, and nothing else.
 
 **Georgia**, regular and italic (`--serif`). Android has no Georgia, so Gelasio, which has the same widths, takes its place there. Never bold: a name in the signature gets a 0.2px stroke instead. Sentence case.
 
-Five sizes, and beside them only the intro note's own small one. Each is the one before it times 4/3, counted from the 18px of the text. 43px, the step between the two titles, is left out. They are set once, at the top of `system.css`.
+One small size for all text to read, and five sizes for everything else. Each of the five is the one before it times 4/3, counted from 18px. 43px, the step between the two titles, is left out. They are set once, at the top of `system.css`.
 
 | Part | Size | Line | Notes |
 | --- | --- | --- | --- |
 | Title | 57px (`--size-5`), 32px up to 600px wide (`--size-4`) | 40px, 24px | Regular, on one line |
 | Name in a list, heading in text | 24px (`--size-3`) | 32px | Text pages only |
-| Text to read, name in the bottom bar | 18px (`--size-2`) | 28px, 24px in the bar | A smaller heading in text is this size in italics |
-| Every other small word: caption, date, count, "Back to the top" | 13.5px (`--size-1`) | 16px | A caption is italic, centered under the piece and 48px tall, so a finger can hit it |
-| Intro note, under the title | 11px (`.6875rem`) | 1.2 | Always flush left, `.75em` between paragraphs |
+| Name in the bottom bar, name of an album, smaller heading in text | 18px (`--size-2`) | 24px, 32px for the heading | The heading is in italics |
+| Every small word that isn't text to read: caption, date, count, "Back to the top" | 13.5px (`--size-1`) | 16px | A caption is italic, centered under the piece and 48px tall, so a finger can hit it |
+| Text to read: the intro note and the body copy of every page | 11px (`--body`) | 1.2 (`--body-line`) | Flush left, `.75em` between paragraphs (`--body-gap`) |
 | Signature, under the note | 10px (`.625rem`) | 1.3 | Always there, always flush left. Name, place, month and year, a line each |
 
-**The intro note** (Minder's rule, December 31, 2026). On every page it keeps this small size, outside the steps of 4/3, and it is always flush left with a ragged right edge, on the same left edge as the title and the pen line. Never set it with both edges straight, centered or hyphenated, and never enlarge it. `.note` in `system.css` does this by itself: a page doesn't set its note's size or alignment.
+**Body copy** (Minder's rule, December 31, 2026). All text to read is one size on every page, that of the intro note, on a phone and on a computer alike. It is set once, as `--body`, `--body-line` and `--body-gap` at the top of `system.css`, and the page's `<body>` has it already. A page doesn't give its text a size of its own; where a page's own rule needs it, it uses those three names, never a number. Titles, headings, names, captions, dates, labels, the bars and the menu aren't body copy.
+
+**The intro note** (Minder's rule, December 31, 2026). On every page it has the size of the body copy, and it is always flush left with a ragged right edge, on the same left edge as the title and the pen line. Never set it with both edges straight, centered or hyphenated, and never enlarge it. `.note` in `system.css` does this by itself: a page doesn't set its note's size or alignment.
 
 **Always sign it** (Minder's rule, December 31, 2026). Every intro note ends with Minder's name, location, and the month and year, as `<p class="signed">`: — Minder Singh / Brooklyn, New York / December 2026, a line each. Never the day. The build stops if a page has a note and no signature, or a signature with a day in it (`design-check.mjs`). The line under a blog post's title is only its date, so it has none. The one-line notes on Projects and Blog, two pages outside the menu, aren't signed yet.
 
@@ -133,7 +135,7 @@ Five sizes, and beside them only the intro note's own small one. Each is the one
 These are Minder's own choices, or older than this file. Don't "fix" them without asking, and don't copy them to a new page.
 
 - **Homepage** (`public/index.html`): the full-screen drawing. Its bar at the top is 26px tall, as its status line at the bottom is, and reads MINDER SINGH at the left, no link there, and MENU at the right. The page's name, MINDER SINGH / Creative Design, is only in its code, for the browser tab and shared links, never on the screen. The bar is always there. Every page in the menu has its link in the drawing, in the headings of the panels, like NR4 PUNCH / WORLD LEADERS: white, the linked words underlined, the page's name as in the menu. The links come from the menu's list.
-- **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title. The country's name and the words under a drawing have sizes of their own.
+- **World Leaders**: the country's name stands large above the drawing with the date under it; the leader's name, photo and story go below, with a drawer for the country. The years are on a second line of the title. The country's name, and the leader's name, office and dates, have sizes of their own. The story under a drawing, the facts in the drawer and the sources at the end are body copy.
 - **Monuments to Mediocrity**: the title is a drawing, and each comic has its number above it.
 - **At the Wharf**: no note, arrow, captions or bottom bar, and page 1 shows on the first screen.
 - **Music**: each album stands on a full-width field of color taken from its own cover, with its name and year in a second color from the cover (both are listed in `music.astro`, at least 4.5:1). The fields are the same in light and in dark. Covers and players have 4px corners, the year is beside the name, and on a computer the player stands beside the cover. The title and note stand above the first cover instead of filling the screen, and the title, too long for the title's size, is as wide as the pen line.

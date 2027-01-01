@@ -819,8 +819,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   .fate {
     margin: var(--lead) 0 0;
     font-style: italic;
-    font-size: 0.6875rem;
-    line-height: 1.22;
+    font-size: var(--body);
+    line-height: var(--body-line);
   }
   /* the leader's photo at the right edge, from the top of the name to the foot of the dates, however many lines they
      take, up to the globe's size. a plain disc until the picture is here */
@@ -881,7 +881,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   .drawer .est {
     margin: calc(0.4rem + 0.5px) 0 0.5px;
-    line-height: 1.26;
+    font-size: var(--body);
+    line-height: var(--body-line);
   }
   .facts {
     margin-top: 1rem;
@@ -909,8 +910,8 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 0.6875rem;
-    line-height: 1.22;
+    font-size: var(--body);
+    line-height: var(--body-line);
     font-style: italic;
   }
   .drawer li {
@@ -963,18 +964,6 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
     outline-offset: -4px;
     border-radius: 6px;
   }
-  @media (min-width: 900px) {
-    .drawer {
-      font-size: 0.875rem;
-    }
-    .fate,
-    .drawer ul {
-      font-size: 0.8125rem;
-    }
-    .drawer h4 {
-      font-size: 0.875rem;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     .arrow {
       transition: none;
@@ -990,15 +979,15 @@ const pieces = (line: string) => line.split(/([A-Za-z]+)/);
   }
   .sources {
     margin-top: 5rem;
-    font-size: 0.75rem;
-    line-height: 1.45;
+    font-size: var(--body);
+    line-height: var(--body-line);
   }
   .sources p {
     margin: 0;
     text-wrap: wrap;
   }
   .sources p + p {
-    margin-top: 0.75em;
+    margin-top: var(--body-gap);
   }
   figure picture {
     display: block;
