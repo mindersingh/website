@@ -4,6 +4,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import TopBar from '../components/TopBar.astro';
 import Rights from '../components/Rights.astro';
+import Try from '../components/Try.astro';
 import '../styles/system.css';
 
 interface Props {
@@ -35,5 +36,6 @@ const { title, description, image, bar = title, reading = false, main } = Astro.
     </main>
     <slot name="foot" />
     <Rights />
+    <Try />
   </body>
 </html>

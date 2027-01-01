@@ -21,11 +21,7 @@ import PenLine from '../components/PenLine.astro';
 main{max-width:none;padding:0}
 
 /* the title, the pen line and the note, above the strip instead of filling the screen. the title takes two lines */
-.opening{padding:7rem 1.5rem 3.5rem}
-.opening>div{max-width:var(--words);margin:0 auto}
-h1{width:auto;line-height:1.1;white-space:normal}
-.rule{width:100%}
-.note{padding:0}
+.intro{width:min(100% - 3rem,var(--grid));margin:0 auto}
 
 /* the strip: the logo in each year's color, a link to that year */
 .years{display:grid;grid-template-columns:repeat(8,1fr);margin-bottom:4.5rem}
@@ -114,7 +110,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   .run .mid{padding-top:6rem}
 }
   </style>
-  <div class="opening"><div>
+  <div class="intro brief" id="top">
     <h1>New York <br />Kathak Festival</h1>
     <PenLine />
     <div class="note">
@@ -123,7 +119,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
 <p>The name has kept the same four lines from the start. Every year we change the color of the brand and evolve the&nbsp;designs.</p>
 <p class="signed"><b>&mdash; Minder Singh</b><br />Brooklyn, New York<br />December 2026</p>
     </div>
-  </div></div>
+  </div>
   <nav class="years" aria-label="Years">
     <a href="#y2019" style="background:#DB5C5C;color:#000"><img src="/new-york-kathak-festival/logo-2019.png" width="360" height="256" alt="" /><span>2019</span></a>
     <a href="#y2020" style="background:#FDBB1E;color:#000"><img src="/new-york-kathak-festival/logo-2020.png" width="360" height="256" alt="" /><span>2020</span></a>
