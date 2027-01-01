@@ -59,6 +59,7 @@ main,.slab{--far:2.75rem;--near:0.5rem;--edge:2.25rem}
 .m{background:#2d112c;color:#fff}
 /* the flower without the empty rows above and below it */
 .glow img{aspect-ratio:4/3;object-fit:cover;mix-blend-mode:screen}
+.clear img{mix-blend-mode:screen} /* its black stays clear over the last of the fade */
 .run header{max-width:var(--words);margin:0 auto}
 .run header p{text-wrap:wrap}
 .run header p+p{margin-top:var(--body-gap)}
@@ -189,7 +190,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
           <p>The first festival ran April 19 to 21, 2019, at the Ailey Citigroup Theater. Its name was set in Futura, stacked in four lines.</p>
           <p>The look came from 1970s cinema and old magazine ads: bold headings, rigid grids, one muted red. I kept the dance out of the type on purpose, so that the dance could speak for itself. The symbol is the word Kathak in Hindi, drawn to bring stencils and graffiti to mind.</p>
         </header>
-        <figure id="2019-identity-first-draft" class="n1">
+        <figure id="2019-identity-first-draft" class="n1 clear">
           <div>
             <span class="ph"><img srcset="/new-york-kathak-festival/draft-s.jpg 640w, /new-york-kathak-festival/draft.jpg 1448w" sizes="(max-width:700px) calc(100vw - 48px), (max-width:1128px) 66vw, 712px" src="/new-york-kathak-festival/draft.jpg" width="1448" height="496" alt="The word Kathak in Hindi in red beside the festival name in four stacked lines, on black" loading="lazy" decoding="sync" /></span>
           </div>
