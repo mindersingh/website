@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><title>dicecheck</title><meta name=robots content=noindex>
+<style>body{margin:8px;font:12px monospace;background:#ccc}iframe{border:0;margin-right:8px}pre{white-space:pre-wrap}</style>
+<pre id=o>running</pre><div id=f></div>
+<script>
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),q=new URLSearchParams(location.search),N=+(q.get('n')||24),out=[];let bad=0;
+async function run(p,w,h){
+  const el=document.createElement('iframe');el.width=w;el.height=h;el.src=`/${p}/`;f.append(el);await new Promise(r=>el.onload=r);
+  const W=el.contentWindow,D=W.document,T=D.querySelector('.top'),P=D.querySelector('.pager'),A=D.querySelector('.down svg');
+  const figs=()=>[...D.querySelectorAll('figure')],head=x=>x.querySelector('figcaption a');
+  await wait(300);
+  const see=()=>{const a=A.getBoundingClientRect(),x=figs()[0],r=x.getBoundingClientRect(),c=head(x).getBoundingClientRect(),b=P.getBoundingClientRect();
+    return {arrow:Math.round(a.bottom),shows:a.bottom>0&&W.getComputedStyle(A).visibility==='visible',top:Math.round(r.top),name:Math.round(c.top),h:Math.round(r.height),bar:!P.classList.contains('away'),tb:T.getBoundingClientRect().bottom<=0}};
+  const places=[0.0005,.02,.3,.6,1];const res=[],no=[];
+  const press=async(sel,i)=>{
+    const max=D.documentElement.scrollHeight-h;W.scrollTo(0,max*places[i%5]);await wait(60);
+    if(i%3===0)W.scrollBy({top:-400,behavior:'smooth'}); // on the move when it is pressed
+    await wait(60);const was=figs().slice(0,3).map(x=>x.id).join();P.querySelector(sel).click();
+    for(let t=0;t<50&&figs().slice(0,3).map(x=>x.id).join()===was;t++)await wait(30);
+    await wait(40);const a=see();let b=a;if(i%4===0){await wait(1100);b=see()}
+    for(const s of a===b?[a]:[a,b]){res.push(s);if(s.shows||!s.bar||s.top<0||!s.tb||s.top!==a.top)no.push([sel,figs()[0].id,JSON.stringify(s)].join(' '))}
+  };
+  for(let i=0;i<N;i++)await press('.dice',i);
+  const dice=no.length;for(let i=0;i<4;i++)await press('.sort',i);
+  const k=k=>{const v=res.map(r=>r[k]);return Math.min(...v)+'..'+Math.max(...v)};
+  // every piece as the first one: how far from the top would it rest, if it is centered
+  const air=figs().map(x=>Math.max((h-P.offsetHeight-x.offsetHeight)/2,12)),gap=figs()[0].getBoundingClientRect().top-A.getBoundingClientRect().bottom;
+  out.push(`${no.length?'FAIL':'ok  '} ${p} ${w}x${h}: ${N} rolls, ${dice} bad; sorts ${no.length-dice} bad; piece top ${k('top')}, name top ${k('name')}, arrow bottom ${k('arrow')}, heights ${k('h')}; title gap ${gap|0}; centered would show arrow for ${air.filter(a=>a>gap).length} of ${air.length}`);
+  out.push(...no.slice(0,+(q.get('v')||3)).map(x=>'      '+x));bad+=no.length;
+  if(q.get('keep')!==null){el.scrollIntoView()}else el.remove();
+  o.textContent=out.join('\n')+'\nrunning';
+}
+(async()=>{
+  for(const p of (q.get('p')||'monuments-to-mediocrity,nine-letter-words,photography,world-leaders').split(','))
+    await Promise.all((q.get('s')||'390x664,390x745,320x568').split(',').map(s=>run(p,...s.split('x').map(Number)).catch(e=>{bad++;out.push('ERROR '+p+' '+e)})));
+  o.textContent=out.join('\n')+`\nFINISHED ${bad} bad`;
+})();
+</script>
