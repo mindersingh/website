@@ -90,11 +90,13 @@ figcaption a:focus-visible{outline-offset:2px}
   const select = pager.querySelector('select');
   const [prev, next] = pager.querySelectorAll('[data-step]');
   const sort = pager.querySelector('.sort');
+  const arrow = document.querySelector('.down svg'); // the title page's
   const last = made.length - 1;
   const glide = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
   let now = 0;
   let goal = null; // where a tap is heading, so quick taps add up
   let timer;
+  let rest = null; // where the page rests on the first photograph
   const here = () => goal ?? now;
 
   // Loads the photographs near the reader, the nearest first: eight the way the reader is heading, four behind.
@@ -159,7 +161,8 @@ figcaption a:focus-visible{outline-offset:2px}
       if (figures[mid].getBoundingClientRect().top <= eye) lo = mid;
       else hi = mid - 1;
     }
-    now = lo;
+    const atTop = held || (rest !== null && Math.abs(scrollY - rest) < 3); // resting on the first one, however short it is
+    now = atTop ? 0 : lo;
     const at = here();
     place.textContent = name(figures[at]);
     count.textContent = at + 1;
@@ -167,14 +170,34 @@ figcaption a:focus-visible{outline-offset:2px}
     prev.disabled = at === 0;
     next.disabled = at === last;
     pager.classList.toggle('away', figures[0].getBoundingClientRect().top > innerHeight * 0.6);
+    arrow.style.visibility = atTop ? 'hidden' : ''; // not even under a phone browser's own see-through bar
     prepare();
   };
-  // Where the page rests with a whole photograph above the bar, in the middle.
-  const home = (f) => scrollY + f.getBoundingClientRect().top - Math.max((innerHeight - pager.offsetHeight - f.offsetHeight) / 2, 12);
+  // Where the page rests with a whole photograph above the bar, in the middle. The first one, in any order, starts at the top, so the
+  // title page's arrow never shows above it.
+  const home = (f) => {
+    const air = f === figures[0] ? 12 : Math.max((innerHeight - pager.offsetHeight - f.offsetHeight) / 2, 12);
+    return Math.round(scrollY + f.getBoundingClientRect().top - air);
+  };
+  // A jump can be thrown off: the page was still moving, or the browser held on to what was on the screen. So for a moment after one,
+  // the page is kept where it landed, unless a hand moves it.
+  let held = false;
+  for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(type, () => (held = false), { passive: true });
+  const hold = (until) => {
+    if (!held) return;
+    rest = home(figures[0]);
+    if (Math.abs(scrollY - rest) > 1) scrollTo({ top: rest, behavior: 'instant' });
+    if (performance.now() < until) requestAnimationFrame(() => hold(until));
+    else held = false;
+  };
   const go = (i, behavior) => {
     dispatchEvent(new Event('topbar:jump')); // not scrolling: the bar at the top gets out of the way
     goal = Math.min(Math.max(i, 0), last);
-    scrollTo({ top: home(figures[goal]), behavior });
+    const to = home(figures[goal]);
+    rest = goal === 0 ? to : null;
+    scrollTo({ top: to, behavior });
+    held = goal === 0 && behavior === 'instant';
+    hold(performance.now() + 700);
     clearTimeout(timer);
     timer = setTimeout(() => {
       goal = null;

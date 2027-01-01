@@ -121,12 +121,14 @@ const EAGER = 2;
         const select = pager.querySelector('select');
         const [prev, next] = pager.querySelectorAll('[data-step]');
         const sort = pager.querySelector('.sort');
+        const arrow = document.querySelector('.down svg'); // the title page's
         const last = figures.length - 1;
         const glide = () =>
           matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
         let now = 0;
         let goal = null; // where a tap is heading, so quick taps add up
         let timer;
+        let rest = null; // where the page rests on the first comic
 
         // Counts the comic being read, a little above the middle of the screen. Stays away from the title page.
         const update = () => {
@@ -138,21 +140,43 @@ const EAGER = 2;
             if (figures[mid].getBoundingClientRect().top <= eye) lo = mid;
             else hi = mid - 1;
           }
-          now = lo;
+          const atTop = held || (rest !== null && Math.abs(scrollY - rest) < 3); // resting on the first one, however short it is
+          now = atTop ? 0 : lo;
           const at = goal ?? now;
           shown.textContent = figures[at].id.padStart(2, '0'); // the comic's own number, in any order
           select.selectedIndex = at;
           prev.disabled = at === 0;
           next.disabled = at === last;
           pager.classList.toggle('away', figures[0].getBoundingClientRect().top > innerHeight * 0.6);
+          arrow.style.visibility = atTop ? 'hidden' : ''; // not even under a phone browser's own see-through bar
         };
         const jump = () => dispatchEvent(new Event('topbar:jump')); // keeps the bar at the top out of the way
+        // Where the page rests on a comic. The first one, in any order, starts at the top of the screen, its number first, so the title
+        // page's arrow never shows above it. Any other rests in the middle, or starts at the top if it is taller than the screen.
+        const home = (figure) => {
+          const spare = innerHeight - pager.offsetHeight - figure.offsetHeight;
+          const air = figure === figures[0] ? 12 : Math.max(spare / 2, 12);
+          return Math.round(scrollY + figure.getBoundingClientRect().top - air);
+        };
+        // A jump can be thrown off: the page was still moving, or the browser held on to what was on the screen. So for a moment after one,
+        // the page is kept where it landed, unless a hand moves it.
+        let held = false;
+        for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(type, () => (held = false), { passive: true });
+        const hold = (until) => {
+          if (!held) return;
+          rest = home(figures[0]);
+          if (Math.abs(scrollY - rest) > 1) scrollTo({ top: rest, behavior: 'instant' });
+          if (performance.now() < until) requestAnimationFrame(() => hold(until));
+          else held = false;
+        };
         const go = (i, behavior) => {
           jump();
           goal = Math.min(Math.max(i, 0), last);
-          const figure = figures[goal];
-          const fits = figure.offsetHeight < innerHeight - pager.offsetHeight - 24;
-          figure.scrollIntoView({ block: fits ? 'center' : 'start', behavior });
+          const to = home(figures[goal]);
+          rest = goal === 0 ? to : null;
+          scrollTo({ top: to, behavior });
+          held = goal === 0 && behavior === 'instant';
+          hold(performance.now() + 700);
           clearTimeout(timer);
           timer = setTimeout(() => {
             goal = null;
@@ -218,8 +242,7 @@ const EAGER = 2;
         // The arrow on the title page glides down to the first comic.
         document.querySelector('.down').addEventListener('click', (e) => {
           e.preventDefault();
-          jump();
-          figures[0].scrollIntoView({ block: 'start', behavior: glide() });
+          go(0, glide());
         });
 
         pager.hidden = false;
