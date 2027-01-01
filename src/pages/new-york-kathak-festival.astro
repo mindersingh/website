@@ -2,8 +2,8 @@
 import Page from '../layouts/Page.astro';
 import PenLine from '../components/PenLine.astro';
 
-// New York Kathak Festival: a case study, year by year. A strip of the eight logos goes to the years; each year opens with a full-width band in that
-// year's own color, then its words and pieces stand on white or on black. Under a black band at the end come the album covers for Indro Roy-Chowdhury. The pictures are in public/new-york-kathak-festival.
+// New York Kathak Festival: a case study, year by year. A strip of the eight logos goes to the years; each year opens with a full-width panel in that
+// year's own color that fades into black, then its words and pieces stand on black or on white. Under Festival Music, at the end, come the album covers for Indro Roy-Chowdhury. The pictures are in public/new-york-kathak-festival.
 ---
 
 <Page
@@ -33,15 +33,25 @@ h1{width:auto;line-height:1.1;white-space:normal}
 .years a:focus-visible{outline-offset:-6px}
 
 /* a year: the band, then blocks of pieces, .w on white and .k on black */
-.band{padding:4.5rem 1.5rem 3.5rem}
+/* the panel's color holds to the last line of the logo, then fades smoothly into the ground of the first section. the fade is a
+   picture stretched across the page: a plain gradient shows its steps in dark colors, and specks too faint to see break them up (fade.py). the year's words stand in the fade, as far
+   under the logo as the first piece is under them (Minder's rule): 80px, 64px on a phone. white on the fade there is 5:1 or more in every year */
+.band{padding:4.5rem 1.5rem 12.5rem;background:url(/new-york-kathak-festival/fade-black.png) 0 100%/100% 248px no-repeat}
+.to-p{background-image:url(/new-york-kathak-festival/fade-purple.png)}
+.to-m{background-image:url(/new-york-kathak-festival/fade-plum.png)}
+.band+.run{display:flow-root;padding-top:0}
+.band+.run>header:first-child{margin-top:-7.5rem}
+.band+.run>header:first-child+figure{margin-top:5rem}
 .band>div{display:flex;justify-content:space-between;align-items:flex-start;gap:1.5rem;max-width:1080px;margin:0 auto}
 .band img{width:210px}
-.only{background:#000;color:#fff}
+.only{padding-bottom:3.5rem;background:#000;color:#fff}
+.only+.run{padding-top:4rem}
+.only+.run>header:first-child{margin-top:0}
 .yr{font-size:var(--size-1);font-style:italic;line-height:1.125rem;text-align:right}
 /* the year's figures start level with the top of the logo: Georgia's stand .535em tall, .314em down a line of their own height */
 h2{margin:-.314em 0 .5rem;font-size:var(--size-3);font-style:normal;font-weight:400;line-height:1}
 .band.only h2{margin:0;line-height:1.1}
-.run{padding:5.5rem 1.5rem 6rem}
+.run{padding:4rem 1.5rem 4rem}
 .w{background:#fff;color:#1a1a1a}
 .k{background:#000;color:#fff}
 .p{background:#3a0f5c;color:#fff}
@@ -49,13 +59,13 @@ h2{margin:-.314em 0 .5rem;font-size:var(--size-3);font-style:normal;font-weight:
 .glow img{mix-blend-mode:screen}
 .run header{max-width:var(--words);margin:0 auto}
 .run header p{text-wrap:pretty}
-.run .mid{padding-top:7.5rem}
+.run .mid{padding-top:7rem}
 .run>.mid:first-child{padding-top:0}
 h3{margin-bottom:.75rem;font-size:var(--size-3);font-weight:400;line-height:2rem}
 .run header p+p{margin-top:var(--body-gap)}
 
 /* a piece: one to four pictures and its name close under them, with no line between (Minder's rule). a long name may take two lines */
-figure{max-width:var(--column);margin:6rem auto 0}
+figure{max-width:var(--column);margin:3rem auto 0}
 .run>figure:first-child{margin-top:0}
 figure>div{display:grid;gap:1.5rem;align-items:start}
 figure>div>*{min-width:0}
@@ -88,14 +98,20 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   .opening{padding:5.5rem 1.5rem 2.5rem}
   .years{grid-template-columns:repeat(4,1fr)}
   .years a{gap:2.25rem;padding:.875rem .75rem .625rem}
-  .band{padding:3rem 1.5rem 2.25rem}
+  .band{padding:3rem 1.5rem 10.625rem;background-size:100% 202px}
+  .only{padding-bottom:2.25rem}
   .band img{width:128px}
-  .run{padding:4.5rem 1.5rem 4.5rem}
-  figure{margin-top:5.5rem}
+  .run{padding:3.5rem 1.5rem 3.5rem}
+  .band+.run{padding-top:0}
+  .band+.run>header:first-child{margin-top:-6.625rem}
+  .band+.run>header:first-child+figure{margin-top:4rem}
+  .only+.run{padding-top:3.5rem}
+  .only+.run>header:first-child{margin-top:0}
+  figure{margin-top:2.5rem}
   .n2>div,.n3>div{gap:1rem}
   .n2:not(.tall,.edge)>div,.n3>div{grid-template-columns:1fr}
   .grid>div,.six>div{grid-template-columns:1fr 1fr;gap:.5rem}
-  .run .mid{padding-top:5.5rem}
+  .run .mid{padding-top:6rem}
 }
   </style>
   <div class="opening"><div>
@@ -120,7 +136,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   </nav>
 
   <section id="y2019">
-    <div class="band" style="background:#DB5C5C;color:#000"><div><img src="/new-york-kathak-festival/logo-2019.png" width="360" height="256" alt="" /><div class="yr"><h2>2019</h2>Muted red</div></div></div>
+    <div class="band" style="background-color:#DB5C5C;color:#000"><div><img src="/new-york-kathak-festival/logo-2019.png" width="360" height="256" alt="" /><div class="yr"><h2>2019</h2>Muted red</div></div></div>
     <div class="run k">
         <header>
           <p>The first festival ran April 19 to 21, 2019, at the Ailey Citigroup Theater. Its name was set in Futura, stacked in four lines.</p>
@@ -128,7 +144,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         </header>
         <figure id="2019-identity-first-draft" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/draft.jpg" width="1448" height="684" alt="The word Kathak in Hindi in red beside the festival name in four stacked lines, on black" loading="lazy" decoding="async" />
+            <img src="/new-york-kathak-festival/draft.jpg" width="1448" height="496" alt="The word Kathak in Hindi in red beside the festival name in four stacked lines, on black" loading="lazy" decoding="async" />
           </div>
           <figcaption><a href="#2019-identity-first-draft">Identity, first draft, September 2018</a></figcaption>
         </figure>
@@ -174,7 +190,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   </section>
 
   <section id="y2020">
-    <div class="band" style="background:#FDBB1E;color:#000"><div><img src="/new-york-kathak-festival/logo-2020.png" width="360" height="256" alt="" /><div class="yr"><h2>2020</h2>Taxi yellow</div></div></div>
+    <div class="band" style="background-color:#FDBB1E;color:#000"><div><img src="/new-york-kathak-festival/logo-2020.png" width="360" height="256" alt="" /><div class="yr"><h2>2020</h2>Taxi yellow</div></div></div>
     <div class="run k">
         <header>
           <p>&ldquo;An evolution not a rebrand,&rdquo; I wrote in August 2019. Red turned to taxi yellow, for movement, energy and excitement. Yellow is common in traditional Indian dress too, and the outfit Saswati Sen wore at the first festival was a huge inspiration.</p>
@@ -193,12 +209,6 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
             <img src="/new-york-kathak-festival/keyart.jpg" width="1200" height="1200" alt="A dancer seated in a wide blue skirt on yellow, with a taxi checker band behind" loading="lazy" decoding="async" />
           </div>
           <figcaption><a href="#2020-key-art">Key art</a></figcaption>
-        </figure>
-        <figure id="2020-postcard" class="n1">
-          <div>
-            <img src="/new-york-kathak-festival/postcard.jpg" width="1146" height="764" alt="A close-up of a dancer looking over her hand, above a yellow band with the festival name and dates" loading="lazy" decoding="async" />
-          </div>
-          <figcaption><a href="#2020-postcard">Postcard</a></figcaption>
         </figure>
         <figure id="2020-the-online-festival" class="n1">
           <div>
@@ -256,18 +266,20 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   </section>
 
   <section id="y2021">
-    <div class="band" style="background:#00FF00;color:#000"><div><img src="/new-york-kathak-festival/logo-2021.png" width="360" height="256" alt="" /><div class="yr"><h2>2021</h2>Green</div></div></div>
-    <div class="run w">
+    <div class="band" style="background-color:#00FF00;color:#000"><div><img src="/new-york-kathak-festival/logo-2021.png" width="360" height="256" alt="" /><div class="yr"><h2>2021</h2>Green</div></div></div>
+    <div class="run k">
         <header>
           <p>In March 2021 the logo went as bright as a screen can go. It ran on the third season of Homestages, which carried on into the spring of 2022.</p>
         </header>
         <figure id="2021-homestages-season-3-episode-cards" class="n2">
           <div>
-            <img src="/new-york-kathak-festival/hs-radhika.jpg" width="1280" height="720" alt="Radhika Karandikar dancing with her skirt flying, in black and white, with the festival name in bright green" loading="lazy" decoding="async" />
-            <img src="/new-york-kathak-festival/hs-abhishikta.jpg" width="1280" height="720" alt="Abhishikta Mukhopadhyay kneeling, in black and white, with the festival name in bright green" loading="lazy" decoding="async" />
+            <img class="r" src="/new-york-kathak-festival/hs-radhika.jpg" width="1280" height="720" alt="Radhika Karandikar dancing with her skirt flying, in black and white, with the festival name in bright green" loading="lazy" decoding="async" />
+            <img class="r" src="/new-york-kathak-festival/hs-abhishikta.jpg" width="1280" height="720" alt="Abhishikta Mukhopadhyay kneeling, in black and white, with the festival name in bright green" loading="lazy" decoding="async" />
           </div>
           <figcaption><a href="#2021-homestages-season-3-episode-cards">Homestages, season 3, episode cards</a></figcaption>
         </figure>
+    </div>
+    <div class="run w">
         <figure id="2021-homestages-season-3-episode-12" class="n1">
           <div>
             <iframe title="Anupama Srivastava on Homestages, season 3, episode 12, on YouTube" src="https://www.youtube-nocookie.com/embed/bmZ7lH-0Jr8" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
@@ -278,7 +290,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   </section>
 
   <section id="y2022">
-    <div class="band" style="background:#EF48DF;color:#000"><div><img src="/new-york-kathak-festival/logo-2022.png" width="360" height="256" alt="" /><div class="yr"><h2>2022</h2>Magenta and cream</div></div></div>
+    <div class="band to-p" style="background-color:#EF48DF;color:#000"><div><img src="/new-york-kathak-festival/logo-2022.png" width="360" height="256" alt="" /><div class="yr"><h2>2022</h2>Magenta and cream</div></div></div>
     <div class="run p">
         <header>
           <p>Two events, two moods. Bloom, at the Rubin Museum of Art on May 15, celebrated Buddha Purnima, and it opened around a line-drawn flower. The Pop-Up followed at Queens Theatre on November 13.</p>
@@ -314,7 +326,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   </section>
 
   <section id="y2023">
-    <div class="band" style="background:#2D112C;color:#EF48DF"><div><img src="/new-york-kathak-festival/logo-2023.png" width="360" height="256" alt="" /><div class="yr"><h2>2023</h2>Magenta on black</div></div></div>
+    <div class="band to-m" style="background-color:#000;color:#EF48DF"><div><img src="/new-york-kathak-festival/logo-2023.png" width="360" height="256" alt="" /><div class="yr"><h2>2023</h2>Magenta on black</div></div></div>
     <div class="run m">
         <header>
           <p>The pink stayed and the lights went down. Dancers and city were both printed in the one color, for June 2 to 4 at Symphony Space and Ballet Hisp&aacute;nico.</p>
@@ -394,8 +406,8 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   </section>
 
   <section id="y2024">
-    <div class="band" style="background:#E8194C;color:#000"><div><img src="/new-york-kathak-festival/logo-2024.png" width="360" height="256" alt="" /><div class="yr"><h2>2024</h2>Crimson and charcoal</div></div></div>
-    <div class="run w">
+    <div class="band" style="background-color:#E8194C;color:#000"><div><img src="/new-york-kathak-festival/logo-2024.png" width="360" height="256" alt="" /><div class="yr"><h2>2024</h2>Crimson and charcoal</div></div></div>
+    <div class="run k">
         <header>
           <p>Black and white photographs came back, as in the first year, under a hotter red. I also went over the letters again, setting Futura PT beside Futura Now, one N at a time. June 21 to 23, Manhattan Movement and Arts Center.</p>
         </header>
@@ -406,6 +418,8 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
           </div>
           <figcaption><a href="#2024-letter-study">Letter study</a></figcaption>
         </figure>
+    </div>
+    <div class="run w">
         <figure id="2024-artist-announcements" class="n6 six">
           <div>
             <img src="/new-york-kathak-festival/saswati.jpg" width="1217" height="1400" alt="Saswati Sen in black and white, with the logo in crimson" loading="lazy" decoding="async" />
@@ -433,19 +447,17 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   </section>
 
   <section id="y2025">
-    <div class="band" style="background:#0009FF;color:#fff"><div><img src="/new-york-kathak-festival/logo-2025.png" width="360" height="256" alt="" /><div class="yr"><h2>2025</h2>Subway blue</div></div></div>
-    <div class="run w">
+    <div class="band" style="background-color:#0009FF;color:#fff"><div><img src="/new-york-kathak-festival/logo-2025.png" width="360" height="256" alt="" /><div class="yr"><h2>2025</h2>Subway blue</div></div></div>
+    <div class="run k">
         <header>
           <p>The initials went into four circles, like the signs on the trains. The photographs got their color back, in a white frame. August 22 to 24, back at the Ailey Citigroup Theater.</p>
         </header>
         <figure id="2025-color-guide" class="n1">
           <div>
-            <img src="/new-york-kathak-festival/guide-25.jpg" width="1400" height="841" alt="The logos in blue on near black, with the letters N Y K F in four circles" loading="lazy" decoding="async" />
+            <img class="r" src="/new-york-kathak-festival/guide-25.jpg" width="1400" height="841" alt="The logos in blue on near black, with the letters N Y K F in four circles" loading="lazy" decoding="async" />
           </div>
           <figcaption><a href="#2025-color-guide">Color guide</a></figcaption>
         </figure>
-    </div>
-    <div class="run k">
         <figure id="2025-artist-announcements" class="n6 six">
           <div>
             <img src="/new-york-kathak-festival/sanjukta.jpg" width="1120" height="1400" alt="Sanjukta Sinha in red on a blue stage, in a white frame" loading="lazy" decoding="async" />
@@ -475,7 +487,7 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   </section>
 
   <section id="y2026">
-    <div class="band" style="background:#F2441B;color:#031528"><div><img src="/new-york-kathak-festival/logo-2026.png" width="360" height="256" alt="" /><div class="yr"><h2>2026</h2>Orange-red, navy and cream</div></div></div>
+    <div class="band" style="background-color:#F2441B;color:#031528"><div><img src="/new-york-kathak-festival/logo-2026.png" width="360" height="256" alt="" /><div class="yr"><h2>2026</h2>Orange-red, navy and cream</div></div></div>
     <div class="run k">
         <header>
           <p>The logo is a play on the New York Post, the city&rsquo;s loudest front page. The four lines sit tight like a tabloid headline, in cream on red, and a thick navy shadow pushes them off the page. It&rsquo;s the same name in the same four lines as in 2019, only now it&nbsp;shouts.</p>
@@ -544,10 +556,10 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
   </section>
 
   <section id="indro">
-    <div class="band only"><div><h2>Indro Roy-Chowdhury</h2></div></div>
+    <div class="band only"><div><h2>Festival Music</h2></div></div>
     <div class="run w">
         <header>
-          <p>Every year Indro writes a new theme for the festival, and I make the album cover for its&nbsp;release.</p>
+          <p>Every year Indro Roy-Chowdhury writes a new theme for the festival, and I make the album cover for its&nbsp;release.</p>
         </header>
         <figure id="indro-saanjh-2019-and-jal-2020" class="n2">
           <div>
