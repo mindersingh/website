@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import PenLine from '../components/PenLine.astro';
+import TitlePage from '../components/TitlePage.astro';
 import albums from '../data/music.json';
 
 // Music: the albums on Spotify, newest first, then the ones on SoundCloud. Each is a cover (public/music/art), its name and year, and
@@ -53,15 +53,7 @@ const colors: Record<string, [string, string, string]> = {
   <style is:inline slot="head">
 /* what this page has beside the design system (src/styles/system.css): a full-width field of color for each album, from its own cover */
 main{max-width:none;padding:0}
-.in{width:min(100% - 3rem,1120px);margin:0 auto}
-
-/* the title, the pen line and the note, as on a title page, but above the first cover instead of filling the screen.
-   the title is long: on a narrow phone it gets smaller, so it ends where the pen line does */
-.opening{padding:5.5rem 0 3rem}
-.opening>.in>*{max-width:var(--words)}
-h1{width:auto;font-size:min(var(--size-4),(100vw - 3rem)*.0965);line-height:.75}
-.rule{width:100%}
-.note{padding:0}
+.in,.intro{width:min(100% - 3rem,var(--grid));margin:0 auto}
 
 /* one album: the cover, its name and year, and the player, on --g with letters in --k.
    the color holds past the name (--hold), then fades into the cover's second one (--e) by the end of the field, and the next album's color starts there.
@@ -83,33 +75,28 @@ iframe{display:block;width:calc(100%/var(--s));height:calc(100%/var(--s));border
 
 /* where else to listen, on the color that the last album fades into, with its letters. each line is tall enough for a thumb */
 .after{position:relative;margin-top:-1px;padding:0 0 2rem;background:var(--e);color:var(--k)}
-.links{padding-left:1.15em;line-height:2.875rem}
+.links{width:var(--intro);margin:0 auto;padding-left:1.15em;line-height:2.875rem}
 .links a{padding:1.05rem .5rem 1.05rem 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .end{margin-top:3rem}
 .end a{padding:1rem;color:var(--k)}
 @media(hover:hover){.end a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
 
-/* on a computer the player stands beside the cover, under the name. Spotify's ends where the cover ends; SoundCloud's stays short, because it is
+/* on a computer the cover has the first six columns and the player the other six, under the name. Spotify's ends where the cover ends; SoundCloud's stays short, because it is
    white below the last track and most of those albums have only a few */
 @media(min-width:900px){
-  .opening{padding:7rem 0 5rem}
   .field{--hold:8rem;padding:5rem 0 9rem}
-  .field .in{display:grid;grid-template:auto minmax(352px,1fr)/minmax(0,560fr) minmax(0,500fr);gap:0 60px}
+  .field .in{display:grid;grid-template:auto minmax(352px,1fr)/minmax(0,1fr) minmax(0,1fr);gap:0 var(--gap)}
   .field img{grid-row:1/3}
   .name{margin:-.3rem 0 .75rem}
   .spotify{height:auto}
 }
       </style>
-  <div class="opening"><div class="in">
-    <h1>Music that I’ve made…</h1>
-    <PenLine />
-    <div class="note">
+  <TitlePage title="Music that I’ve made…" brief>
       <p>Music is a thing I do on the side. I have no knowledge of music theory, and I don’t know how to play an instrument. So far, neither has stopped me.</p>
       <p>I do it to wind down, relax, and zone out. It works like therapy, only louder.</p>
       <p>What follows is the result.</p>
       <p class="signed"><b>— Minder Singh</b><br>Brooklyn, New York<br>December 2026</p>
-    </div>
-  </div></div>
+  </TitlePage>
   {
     albums.map((a, i) => (
       <article class="field" id={a.id} style={`--g:${colors[a.id][0]};--k:${colors[a.id][1]};--e:${colors[a.id][2]};--f:url(/music/fades/${a.id}.png)`}>

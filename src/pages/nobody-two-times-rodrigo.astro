@@ -21,21 +21,16 @@ const art = (file: string) => `/nobody-two-times-rodrigo/${file}.webp`;
 >
   <style is:inline slot="head">
 /* what this page has beside the design system (src/styles/system.css) */
-/* the title is the one drawn for the book, in black and white, without its shadows. it stands in the middle, over the pen line */
-h1{font-size:1rem;line-height:0}
-/* the title, the pen line and the note are one column, as wide as the title's drawing. (the line is drawn a hair inside its box, hence the sum) */
-.intro{--title:clamp(9.775rem,43.7vw,12.65rem)}
-h1,h1 img,.note{width:var(--title)}
-.rule{width:calc(var(--title)*300/297 - 1.5px)}
-/* every line runs as far as it can. the system's text-wrap:pretty evens out the lines, and in a column this narrow Safari leaves them well short of its edge */
-.note{padding:0;text-wrap:wrap}
+/* the title is the one drawn for the book, in black and white, without its shadows. it starts where the pen line and the note do */
+h1 img{width:clamp(9.775rem,43.7vw,12.65rem)}
 /* on black it is white lines on black */
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1 img{filter:invert(1)}}
 :root[data-theme=dark] h1 img{filter:invert(1)}
 
 /* one long page: every picture is as wide as the window and touches the next */
 main{max-width:none;padding:0 0 2rem}
-figure{max-width:2400px;margin:0 auto}
+.intro{width:min(100% - 3rem,var(--grid));margin-inline:auto}
+main>figure{width:100%;max-width:2400px;margin:0 auto}
 /* a hair of overlap, so no line shows between two sheets when a height is not a whole number of pixels */
 .sheet+.sheet{margin-top:-1px}
 /* a picture sharpens over its soft copy (at once it is a speck from the page itself, then NN-soft.webp) */
@@ -45,7 +40,7 @@ figure img.wait{opacity:0}
 @media(prefers-reduced-motion:reduce){figure img{transition:none}}
   </style>
   <!-- as TitlePage.astro, but with a drawing for a title -->
-  <div class="intro" id="top">
+  <div class="intro drawn" id="top">
     <h1><img src={art('title')} width="640" height="733" alt="Nobody Two-Times Rodrigo" /></h1>
     <PenLine />
     <div class="note">

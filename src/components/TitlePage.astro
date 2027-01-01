@@ -1,6 +1,6 @@
 ---
 // How a page opens: the title, a pen line, a few words and an arrow down. It fills the first screen, or, on a page of text
-// (reading, in Page.astro), stands at the top of it with no arrow. The words go inside, in <p>s; the last may be <p class="signed">.
+// (reading, in Page.astro) or with brief, stands at the top of it with no arrow. Title and note are in the homepage's stroke letters, as real text. The words go inside, in <p>s; the last may be <p class="signed">.
 import PenLine from './PenLine.astro';
 
 interface Props {
@@ -9,11 +9,13 @@ interface Props {
   to?: string;
   /** What the arrow says to a screen reader. */
   toLabel?: string;
+  /** Stands above the first piece instead of filling the screen. */
+  brief?: boolean;
 }
-const { title, to, toLabel = 'Scroll down' } = Astro.props;
+const { title, to, toLabel = 'Scroll down', brief = false } = Astro.props;
 ---
 
-<div class="intro" id="top">
+<div class:list={['intro', { brief }]} id="top">
   <h1>{title}</h1>
   <PenLine />
   {Astro.slots.has('default') && <div class="note"><slot /></div>}

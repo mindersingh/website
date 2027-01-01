@@ -25,6 +25,21 @@
     line-gap-override: 0%;
   }
 
+  /* the homepage's stroke letters as a font, for the title and the note of an intro: capitals only, every line 1px thick. one file for
+     each of the two sizes, made by tools/letters-font.py. a sign they don't have falls back to Georgia */
+  @font-face {
+    font-family: Letters;
+    src: url('/letters/letters-title.woff2') format('woff2');
+    font-weight: 300;
+    font-display: block;
+  }
+  @font-face {
+    font-family: Letters;
+    src: url('/letters/letters-note.woff2') format('woff2');
+    font-weight: 400;
+    font-display: block;
+  }
+
   /* ---------- colors and widths ---------- */
   :root {
     color-scheme: light dark;
@@ -34,8 +49,16 @@
     --text-muted: light-dark(#6b6b6b, #9a9aa2); /* what can be passed over: dates, sizes, back to the top */
     --serif: Georgia, Gelasio, 'Times New Roman', serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --column: 724px; /* the widest a drawing gets */
-    --words: 520px; /* the widest a line of words gets, and the pen line */
+    /* the grid, the same on every page but the homepage (Minder's rule): twelve columns, 68px wide, with 24px between them, 1080px in all. on a phone
+       the twelve are narrow, with 12px between them. the margins are 24px everywhere.
+       a width on the grid is written with --col, inside something as wide as the twelve: four columns are calc(var(--col) * 4 - var(--gap)) */
+    --grid: 1080px;
+    --gap: 1.5rem;
+    --col: calc((100% + var(--gap)) / 12);
+    --intro: calc(var(--col) * 6 - var(--gap)); /* an intro and other words: columns 4 to 9 */
+    --piece: calc(var(--col) * 8 - var(--gap)); /* a single piece: columns 3 to 10 */
+    --words: 528px; /* six whole columns: the widest words get, and the pen line */
+    --column: 712px; /* eight whole columns: the widest a single piece gets */
     /* text to read, the intro note's and every page's. Minder's rule: one small size for all of it, the same on a phone and a computer.
        a page doesn't set it again: it uses these three, so a change here reaches every page */
     --body: 0.6875rem; /* 11px */
@@ -45,8 +68,25 @@
     --size-1: 0.8438rem; /* 13.5px: every small word that isn't text to read: a caption, a date */
     --size-2: 1.125rem; /* 18px: the name in the bottom bar, a small heading */
     --size-3: 1.5rem; /* 24px: a heading inside a page, a name in a list */
-    --size-4: 2rem; /* 32px: the title of a page, on a phone and a computer alike */
+    --size-4: 2rem; /* 32px: the title of a page where it is set in Georgia */
+    /* the stroke letters: capitals are 7/11 of the font size */
+    --letters: Letters, var(--serif);
+    --letters-title: min(1.7678rem, 8.49vw - 4.6px); /* capitals 18px tall, about as wide as Georgia at 32px. smaller only on a phone under 385px wide, so fifteen letters keep to one line */
+    --letters-note: 0.6875rem; /* capitals 7px tall, as in the bar */
     --bar-tall: 3rem; /* whatever a finger hits: both bars, a caption, a row of the menu */
+  }
+  @media (max-width: 1000px) {
+    /* the columns get narrower, so words and single pieces take two more of them */
+    :root {
+      --intro: calc(var(--col) * 8 - var(--gap)); /* columns 3 to 10, on a phone too */
+      --piece: calc(var(--col) * 10 - var(--gap)); /* columns 2 to 11 */
+    }
+  }
+  @media (max-width: 700px) {
+    :root {
+      --gap: 0.75rem;
+      --piece: 100%; /* all twelve */
+    }
   }
   :root[data-theme='light'] {
     color-scheme: light;
@@ -86,7 +126,7 @@
   }
   main {
     width: 100%;
-    max-width: calc(var(--column) + 3rem);
+    max-width: calc(var(--grid) + 3rem);
     margin: 0 auto;
     padding: 0 1.5rem 2rem;
   }
@@ -102,18 +142,29 @@
     grid-template-rows: minmax(3.5rem, 1.2fr) auto auto auto minmax(1rem, 1fr) auto minmax(1rem, 1fr);
     justify-items: center;
   }
+  /* title, pen line and note stand on the same columns of the grid on every page (Minder's rule): 4 to 9, and 3 to 10 on a phone */
+  .intro > :is(h1, .rule, .note) {
+    width: var(--intro);
+    margin-inline: auto;
+  }
   h1 {
     grid-row: 2;
-    width: min(100% - 5rem, var(--words));
-    font-size: var(--size-4);
-    font-weight: 400;
-    line-height: 1.5rem; /* the height of the capitals, so the space around them is true */
-    white-space: nowrap;
+    font-family: var(--letters);
+    font-size: var(--letters-title);
+    font-weight: 300;
+    line-height: 1.75rem;
+    margin-block: -0.3125rem; /* takes off what a line has above and below the capitals, so the space around them is true */
+    text-wrap: balance;
+  }
+  /* the last letter has a letter's space after it, which is allowed to hang out */
+  .intro > h1 {
+    width: calc(var(--intro) + 3px);
+    translate: 1.5px;
   }
   .rule {
     display: block;
     grid-row: 3;
-    width: min(100% - 5rem, var(--words));
+    width: 100%;
     height: 10px;
     margin: 1rem 0 0.875rem;
     overflow: visible;
@@ -125,31 +176,60 @@
   .rule path {
     vector-effect: non-scaling-stroke;
   }
-  /* the intro note, in the size of all text to read. Minder's rule: it is flush left on every page,
-     never with both edges straight or centered */
+  /* the intro note, in the same letters as the title. Minder's rule: it is flush left on every page, never with both edges straight or centered.
+     plain wrapping, so every line runs as far as it can: "pretty" makes Safari break lines early */
   .note {
     grid-row: 4;
-    width: 100%;
-    max-width: calc(var(--words) + 5rem);
-    padding: 0 2.5rem;
     color: var(--note);
-    font-size: var(--body);
-    line-height: var(--body-line);
+    font-family: var(--letters);
+    font-size: var(--letters-note);
+    line-height: 1.3;
     text-align: left;
-    text-wrap: pretty; /* no word or two left alone on a last line */
+    text-wrap: wrap;
+  }
+  .note :is(i, b) {
+    font-style: normal;
+    font-weight: inherit;
   }
   .note p + p {
     margin-top: var(--body-gap);
   }
   .note .signed {
     margin-top: 1rem;
+  }
+  /* a title that is a drawing, on Monuments to Mediocrity and Nobody Two-Times Rodrigo, keeps its note in Georgia */
+  .drawn h1 {
+    margin-block: 0;
+    line-height: 0;
+  }
+  .drawn .note {
+    font-family: inherit;
+    font-size: var(--body);
+    line-height: var(--body-line);
+  }
+  .drawn .note i {
+    font-style: italic;
+  }
+  .drawn .signed {
     font-size: 0.625rem;
     line-height: 1.3;
   }
   /* medium: Georgia has only regular and bold, so a hairline stroke thickens the regular a little */
-  .signed b {
+  .drawn .signed b {
     font-weight: 500;
     -webkit-text-stroke: 0.2px currentColor;
+  }
+  /* an intro above the first piece instead of a full screen: Music, and a page of text */
+  .intro:is(.brief, .reading *) {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 7rem 0 3.5rem;
+  }
+  @media (max-width: 700px) {
+    .intro:is(.brief, .reading *) {
+      padding: 5.5rem 0 2.5rem;
+    }
   }
   .down {
     grid-row: 6;
@@ -170,6 +250,10 @@
   /* ---------- one piece: a drawing, a thin line, its name ---------- */
   figure {
     margin-top: 6rem; /* white space alone separates the pieces */
+  }
+  main > figure {
+    width: var(--piece);
+    margin-inline: auto;
   }
   .intro + figure {
     margin-top: 0;
@@ -352,28 +436,11 @@
   }
 
   /* ---------- a page of text (reading, in Page.astro) ----------
-     the same title, pen line and note, but the title keeps to the top and the words start under it. everything stands on one
-     left edge, no wider than the pen line. the text is as small as the
-     note, so the gaps are small too */
-  .reading main {
-    padding-top: calc(var(--bar-tall) + 4.5rem); /* the bar, and the air above the title */
-  }
-  .reading .intro {
-    display: block;
-    min-height: 0;
-    margin: 0 0 3.5rem;
-  }
-  .reading :is(h1, .rule, .note, .text) {
-    width: min(100%, var(--words));
+     the same title, pen line and note, but the title keeps to the top and the words start under it, on the intro's columns. the text is
+     as small as the note, so the gaps are small too */
+  .text {
+    width: var(--intro);
     margin-inline: auto;
-  }
-  .reading h1 {
-    line-height: 1.1; /* it may take two lines here */
-    white-space: normal;
-    text-wrap: balance;
-  }
-  .reading .note {
-    padding: 0;
   }
   .text > * + * {
     margin-top: var(--body-gap);
@@ -489,10 +556,6 @@
     }
   }
   @media (max-width: 600px) {
-    main {
-      padding-left: 1rem;
-      padding-right: 1rem;
-    }
     figure {
       margin-top: 5.5rem;
     }
