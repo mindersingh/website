@@ -143,7 +143,7 @@
     justify-items: center;
   }
   /* title, pen line and note stand on the same columns of the grid on every page (Minder's rule): 4 to 9, and 3 to 10 on a phone */
-  .intro > :is(h1, .rule, .note) {
+  .intro > :is(.rule, .note) {
     width: var(--intro);
     margin-inline: auto;
   }
@@ -159,6 +159,7 @@
   /* the last letter has a letter's space after it, which is allowed to hang out */
   .intro > h1 {
     width: calc(var(--intro) + 3px);
+    margin-inline: auto;
     translate: 1.5px;
   }
   .rule {
