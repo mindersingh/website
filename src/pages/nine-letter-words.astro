@@ -237,7 +237,7 @@ figcaption .sound{position:absolute;top:0;left:0}
   // A jump can be thrown off: the page was still moving, or the browser held on to what was on the screen. So it is checked, and made
   // again if need be, unless a hand has moved the page since.
   let hand=false;
-  for(const type of ['wheel','touchmove'])addEventListener(type,()=>{hand=true},{passive:true});
+  for(const type of ['wheel','touchmove','keydown'])addEventListener(type,()=>{hand=true},{passive:true});
   const land=()=>{if(hand||goal!==0)return;rest=home(figures[0]);if(Math.abs(scrollY-rest)>1)scrollTo({top:rest,behavior:'instant'})};
   const go=(i,behavior)=>{
     dispatchEvent(new Event('topbar:jump')); // not scrolling: the bar at the top gets out of the way of the word

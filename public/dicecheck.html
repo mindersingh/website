@@ -26,8 +26,11 @@ async function run(p,w,h){
   const air=figs().map(x=>Math.max((h-P.offsetHeight-x.offsetHeight)/2,12)),gap=figs()[0].getBoundingClientRect().top-A.getBoundingClientRect().bottom;
   out.push(`${no.length?'FAIL':'ok  '} ${p} ${w}x${h}: ${N} rolls, ${dice} bad; sorts ${no.length-dice} bad; piece top ${k('top')}, name top ${k('name')}, arrow bottom ${k('arrow')}, heights ${k('h')}; title gap ${gap|0}; centered would show arrow for ${air.filter(a=>a>gap).length} of ${air.length}`);
   // then by hand: up the page the arrow is there again, and the down arrow and back button land the same way
-  W.scrollTo(0,0);await wait(150);const back=W.getComputedStyle(A).visibility==='visible'&&A.getBoundingClientRect().top>0;
-  D.querySelector('.down').click();await wait(1700);const d1=see();P.querySelector('[data-step="1"]').click();await wait(1300);const second=Math.round(figs()[1].getBoundingClientRect().top);P.querySelector('[data-step="-1"]').click();await wait(1500);const d2=see();
+  await wait(1000);W.scrollTo(0,0);await wait(150);const back=W.getComputedStyle(A).visibility==='visible'&&A.getBoundingClientRect().top>0;
+  const still=async()=>{let y=-1,n=0,t=0;while(n<8&&t++<80){await wait(50);if(W.scrollY===y)n++;else n=0;y=W.scrollY}return t*50};
+  D.querySelector('.down').click();await still();await wait(300);const d1=see();
+  const steps=[];for(let i=0;i<3;i++){P.querySelector('[data-step="1"]').click();const ms=await still();const f=figs()[i+1];steps.push(Math.round(f.getBoundingClientRect().top)+'/'+Math.round(Math.max((h-P.offsetHeight-f.offsetHeight)/2,12))+'('+ms+')')}
+  const second=steps.join(' ');for(let i=0;i<3;i++){P.querySelector('[data-step="-1"]').click();await still()}await wait(300);const d2=see();
   W.scrollBy(0,-60);await wait(150);const again=W.getComputedStyle(A).visibility==='visible';
   const fine=back&&again&&!d1.shows&&d1.arrow<=0&&!d2.shows&&d2.arrow<=0&&d1.top===d2.top;if(!fine){bad++}
   out.push(`      ${fine?'ok':'FAIL'} arrow back on the title page ${back}, down arrow lands at ${d1.top}, next piece at ${second}, back button at ${d2.top}, arrow returns when scrolled up ${again}`);
@@ -35,7 +38,7 @@ async function run(p,w,h){
   if(q.get('keep')!==null){el.scrollIntoView()}else el.remove();
   o.textContent=out.join('\n')+'\nrunning';
 }
-(async()=>{
+(async()=>{await wait(2500);
   for(const p of (q.get('p')||'monuments-to-mediocrity,nine-letter-words,photography,world-leaders').split(','))
     await Promise.all((q.get('s')||'390x664,390x745,320x568').split(',').map(s=>run(p,...s.split('x').map(Number)).catch(e=>{bad++;out.push('ERROR '+p+' '+e)})));
   o.textContent=out.join('\n')+`\nFINISHED ${bad} bad`;
