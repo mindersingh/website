@@ -422,6 +422,10 @@
     font-family: var(--mono);
     font-size: 0.95em; /* its letters are larger than Georgia's */
   }
+  .text > * + pre,
+  .text > pre + * {
+    margin-top: 1rem;
+  }
   .text pre {
     padding: 1rem 0;
     border: solid var(--note);
