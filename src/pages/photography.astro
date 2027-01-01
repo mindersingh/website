@@ -7,12 +7,14 @@ import photos from '../data/photography.json';
 // 001-1080.webp and 001-2160.webp (or its own full width, when that is less): 001 is its page in the book, and widths in
 // src/data/photography.json lists the two. The intro is shortened from the note at the end of the book.
 // speck is a copy 16 px wide, in the page itself: it lies under the photograph, so there is never an empty box while one loads.
+// look says how one sits on the page, chosen photograph by photograph: full (edge to edge, with a third, larger file), matte (a white
+// matte), wide (a wide white matte), square (square corners). Without one it has rounded corners.
 // The files and the list were made from the originals by a script that is not in this repository.
 const file = (n: string, w: number) => `/photography/${n}-${w}.webp`;
 const id = (n: string) => String(+n); // 001 is #1
 const ratio = (p: { w: number; h: number }) => +(p.w / p.h).toFixed(4);
 // how wide it shows, as in the styles below
-const sizes = (p: { w: number; h: number }) => `(max-width: 600px) calc(100vw - 2rem), min(1080px, 100vw - 3rem, (100vh - 8rem) * ${ratio(p)})`;
+const sizes = (p: { w: number; h: number; look?: string }) => p.look === 'full' ? '100vw' : `(max-width: 600px) calc(100vw - 2rem), min(1080px, 100vw - 3rem, (100vh - 8rem) * ${ratio(p)})`;
 ---
 
 <Page
@@ -31,20 +33,32 @@ const sizes = (p: { w: number; h: number }) => `(max-width: 600px) calc(100vw - 
    each stopped at a width of its own. the last words are held together in the text instead */
 .note{text-wrap:wrap}
 /* photographs show larger than drawings: up to 1080px wide, where the column of the other pages is 724px */
-main{max-width:calc(1080px + 3rem)}
+/* the column is the whole screen, so that some can touch its edges. the others keep their distance */
+main{max-width:none;padding-inline:0}
+.intro,.end{margin-inline:var(--side)}
+figure{--matte:0px;width:min(1080px,100% - 2*var(--side));margin-inline:auto}
+:root{--side:1.5rem}
 /* close together, with no line between: the place is small, right under its photograph and centered on it. it is
    barely there on purpose, 1.9:1 on the ground: Minder hardly wants to see it. the bar at the bottom says the same place in full contrast */
 figure+figure{margin-top:2.5rem}
-/* --r is a photograph's width over its height. it never gets taller than the screen above the bar, less its place and some air */
-figure>*{--tall:100vh;--w:min(100%,max(7rem,(var(--tall) - 8rem)*var(--r)));width:var(--w);margin-inline:auto}
+/* --r is a photograph's width over its height. it never gets taller than the screen above the bar, less its place and some air. --matte is how
+   much white there is on each side of it */
+figure>*{--tall:100vh;--w:min(100%,max(7rem,(var(--tall) - 8rem - 2*var(--matte))*var(--r) + 2*var(--matte)));width:var(--w);margin-inline:auto}
 @supports(height:100svh){figure>*{--tall:100svh}}
 figure img{border-radius:4px;background:0 0/100% 100% no-repeat}
+/* some variety on the way down. edge to edge, a photograph is never cropped: on a low, wide screen it is taller than the screen */
+figure.full{width:100%}
+figure.full>*{--w:100%}
+.full img,.matte img,.wide img,.square img{border-radius:0}
+figure.matte{--matte:clamp(.875rem,3.2vw,2.75rem)}
+figure.wide{--matte:clamp(2.25rem,8vw,7rem)}
+.matte img,.wide img{border:var(--matte) solid #fff}
 figcaption{min-width:0;height:auto;margin-top:.375rem;line-height:1rem;text-align:center}
 figcaption a{position:relative;color:#4a4540;font-size:.625rem;white-space:normal}
 /* a finger still has 48px to hit: the empty space under the place counts */
 figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.75rem}
 figcaption a:focus-visible{outline-offset:2px}
-@media(max-width:600px){figure+figure{margin-top:2rem}}
+@media(max-width:600px){:root{--side:1rem}figure+figure{margin-top:2rem}}
 </style>
 <TitlePage title="Photography" to={id(photos[0].n)} toLabel="Scroll down to the photographs">
 <p>It was interesting going through my photos over the past few years, many of which I had forgotten I’d even taken. I began to worry that I might lose them someday. Or a blast of electromagnetic radiation could come raining down on Earth and they could get wiped out just&nbsp;like&nbsp;that.</p>
@@ -54,7 +68,7 @@ figcaption a:focus-visible{outline-offset:2px}
 </TitlePage>
 {
   photos.map((p, i) => (
-    <figure id={id(p.n)} style={`--r:${ratio(p)}`}>
+    <figure id={id(p.n)} class={p.look} style={`--r:${ratio(p)}`}>
       <img
         style={`background-image:url(${p.speck})`}
         src={file(p.n, p.widths[0])}
@@ -178,8 +192,10 @@ figcaption a:focus-visible{outline-offset:2px}
   };
   // Where the page rests with a whole photograph above the bar, in the middle. The first one, in any order, starts at the top, so the
   // title page's arrow never shows above it.
+  // One that runs edge to edge has no air above it either, when it fills the screen.
   const home = (f) => {
-    const air = f === figures[0] ? 12 : Math.max((innerHeight - pager.offsetHeight - f.offsetHeight) / 2, 12);
+    const least = f.classList.contains('full') ? 0 : 12;
+    const air = f === figures[0] ? least : Math.max((innerHeight - pager.offsetHeight - f.offsetHeight) / 2, least);
     return Math.round(scrollY + f.getBoundingClientRect().top - air);
   };
   // A jump can be thrown off: the page was still moving, or the browser held on to what was on the screen. So for a moment after one,
