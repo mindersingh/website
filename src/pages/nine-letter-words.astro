@@ -19,8 +19,15 @@ const still = (id: string) => `/nine-letter-words/stills/${id}.jpg`;
     alt: 'The word Bubblegum, drawn in ink as a square of nine block letters',
   }}
 >
+<link rel="preload" href="/nine-letter-words/rubik-iso.woff2" as="font" type="font/woff2" crossorigin slot="head" />
 <style is:inline slot="head">
 /* what this page has beside the design system (src/styles/system.css) */
+/* the title is in Rubik Iso (SIL Open Font License, in public/nine-letter-words/rubik-iso-license.txt), on one line as wide as the pen line under it.
+   --line is the width of that line, from the grid, and the title is 8 times as wide as its font size */
+@font-face{font-family:'Rubik Iso';src:url(/nine-letter-words/rubik-iso.woff2) format('woff2');font-display:block}
+.intro{container-type:inline-size}
+.intro>h1{--line:calc((100cqw + var(--gap))/2 - var(--gap));width:var(--intro);translate:none;font:400 calc(var(--line)/8.02)/1 'Rubik Iso',var(--serif);margin-block:-.1225em -.1575em;white-space:nowrap}
+@media(max-width:1000px){.intro>h1{--line:calc((100cqw + var(--gap))*2/3 - var(--gap))}}
 /* one word: its pieces, a thin line, then the word in the middle.
    --r is a piece's width over its height, with the space down to the line. a piece never gets taller than the screen above the bar, less its line and word */
 figure>*{--tall:100vh;--w:min(100%,max(7rem,(var(--tall) - 11rem)*var(--r)));width:var(--w);margin-inline:auto}
