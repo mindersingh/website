@@ -352,8 +352,11 @@ figcaption a:focus-visible{outline-offset:2px}
   let queued = false;
   const frame = (time) => {
     queued = false;
+    const t0 = performance.now();
     update();
-    if (grow(time)) onMove(); // until every size has arrived
+    const more = grow(time);
+    window.__cost?.push(performance.now() - t0);
+    if (more) onMove();
   };
   const onMove = () => {
     if (queued) return;
@@ -382,6 +385,49 @@ figcaption a:focus-visible{outline-offset:2px}
   measure();
   update();
   onMove();
+  addEventListener('load', async () => {
+    const out = document.createElement('pre');
+    out.id = 'bench'; out.setAttribute('role', 'status');
+    out.style.cssText = 'position:fixed;z-index:99;inset:60px 0 auto 0;background:#fff;color:#000;font:11px/1.4 monospace;padding:8px;white-space:pre-wrap';
+    const q = (l, p) => { const a = [...l].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * p))]; };
+    const lines = [];
+    await new Promise((d) => setTimeout(d, 1500));
+    for (const [what, step, burn] of [['slow', 3, 0], ['fast', 60, 0], ['slow, slowed processor', 3, 12], ['fast, slowed processor', 60, 12], ['flick then stop', -1, 0]]) {
+      scrollTo({ top: tops[30], behavior: 'instant' });
+      await new Promise((d) => setTimeout(d, 400));
+      const gaps = []; const jumps = []; const turns = []; window.__cost = [];
+      let prev = 0; let y = tops[30]; let speed = 90; const was = new Map();
+      await new Promise((done) => {
+        let n = 0;
+        const go = (t) => {
+          if (prev) gaps.push(t - prev); prev = t;
+          for (const [f, v] of near) { const w = was.get(f); if (w) { const d = (w[0][0] + w[0][1] - v[0] - v[1]) * LESS; jumps.push(Math.abs(d)); if (w[1] !== null) turns.push(Math.abs(d - w[1])); was.set(f, [v, d]); } else was.set(f, [v, null]); }
+          for (const f of was.keys()) if (!near.has(f)) was.delete(f);
+          if (step < 0) { y += speed; speed *= 0.95; } else y += step;
+          scrollTo({ top: y, behavior: 'instant' });
+          if (burn) { const s = performance.now(); while (performance.now() - s < burn); }
+          if (++n < 180) requestAnimationFrame(go); else done();
+        };
+        requestAnimationFrame(go);
+      });
+      lines.push(`${what}: frame median ${q(gaps, .5).toFixed(1)} p95 ${q(gaps, .95).toFixed(1)} max ${q(gaps, 1).toFixed(1)} ms; script median ${q(window.__cost, .5).toFixed(2)} p95 ${q(window.__cost, .95).toFixed(2)} max ${q(window.__cost, 1).toFixed(2)} ms; size change a frame max ${(q(jumps, 1) * 100).toFixed(2)}%, change of pace max ${(q(turns, 1) * 100).toFixed(2)}%`);
+    }
+    await new Promise((d) => setTimeout(d, 800));
+    lines.push('at rest: ' + [...near].map(([f, v]) => f.id + '=' + v.map((n) => n.toFixed(2)) + '/' + phase(figures.indexOf(f), scrollY).map((n) => n.toFixed(2))).join(' '));
+    out.textContent = lines.join('\n');
+    document.body.append(out);
+    // stills: the same photographs at the start, half way and at the end
+    const sheet = document.createElement('div');
+    sheet.style.cssText = 'position:fixed;z-index:98;inset:300px 0 0 0;background:#2b2724;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;align-content:start;align-items:center';
+    for (const n of ["202", "066", 202, 15]) for (const c of [1, 0.5, 0]) {
+      const f = figures.find((g) => g.id === String(n)).cloneNode(true);
+      f.removeAttribute('id'); f.style.cssText += ';margin:0;padding:0;max-width:none;width:100%;display:block;grid-column:auto';
+      const im = f.querySelector('img'); im.loading = 'eager';
+      f.firstElementChild.style.width = f.style.getPropertyValue('--r') < 1 ? '60%' : '100%';
+      draw(f, c, 0); sheet.append(f);
+    }
+    document.body.append(sheet);
+  });
   toHash();
   // The browser does its own landing on a link once the page is loaded: land again, whole and centered, unless a hand is already on the page.
   if (location.hash) {
