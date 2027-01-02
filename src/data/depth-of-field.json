@@ -1,0 +1,195 @@
+[
+  {
+    "n": "002",
+    "place": "Central Park — New York, NY, USA",
+    "alt": "An ice resurfacing machine drives across a wet outdoor rink at night while a person skates nearby.",
+    "w": 1830,
+    "h": 1297,
+    "widths": [
+      1080,
+      1830
+    ],
+    "speck": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoQAAsAA4BaJaQAAugnk/OAAAD+81SDfBnafD7qGc8W/6ZIFUI9Vrb+KlNZs1srqbjA8h8S6iJ+feF1lFDJoAAA",
+    "layers": [
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.4194,
+        1.0,
+        0.5806
+      ],
+      [
+        0.0,
+        0.7032,
+        1.0,
+        0.2968
+      ]
+    ]
+  },
+  {
+    "n": "005",
+    "place": "New York, NY, USA",
+    "alt": "A leaf strewn path curves between a low stone wall and an ivy covered rock face in the woods.",
+    "w": 2160,
+    "h": 1461,
+    "widths": [
+      1080,
+      2160
+    ],
+    "speck": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoQAAsAA4BaJaQAAjtzSMtAAP7vTcjnj6mwN3g10B8svhDctr1BL5RJPMD8AAAA",
+    "layers": [
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.1643,
+        1.0,
+        0.8357
+      ]
+    ],
+    "gentle": true
+  },
+  {
+    "n": "012",
+    "place": "New York, NY, USA",
+    "alt": "A person stands in a lit, curtained window of a dark townhouse beside an awning marked 8.",
+    "w": 1875,
+    "h": 1336,
+    "widths": [
+      1080,
+      1875
+    ],
+    "speck": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoQAAsAA4BaJaQAAubbWwCmAAD++RM3nXfMdFThTNbhRgncmODV6LO4jgtYOLZAwAA=",
+    "layers": [
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.4551,
+        1.0,
+        0.5449
+      ]
+    ]
+  },
+  {
+    "n": "021",
+    "place": "New York, NY, USA",
+    "alt": "A person with a camera walks past a police K-9 vehicle and two officers beside a white ribbed building.",
+    "w": 2160,
+    "h": 1452,
+    "widths": [
+      1080,
+      2160
+    ],
+    "speck": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoQAAsAA4BaJZQC7ACjpry19YAA/p9mEVDYkUHqN0/HR8HLngWdSwun/KXTPM4cZD0T0jetY1XxxPpMfO4fI7jr3fzgAA==",
+    "layers": [
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.5895,
+        1.0,
+        0.4105
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "n": "034",
+    "place": "New York, NY, USA",
+    "alt": "A long work boat passes under a tall steel bridge with stone piers on a cloudy day.",
+    "w": 2160,
+    "h": 1461,
+    "widths": [
+      1080,
+      2160
+    ],
+    "speck": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoQAAsAA4BaJZwAAp0ykqSouAAA/PJb+FG7LzURwCfqIX81/jwhN7VG2P9EnVeXViv2QflnLHdD6YWXpW6vaAoAAAA=",
+    "layers": [
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.2245,
+        1.0,
+        0.7755
+      ]
+    ]
+  },
+  {
+    "n": "065",
+    "place": "New Orleans, LA, USA",
+    "alt": "A person climbs the last steps of a bridge between two curved steel arches under a cloudy sky.",
+    "w": 2160,
+    "h": 1446,
+    "widths": [
+      1080,
+      2160
+    ],
+    "speck": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoQAAsAA4BaJaQAApPVhpPdAoQAAP7yY1bk+9CQQTv+6ICg4NF463ThNREUX3xvn0YuaanuIjl3HGsPZ825xk9RvAqNRpxgAAA=",
+    "layers": [
+      [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.4094,
+        1.0,
+        0.5906
+      ],
+      [
+        0.0,
+        0.4205,
+        1.0,
+        0.5795
+      ]
+    ]
+  }
+]
