@@ -19,15 +19,15 @@ const still = (id: string) => `/nine-letter-words/stills/${id}.jpg`;
     alt: 'The word Bubblegum, drawn in ink as a square of nine block letters',
   }}
 >
-<link rel="preload" href="/nine-letter-words/rubik-iso.woff2" as="font" type="font/woff2" crossorigin slot="head" />
+<link rel="preload" href="/nine-letter-words/inter-bold.woff2" as="font" type="font/woff2" crossorigin slot="head" />
 <style is:inline slot="head">
 /* what this page has beside the design system (src/styles/system.css) */
-/* the title is in Rubik Iso (SIL Open Font License, in public/nine-letter-words/rubik-iso-license.txt), on one line as wide as the pen line under it.
-   --line is the width of that line, from the grid, and the title is 8 times as wide as its font size */
-@font-face{font-family:'Rubik Iso';src:url(/nine-letter-words/rubik-iso.woff2) format('woff2');font-display:block}
-.intro{container-type:inline-size}
-.intro>h1{--line:calc((100cqw + var(--gap))/2 - var(--gap));width:var(--intro);translate:none;font:400 calc(var(--line)/8.02)/1 'Rubik Iso',var(--serif);margin-block:-.1225em -.1575em;white-space:nowrap}
-@media(max-width:1000px){.intro>h1{--line:calc((100cqw + var(--gap))*2/3 - var(--gap))}}
+/* the title is in Inter Bold (SIL Open Font License, in public/nine-letter-words/inter-license.txt), always on two lines, with no pen line under it.
+   the sizes are two and one steps of 4/3 above --size-4. the negative margin takes off what the line has above and below the capitals, and the 9's own space at the left */
+@font-face{font-family:Inter;src:url(/nine-letter-words/inter-bold.woff2) format('woff2');font-weight:700;font-display:block}
+.intro>h1{width:var(--intro);translate:-.04em;font:700 3.5556rem/.95 Inter,Helvetica,Arial,sans-serif;letter-spacing:-.03em;margin-block:-.11em calc(1.5rem - .11em);white-space:pre}
+@media(max-width:700px){.intro>h1{font-size:2.6667rem}}
+.intro>.rule{display:none}
 /* one word: its pieces, a thin line, then the word in the middle.
    --r is a piece's width over its height, with the space down to the line. a piece never gets taller than the screen above the bar, less its line and word */
 figure>*{--tall:100vh;--w:min(100%,max(7rem,(var(--tall) - 11rem)*var(--r)));width:var(--w);margin-inline:auto}
@@ -46,7 +46,7 @@ hr{width:calc(var(--w)*.66);margin-top:calc(var(--w)*var(--g))}
 figcaption .sound{position:absolute;top:0;left:0}
 .sound:hover{color:var(--text)}
 </style>
-<TitlePage title="9-Letter Words" to="machinery" toLabel="Scroll down to the words">
+<TitlePage title={'9-Letter\nWords'} to="machinery" toLabel="Scroll down to the words">
 <p>Take any word with nine letters, stack it three by three, and it makes a square. I made the words on this page that way between February and September&nbsp;2022, to explore typography and&nbsp;grids.</p>
 <p>They started as ink on paper, grew into digital illustration, and ended up as motion&nbsp;graphics.</p>
 <p class="signed"><b>— Minder Singh</b><br>Brooklyn, New York<br>December 2026</p>
