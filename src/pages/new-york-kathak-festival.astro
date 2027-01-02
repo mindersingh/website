@@ -21,7 +21,6 @@ import PenLine from '../components/PenLine.astro';
 main{max-width:none;padding:0}
 
 /* the grid is the site's own (system.css): an intro and other words on --intro, a single piece on --piece, a row on all twelve columns */
-.run header{width:var(--intro)}
 figure{width:var(--piece)}
 
 /* the title, the pen line and the note, above the strip, with this page's own 48px to it */
@@ -62,9 +61,15 @@ main,.slab{--far:2.75rem;--near:0.5rem;--edge:2.25rem}
 /* the flower without the empty rows above and below it */
 .glow img{aspect-ratio:4/3;object-fit:cover;mix-blend-mode:screen}
 .clear img{mix-blend-mode:screen} /* its black stays clear over the last of the fade */
-.run header{max-width:var(--words);margin:0 auto}
-.run header p{text-wrap:wrap}
-.run header p+p{margin-top:var(--body-gap)}
+.run header{width:100%;max-width:1080px;margin:0 auto}
+/* flush left, no added hyphens (Minder's word, in place of full justified). rag.py breaks the lines the same way, as much as fits on each,
+   and chooses the words so that the right edge stays even */
+.run header p{min-width:0;text-wrap:wrap;text-align:left;-webkit-hyphens:manual;hyphens:manual}
+/* a year's words, and a section's, stand in two columns of six on every screen, one to six and seven to twelve (Minder's rule), under the heading.
+   the left one ends level with the right one or one line lower (base.py, words.py, rag.py) */
+.run header>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 var(--gap);align-items:start}
+.nb{white-space:nowrap}
+.run header p+p{margin-top:0}
 
 /* a piece: one to four pictures and its name close under them, with no line between (Minder's rule). a long name may take two lines */
 figure{max-width:var(--column);margin:var(--far) auto 0}
@@ -94,11 +99,9 @@ picture{display:block}
 .ph>picture img{height:100%;object-fit:cover}
 /* a thick black bar under the strip, with the strip's name in it, close under the logos and with more space below it (Minder's rules) */
 .slab{padding:calc(var(--near) + 1px) 1.5rem calc(2rem + 1px);margin:-1px 0;position:relative;background:#000;color:#bdbdbd;font-size:var(--size-1);line-height:1.125rem;font-style:italic;text-align:center}
-/* a heading and its words, one group. on a computer they stand side by side on one line: the heading on columns one to three, under the years' logos, and
-   the words from column four, where the years' words are */
-.run .head{display:grid;grid-template-columns:repeat(12,1fr);gap:0 var(--gap);width:100%;max-width:1080px}
-.head h2,.head h3{grid-column:1/4;margin:0;font-size:var(--size-3);font-weight:400;font-style:normal;line-height:1.1}
-.head>div{grid-column:4/10;padding-top:0.6875rem}
+/* a heading and its words, one group, the heading over its words */
+.head h2,.head h3{margin:0;font-size:var(--size-3);font-weight:400;font-style:normal;line-height:1.1}
+.head>div{padding-top:1rem}
 figure+.head{margin-top:3.875rem}
 .run>.head:first-child{margin-top:0.4375rem}
 /* the Taal Series and Homestages go from charcoal to black, and the music from black to charcoal, each in one picture with both colors, so nothing
@@ -131,19 +134,10 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
 .end{margin:0;padding:4.5rem 1.5rem 4rem;color:var(--text);font-size:var(--body);line-height:var(--body-line)}
 .end a{display:block;width:max-content;margin:4.375rem auto 0;padding:.875rem;color:var(--text-muted);font-size:var(--size-1)}
 
-/* between a phone and 1128px the twelve columns get narrower, so words and single pieces take two more of them */
-@media(max-width:1000px){
-  .run .head{display:block;width:var(--intro);max-width:none}
-  .head>div{padding-top:1rem}
-  .run header{max-width:none}
-}
 @media(max-width:700px){
   main{--edge:1.5rem}
   .night{background-position:0 -16px}
   .dusk{background-size:100% 162px}
-  .run header,.run .head{width:100%}
-  /* the years' words and the sections' stand on the first eight columns (Minder's rule) */
-  .run header p{width:var(--intro)}
   .years{grid-template-columns:repeat(4,1fr)}
   .years a{gap:2.25rem;padding:.875rem .75rem .625rem}
   .band{padding:3rem 1.5rem calc(10.625rem + 1px);background-size:100% 202px}
@@ -189,8 +183,10 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="band" style="background-color:#DB5C5C;color:#000"><div><img src="/new-york-kathak-festival/logo-2019.png" width="360" height="256" alt="" /><div class="yr"><h2>2019</h2>Muted red</div></div></div>
     <div class="run k">
         <header>
-          <p>The first festival ran April 19 to 21, 2019, at the Ailey Citigroup Theater. Its name was set in Futura, stacked in four lines.</p>
-          <p>The look came from 1970s cinema and old magazine ads: bold headings, rigid grids, one muted red. I kept the dance out of the type on purpose, so that the dance could speak for itself. The symbol is the word Kathak in Hindi, drawn to bring stencils and graffiti to mind.</p>
+          <div>
+            <p>The first festival took place from April 19 to 21, 2019, at the Ailey Citigroup Theater. The look came from 1970s cinema and magazine ads, with a bit of nostalgia for a New York that&#8217;s long gone. The headings are bold, the grids are rigid, and there&#8217;s one muted red.</p>
+            <p>I kept the dance out of the type on purpose, so that it could speak for itself. The plainer the design, the more the dancers stand out beside it. The symbol is the word Kathak in Hindi, drawn to bring stencils and graffiti to mind.</p>
+          </div>
         </header>
         <figure id="2019-identity-first-draft" class="n1 clear">
           <div>
@@ -243,8 +239,10 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="band" style="background-color:#FDBB1E;color:#000"><div><img src="/new-york-kathak-festival/logo-2020.png" width="360" height="256" alt="" /><div class="yr"><h2>2020</h2>Taxi yellow</div></div></div>
     <div class="run k">
         <header>
-          <p>&ldquo;An evolution not a rebrand,&rdquo; I wrote in August 2019. Red turned to taxi yellow, for movement, energy and excitement. Yellow is common in traditional Indian dress too, and the outfit Saswati Sen wore at the first festival was a huge inspiration.</p>
-          <p>The second festival was set for April 10 to 12, 2020. Then everything locked down, and we had to move it online. It premiered on YouTube on April 19.</p>
+          <div>
+            <p>The first year was somber and a little wistful, so we threw that out the window. Yellow is for taxis, school buses and street signs. It&#8217;s also the golden yellow of Indian dress, and the outfit Saswati Sen wore at the 2019 festival was a huge inspiration.</p>
+            <p>The second festival was planned for April 10 to 12, 2020. Then everything locked down, and we had to move all of it online. It premiered on YouTube, on April 19. I kept the titles simple: the dancer&#8217;s name in black on taxi yellow, then the piece.</p>
+          </div>
         </header>
         <figure id="2020-first-sketches-in-yellow" class="n1 wide">
           <div>
@@ -277,7 +275,8 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         <header class="head">
           <h3>Taal Series</h3>
           <div>
-            <p>Short lessons on how to clap in different time signatures. The clapping hands are in black and white, the beats run along the bottom of the screen, and each one turns yellow when you clap&nbsp;it.</p>
+            <p>Short lessons on how to clap in different time signatures. A taal is a cycle of beats, each with its own length. Rupak has 7, Jhaptaal 10 and Teentaal 16.</p>
+            <p>The hands are in black and white. The beats run along the bottom of the screen, and each one turns yellow as you clap it.</p>
           </div>
         </header>
         <figure id="2020-taal-series" class="n3 taals">
@@ -293,8 +292,8 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         <header class="head">
           <h3>Homestages</h3>
           <div>
-            <p>Kathak dancers all around the world were stuck at home, and we wanted to keep the sense of community we had built. So we made Homestages, an online series that grew to three seasons of twelve&nbsp;episodes.</p>
-            <p>I asked the dancers to set up a camera on a tripod, in one-point perspective, to make their living rooms look like a stage. I did the art direction, the editing and the motion graphics on the teasers. Each one opens in black and white under a handwritten title, and turns to color once we know the dancer&rsquo;s&nbsp;name.</p>
+            <p>Kathak dancers around the world were stuck at home, so we moved the festival online to keep the sense of community we had built. That&#8217;s why we made Homestages, a series of films that grew to three seasons of twelve episodes. I&#8217;m really proud of the teasers.</p>
+            <p>I asked each dancer to set up a camera on a tripod, in one-point perspective, so their living room would look like a stage. I did the art direction, editing and motion graphics. Each one starts in black and white, and turns to color once we know the dancer&#8217;s name.</p>
           </div>
         </header>
         <figure id="2020-homestages-teaser-sugandh-lamba" class="n1 wide">
@@ -323,8 +322,10 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="band" style="background-color:#00FF00;color:#000"><div><img src="/new-york-kathak-festival/logo-2021.png" width="360" height="256" alt="" /><div class="yr"><h2>2021</h2>Green</div></div></div>
     <div class="run k">
         <header>
-          <p>In March 2021 the logo went as bright as a screen can go. In December it ran on a Pop-Up concert at Queens Theatre, and from January 2022 on the third season of&nbsp;Homestages.</p>
-          <p>The Pop-Ups are one-offs between festivals, and that lets the design be more experimental. Each one gets a look of its own, and then it&rsquo;s gone. For this one I drew the word by hand, again and again, then inflated the one that&nbsp;worked.</p>
+          <div>
+            <p>In March 2021 the whole logo turned green, as bright as a screen can go. In December it ran on the first <span class="nb">Pop-Up</span> concert, at Queens Theatre, when small gatherings were possible again. In January 2022 it moved on to the third season of Homestages.</p>
+            <p>The <span class="nb">Pop-Up</span>s are one-offs between festivals, which lets the design be more experimental. Each one gets a look of its own, and then it&#8217;s gone. The first one was graffiti. I drew the word by hand, over and over again, and inflated the one that worked.</p>
+          </div>
         </header>
         <figure id="2021-pop-up-flyer-and-ticket-post" class="n2">
           <div>
@@ -382,7 +383,10 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="band to-p" style="background-color:#EF48DF;color:#000"><div><img src="/new-york-kathak-festival/logo-2022.png" width="360" height="256" alt="" /><div class="yr"><h2>2022</h2>Magenta and cream</div></div></div>
     <div class="run p">
         <header>
-          <p>Two events, two moods. Bloom, at the Rubin Museum of Art on May 15, celebrated Buddha Purnima, and it opened around a line-drawn flower. The Pop-Up followed at Queens Theatre on November 13.</p>
+          <div>
+            <p>Two events, two moods. Bloom, held at the Rubin Museum of Art on May 15, celebrated Buddha Purnima, the day of the Buddha&#8217;s enlightenment. The design grows out of a flower in thin magenta lines, and the letters drift apart while it turns.</p>
+            <p>The dancers and musicians each had a moving flyer of their own, with the flower opening slowly behind them. Then the <span class="nb">Pop-Up</span> followed at Queens Theatre on November 13, with the word as round as bubbles.</p>
+          </div>
         </header>
         <figure id="2022-bloom-flower" class="n1 glow">
           <div>
@@ -417,7 +421,10 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="band to-m" style="background-color:#000;color:#EF48DF"><div><img src="/new-york-kathak-festival/logo-2023.png" width="360" height="256" alt="" /><div class="yr"><h2>2023</h2>Magenta on black</div></div></div>
     <div class="run m">
         <header>
-          <p>The pink stayed and the lights went down. Dancers and city were both printed in the one color, for June 2 to 4 at Symphony Space and Ballet Hisp&aacute;nico.</p>
+          <div>
+            <p>I kept the pink, and the lights went out. The festival ran June 2 to 4, with the concerts at Symphony Space and the workshops at Ballet Hisp&#225;nico. Dancers and city were both printed in the one color.</p>
+            <p>With the dancers I went back and forth, some magenta on black, some black on magenta. Next to each other they switch on and off, like neon. The city streets got the same treatment as the dancers.</p>
+          </div>
         </header>
         <figure id="2023-save-the-date-and-where" class="n2">
           <div>
@@ -447,7 +454,8 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         <header class="head">
           <h3>Pop-Up</h3>
           <div>
-            <p>For the Pop-Up on December 3, the magenta ran into red and orange. The letters broke into pixels, and dancers, subway cars and avenues all bled into each other, like a bad&nbsp;signal.</p>
+            <p>The <span class="nb">Pop-Up</span> on December 3 took its look from video games. The magenta ran into red and orange, and the word broke into white pixels. Dancers, subway cars and avenues all bled into each other, like a bad signal.</p>
+            <p>A <span class="nb">Pop-Up</span> is a one-off, so I can push it further than the festival itself. It was at Queens Theatre again, and I put the performers around the city: Rani Khanam in a subway car, Dheerendra Tiwari at a crossing.</p>
           </div>
         </header>
         <figure id="2023-pop-up-save-the-date" class="n1">
@@ -494,7 +502,10 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="band" style="background-color:#E8194C;color:#000"><div><img src="/new-york-kathak-festival/logo-2024.png" width="360" height="256" alt="" /><div class="yr"><h2>2024</h2>Crimson and charcoal</div></div></div>
     <div class="run k">
         <header>
-          <p>Black and white photographs came back, as in the first year, under a hotter red. I also went over the letters again, setting Futura PT beside Futura Now, one N at a time. June 21 to 23, Manhattan Movement and Arts Center.</p>
+          <div>
+            <p>We went back to black and white photographs, as in 2019, under a hotter red. We ran June 21 to 23 at the Manhattan Movement and Arts Center. Every artist got the same plain layout: a photograph, a name and the logo in crimson.</p>
+            <p>I also went over the type again. I set Futura PT beside Futura Now, and went through them one N at a time. They&#8217;re small differences, but the name is on everything, from the first post to the hoodie.</p>
+          </div>
         </header>
         <figure id="2024-letter-study" class="n2 edge">
           <div>
@@ -535,7 +546,10 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="band" style="background-color:#0009FF;color:#fff"><div><img src="/new-york-kathak-festival/logo-2025.png" width="360" height="256" alt="" /><div class="yr"><h2>2025</h2>Subway blue</div></div></div>
     <div class="run k">
         <header>
-          <p>The initials went into four circles, like the signs on the trains. The photographs got their color back, in a white frame. August 22 to 24, back at the Ailey Citigroup Theater.</p>
+          <div>
+            <p>The initials went into four circles, like the signs on the trains. They sign each artist&#8217;s post, and they&#8217;re also on the shirt and the tote. We ran August 22 to 24, back at the Ailey Citigroup Theater, where we started in 2019.</p>
+            <p>The photographs got their color back, each in a white frame. The costumes and stages come in all kinds of colors, so the frame holds them together. I kept the blue for the circles, and it still stands out.</p>
+          </div>
         </header>
         <figure id="2025-color-guide" class="n1">
           <div>
@@ -575,8 +589,10 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
     <div class="band" style="background-color:#F2441B;color:#031528"><div><img src="/new-york-kathak-festival/logo-2026.png" width="360" height="256" alt="" /><div class="yr"><h2>2026</h2>Orange-red, navy and cream</div></div></div>
     <div class="run k">
         <header>
-          <p>The logo is a play on the New York Post, the city&rsquo;s loudest front page. The four lines sit tight like a tabloid headline, in cream on red, and a thick navy shadow pushes them off the page. It&rsquo;s the same name in the same four lines as in 2019, only now it&nbsp;shouts.</p>
-          <p>It took a long run of other colors to get to this one. The four subway circles stayed, and the city came back on aged paper. July 31 to August 2, New York Live Arts.</p>
+          <div>
+            <p>The logo is a play on the New York Post, the city&#8217;s loudest front page. The four lines sit tight like a tabloid headline, in cream on red, and a thick navy shadow pushes them off the page. It&#8217;s the same name in the same four lines as in 2019, only now it shouts.</p>
+            <p>It took a long run of other colors to get to this one. The four circles stayed, and the city came back on aged paper, with a big orange-red logo. We ran July 31 to August 2 at New York Live Arts, and I also made a screen for the lobby.</p>
+          </div>
         </header>
         <figure id="2026-the-logo-a-play-on-the-new-york-post" class="n2 post">
           <div>
@@ -645,7 +661,8 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         <header class="head">
           <h2>Original Festival Music/<wbr>Themes</h2>
           <div>
-            <p>Every year Indro Roy-Chowdhury writes a new theme for the festival, and I make the album cover for its&nbsp;release.</p>
+            <p>Indro Roy-Chowdhury writes the festival a new theme every year, and I make the album cover for it. Every theme has a one-word title, and the cover starts there. Tarang means wave, so there&#8217;s a wave.</p>
+            <p>The covers follow the festival&#8217;s colors. Saanjh is in the muted red of 2019, Jal in taxi yellow, Tarang in crimson, Haveli in subway blue and Himavan in orange-red, with the New York skyline at its foot.</p>
           </div>
         </header>
         <figure id="indro-saanjh-2019-jal-2020-tarang-2024-haveli-2025-and-himavan-2026" class="n5 five">
@@ -661,7 +678,8 @@ figcaption a::after{content:'';position:absolute;inset:-.25rem 0 -1.625rem}
         <header class="head">
           <h3>Mohe Panghat Pe</h3>
           <div>
-            <p>In August 2020 he also recorded a cover of a classic, &ldquo;Mohe Panghat Pe&rdquo; from the film Mughal-e-Azam. I made the graphic to harken back to the typography of old Indian movie posters, edited the short video, and put some film scratches on&nbsp;it.</p>
+            <p>In August 2020 he also released a cover of &#8220;Mohe Panghat Pe,&#8221; the classic song from Mughal-e-Azam. I designed the graphic to harken back to the typography of old Indian movie posters, with his name in a tall arch, fading from cream to red.</p>
+            <p>The picture is worn and yellow, and the festival&#8217;s Kathak symbol sits in a small red stamp in the corner, like a record label&#8217;s. I also edited the short video, and put some film scratches on it, so the two belong together.</p>
           </div>
         </header>
         <figure id="indro-mohe-panghat-pe-cover" class="n1">
