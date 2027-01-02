@@ -12,8 +12,7 @@ import photos from '../data/depth-of-field.json';
 const file = (n: string, w: number) => `/photography/${n}-${w}.webp`;
 const id = (n: string) => String(+n); // 001 is #1
 const ratio = (p: { w: number; h: number }) => +(p.w / p.h).toFixed(4);
-// how wide it shows, as in the styles below; a layer shows a little larger than the photograph, and may be only a part of it
-const sizes = (p: { w: number; h: number }) => `min(1080px, 100vw - 3rem, (100vh - 8rem) * ${ratio(p)})`;
+// where its layers stand, for the script
 const cut = (p: { layers: (number[] | null)[] }) => p.layers.map((l) => (l ? l.join(' ') : '')).join(',');
 ---
 
@@ -72,7 +71,7 @@ figcaption a:focus-visible{outline-offset:2px}
   photos.map((p) => (
     <figure id={id(p.n)} style={`--r:${ratio(p)}`}>
       <div class="grow">
-      <div class="frame" style={`background-image:url(${p.speck})`} data-n={p.n} data-w={p.widths[1]} data-cut={cut(p)} data-sizes={sizes(p)} data-gentle={p.gentle} role="img" aria-label={p.alt || `Photograph, ${p.place}`}>
+      <div class="frame" style={`background-image:url(${p.speck})`} data-n={p.n} data-w={p.widths[1]} data-cut={cut(p)} data-gentle={p.gentle} role="img" aria-label={p.alt || `Photograph, ${p.place}`}>
         <noscript><img class="flat" src={file(p.n, 1080)} width={p.w} height={p.h} alt="" loading="lazy" /></noscript>
       </div>
       <figcaption><a href={`#${id(p.n)}`}>{p.place}</a></figcaption>
@@ -113,10 +112,10 @@ figcaption a:focus-visible{outline-offset:2px}
   let rest = null; // where the page rests on the first photograph
   const here = () => goal ?? now;
 
-  // Each photograph is three pictures, so only those near the reader are in the page: six the way the reader is heading, three behind. One that is
+  // Each photograph is three pictures, so only those near the reader are in the page: five the way the reader is heading, three behind. One that is
   // left far behind is taken out again, so a phone doesn't run out of memory.
   const thrifty = !!navigator.connection?.saveData; // the reader has asked for less data
-  const [AHEAD, BEHIND, FAR] = thrifty ? [2, 1, 4] : [6, 3, 9];
+  const [AHEAD, BEHIND, FAR] = thrifty ? [2, 1, 3] : [5, 3, 6];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let way = 1; // 1 when heading down the page, -1 when heading up
   let busy = 0;
@@ -124,7 +123,9 @@ figcaption a:focus-visible{outline-offset:2px}
   const NAMES = ['back', 'mid', 'near'];
   const dress = (f) => {
     const box = f.querySelector('.frame');
-    const { n, w, cut, sizes } = box.dataset;
+    const { n, w, cut } = box.dataset;
+    // three pictures for every photograph fill a phone's memory fast, so a phone takes the smaller ones, which are as sharp as its screen there
+    const size = box.offsetWidth * Math.min(devicePixelRatio, 3) > 1500 ? w : 1080;
     const r = parseFloat(f.style.getPropertyValue('--r'));
     return cut.split(',').flatMap((part, k) => {
       if (!part) return [];
@@ -136,8 +137,7 @@ figcaption a:focus-visible{outline-offset:2px}
       img.layer = k;
       img.across = 100 / wide; // a move is a part of the photograph's width, and a layer may be narrower than that
       img.down = (100 * r) / tall;
-      img.sizes = `calc(${sizes} * ${(wide * 1.05).toFixed(3)})`;
-      img.srcset = [1080, +w].map((x) => `${CUTS}${n}-${NAMES[k]}-${x}.webp ${Math.round(x * wide)}w`).join(', ');
+      img.src = `${CUTS}${n}-${NAMES[k]}-${size}.webp`;
       box.append(img);
       return [img];
     });
@@ -165,7 +165,7 @@ figcaption a:focus-visible{outline-offset:2px}
       box.classList.remove('on');
       for (const img of job.layers) {
         img.remove();
-        img.srcset = ''; // lets go of it at once
+        img.removeAttribute('src'); // lets go of it at once
       }
     }
   };
