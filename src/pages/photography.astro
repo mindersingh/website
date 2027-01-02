@@ -419,7 +419,7 @@ figcaption a:focus-visible{outline-offset:2px}
     // stills: the same photographs at the start, half way and at the end
     const sheet = document.createElement('div');
     sheet.style.cssText = 'position:fixed;z-index:98;inset:300px 0 0 0;background:#2b2724;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;align-content:start;align-items:center';
-    for (const n of ["202", "066", 202, 15]) for (const c of [1, 0.5, 0]) {
+    for (const n of [202, 66, 15, 69]) for (const c of [1, 0.5, 0]) {
       const f = figures.find((g) => g.id === String(n)).cloneNode(true);
       f.removeAttribute('id'); f.style.cssText += ';margin:0;padding:0;max-width:none;width:100%;display:block;grid-column:auto';
       const im = f.querySelector('img'); im.loading = 'eager';
